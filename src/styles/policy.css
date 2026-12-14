@@ -7,7 +7,7 @@
      (agenda.css) and keeps this note only for the case its data did not load. Each area takes the masthead's inset from .cards-area. */
   #agendaArea                        { display: none; }
   .agenda-view #agendaArea           { display: block; }
-  .agenda-view .cards-area, .enforcement-view .cards-area, .orders-view .cards-area, .all-view .cards-area { padding-top: 0; }
+  .about-view .cards-area, .agenda-view .cards-area, .enforcement-view .cards-area, .orders-view .cards-area, .all-view .cards-area { padding-top: 0; }
   .placeholder-note {
     max-width: var(--lede-measure); margin: 24px 0 0; padding: 9px 14px;
     background: rgba(235,195,130,0.16); border-left: 3px solid var(--gold); border-radius: 0 var(--r-card) var(--r-card) 0;
@@ -40,14 +40,13 @@
      standfirst's 15px; the build note and the credit are 13px. The display serif belongs to the lede
      alone, as on every other tab. Each of the three parts takes its nav group's accent from the header (Research
      green, Policy pink, Government action gold) as a graphic only: a rule above the part and, for the two
-     unknowns the intro names, an underline under the matching phrase. Pink and gold fail contrast as text on Beige, so no text is set in an accent. */
-  .about-content { max-width: 680px; margin: 0 auto; padding: 44px 28px 72px; counter-reset: about-part; }
+     unknowns the intro names, an underline under the matching phrase. Pink and gold fail contrast as text on Beige, so no text is set in an accent.
+     These are the page's own part styles. How the parts are laid out, as bands with a tile for each tab, and the tiles themselves are in frontdoor.css, which comes after this file. */
   .about-section { --group-accent: var(--navy); padding: 0 0 44px; }
   .about-section[data-group="research"], .about-mark[data-group="research"] { --group-accent: var(--green); }
   .about-section[data-group="policy"],   .about-mark[data-group="policy"]   { --group-accent: var(--pink); }
   .about-section[data-group="government"] { --group-accent: var(--gold); }
   .about-section[data-group] { border-top: 3px solid var(--group-accent); padding-top: 18px; }
-  .about-section.about-intro { padding-bottom: 38px; }
   .about-section.about-closing { border-top: 1px solid var(--border); padding: 22px 0 0; }
   /* A part's heading: its number in a navy circle (as the old numbered list had it) and its name in title case, at 20px bold,
      the size of the Policy modal's title and the largest bold the app sets in Public Sans. It is the one About style no
@@ -102,11 +101,7 @@
     font-family: var(--sans);
   }
   .about-note strong { color: var(--text); font-weight: 600; }   /* semibold, as the other tabs' 13px labels */
-  /* The same note in the gold of a caution, as the Fact Bank's pilot-release notice wears it (the gold rule and tint of a fact's "Take note").
-     Its text keeps the body colour: the muted grey of the plain note measured 4.0:1 on the gold, under the 4.5:1 that 13px text needs (the grey darkened on 2026-12-09 is 4.5:1 there, only just, so the body colour stays). */
-  .about-note.warn { border-left-color: var(--gold); background: rgba(235,195,130,0.16); color: var(--text); }
-  /* Each part ends by pointing at its tabs. The pill is the Fact Bank's (.act-btn in this file), value for value. */
-  .about-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  /* The pill that points at a tab (the front door's tiles and the Brief's source drawers wear it) is the Fact Bank's (.act-btn in this file), value for value. */
   .about-link {
     background: var(--light-beige); border: 1px solid var(--navy); color: var(--navy);
     border-radius: var(--r-ctl); padding: 4px 12px; font-family: var(--grot);
@@ -150,12 +145,10 @@
     max-width: var(--lede-measure);
     margin-bottom: 10px;
   }
-  /* text-wrap: pretty keeps a one-word last line (a stranded "is.") off the paragraph. */
-  #factBankArea .intro-text { font-size: 15px; line-height: 1.7; max-width: var(--lede-measure); text-wrap: pretty; }
-  /* Last element in the masthead, so it carries the closing hairline, at the shared measure. The note
-     inside is the About page's "How this section is built" note (.about-note) in the gold of a fact's "Take note"
-     (.about-note.warn), so the pilot caveat is laid out like the other notes about how the site is made. */
-  #factBankArea .intro-note { max-width: var(--lede-measure); padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  /* text-wrap: pretty keeps a one-word last line (a stranded "is.") off the paragraph. This paragraph is the last element in the masthead, so it carries the closing hairline, at the
+     shared measure and 8px under the text, as .header-tab-desc-text does on the other tabs (shell.css). The "Pilot release" notice used to be the last element, and carried the hairline,
+     until the owner had it taken out (2026-12-14). */
+  #factBankArea .intro-text { font-size: 15px; line-height: 1.7; max-width: var(--lede-measure); text-wrap: pretty; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 
   /* ── COLLAPSE MACHINERY ── */
   #factBankArea .cwrap { display: grid; grid-template-rows: 1fr; }
