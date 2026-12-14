@@ -1114,7 +1114,7 @@
      (agenda.css) and keeps this note only for the case its data did not load. Each area takes the masthead's inset from .cards-area. */
   #agendaArea                        { display: none; }
   .agenda-view #agendaArea           { display: block; }
-  .agenda-view .cards-area, .enforcement-view .cards-area, .orders-view .cards-area, .all-view .cards-area { padding-top: 0; }
+  .about-view .cards-area, .agenda-view .cards-area, .enforcement-view .cards-area, .orders-view .cards-area, .all-view .cards-area { padding-top: 0; }
   .placeholder-note {
     max-width: var(--lede-measure); margin: 24px 0 0; padding: 9px 14px;
     background: rgba(235,195,130,0.16); border-left: 3px solid var(--gold); border-radius: 0 var(--r-card) var(--r-card) 0;
@@ -1147,14 +1147,13 @@
      standfirst's 15px; the build note and the credit are 13px. The display serif belongs to the lede
      alone, as on every other tab. Each of the three parts takes its nav group's accent from the header (Research
      green, Policy pink, Government action gold) as a graphic only: a rule above the part and, for the two
-     unknowns the intro names, an underline under the matching phrase. Pink and gold fail contrast as text on Beige, so no text is set in an accent. */
-  .about-content { max-width: 680px; margin: 0 auto; padding: 44px 28px 72px; counter-reset: about-part; }
+     unknowns the intro names, an underline under the matching phrase. Pink and gold fail contrast as text on Beige, so no text is set in an accent.
+     These are the page's own part styles. How the parts are laid out, as bands with a tile for each tab, and the tiles themselves are in frontdoor.css, which comes after this file. */
   .about-section { --group-accent: var(--navy); padding: 0 0 44px; }
   .about-section[data-group="research"], .about-mark[data-group="research"] { --group-accent: var(--green); }
   .about-section[data-group="policy"],   .about-mark[data-group="policy"]   { --group-accent: var(--pink); }
   .about-section[data-group="government"] { --group-accent: var(--gold); }
   .about-section[data-group] { border-top: 3px solid var(--group-accent); padding-top: 18px; }
-  .about-section.about-intro { padding-bottom: 38px; }
   .about-section.about-closing { border-top: 1px solid var(--border); padding: 22px 0 0; }
   /* A part's heading: its number in a navy circle (as the old numbered list had it) and its name in title case, at 20px bold,
      the size of the Policy modal's title and the largest bold the app sets in Public Sans. It is the one About style no
@@ -1209,11 +1208,7 @@
     font-family: var(--sans);
   }
   .about-note strong { color: var(--text); font-weight: 600; }   /* semibold, as the other tabs' 13px labels */
-  /* The same note in the gold of a caution, as the Fact Bank's pilot-release notice wears it (the gold rule and tint of a fact's "Take note").
-     Its text keeps the body colour: the muted grey of the plain note measured 4.0:1 on the gold, under the 4.5:1 that 13px text needs (the grey darkened on 2026-12-09 is 4.5:1 there, only just, so the body colour stays). */
-  .about-note.warn { border-left-color: var(--gold); background: rgba(235,195,130,0.16); color: var(--text); }
-  /* Each part ends by pointing at its tabs. The pill is the Fact Bank's (.act-btn in this file), value for value. */
-  .about-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  /* The pill that points at a tab (the front door's tiles and the Brief's source drawers wear it) is the Fact Bank's (.act-btn in this file), value for value. */
   .about-link {
     background: var(--light-beige); border: 1px solid var(--navy); color: var(--navy);
     border-radius: var(--r-ctl); padding: 4px 12px; font-family: var(--grot);
@@ -1257,12 +1252,10 @@
     max-width: var(--lede-measure);
     margin-bottom: 10px;
   }
-  /* text-wrap: pretty keeps a one-word last line (a stranded "is.") off the paragraph. */
-  #factBankArea .intro-text { font-size: 15px; line-height: 1.7; max-width: var(--lede-measure); text-wrap: pretty; }
-  /* Last element in the masthead, so it carries the closing hairline, at the shared measure. The note
-     inside is the About page's "How this section is built" note (.about-note) in the gold of a fact's "Take note"
-     (.about-note.warn), so the pilot caveat is laid out like the other notes about how the site is made. */
-  #factBankArea .intro-note { max-width: var(--lede-measure); padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  /* text-wrap: pretty keeps a one-word last line (a stranded "is.") off the paragraph. This paragraph is the last element in the masthead, so it carries the closing hairline, at the
+     shared measure and 8px under the text, as .header-tab-desc-text does on the other tabs (shell.css). The "Pilot release" notice used to be the last element, and carried the hairline,
+     until the owner had it taken out (2026-12-14). */
+  #factBankArea .intro-text { font-size: 15px; line-height: 1.7; max-width: var(--lede-measure); text-wrap: pretty; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 
   /* ── COLLAPSE MACHINERY ── */
   #factBankArea .cwrap { display: grid; grid-template-rows: 1fr; }
@@ -1922,13 +1915,197 @@
     .pol-draft-doc .pol-modal-text a::after, .pol-draft-doc .pol-modal-list a::after { content: " (" attr(href) ")"; font-size: 9px; color: #555; word-break: break-all; }
     .pol-draft-foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid #999; font-size: 11px; color: #444; word-break: break-all; }
   }
+  /* ── THE FRONT DOOR: the About view's bands and tiles ──────────────────────────────────────────────────
+     The About view (src/views/50-about.html) is the page the site opens on. It is the three parts of the dashboard, Research, Policy and Government action, as three
+     bands. A band holds the team's own words for its part (the question it answers and the paragraphs under it), one tile for each tab of the part, and the part's
+     "How this section is built." note. A tile is a link to its tab with a small picture of what is inside (src/js/66-front-door.js draws the pictures from the data
+     files). The owner picked this arrangement from ten mockups on 2026-12-14 (docs/front-door.md).
+
+     The type is the site's and nothing else: the display serif for the opening lede, the 20px bold heading of a part (.about-section-label, policy.css), 15px
+     paragraphs, 13px notes and captions, the 12px grotesk pill (.about-link, policy.css). The colours are the site's tokens: a part takes its nav group's accent
+     (Research green, Policy pink, Government action gold) as a rule above the band and a soft tint in the corner of a tile, never as the colour of text. What is new
+     is only the arrangement, the tile (its outline, its corner tint, its soft shadow and its lift) and the groove a bar runs in. Motion is a short ease on transform,
+     opacity and width, and every bit of it stops under prefers-reduced-motion: reduce. Nothing moves by itself.
+
+     This file comes after policy.css, which holds the About page's own part styles (.about-section, .about-section-label, .about-section-text, .about-note,
+     .about-link, .about-credit, .about-lede, .about-mark) that the bands wear. A rule here that has the same specificity as one there wins because it is later. */
+  #aboutArea {
+    --fd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --fd-track: color-mix(in srgb, var(--navy) 9%, var(--surface));   /* the groove a bar runs in */
+    --fd-lift: 0 14px 32px -14px rgba(44, 50, 84, 0.28);              /* a tile under the pointer: the one new shadow */
+    padding-bottom: 16px;   /* with the 40px of .cards-area: 56px between the credit and the footer */
+  }
+  .fd-tile[data-group="research"] { --part: var(--green); }
+  .fd-tile[data-group="policy"] { --part: var(--pink); }
+  .fd-tile[data-group="government"] { --part: var(--gold); }
+
+  /* ── the opening: the lede, then the one paragraph, at the lede's measure ── */
+  .fd-hero { padding-top: var(--masthead-top); }
+  .fd-hero .about-lede { margin: 0 0 12px; }
+  .fd-hero .about-section-text { max-width: var(--lede-measure); margin: 0; }
+
+  /* ── the bands. The part's own rule and numbered heading come from .about-section[data-group] and .about-section-label (policy.css); the numbers are a CSS
+        counter, which .fd-bands starts, so the heading's own text stays "Research" and "Policy". ── */
+  .fd-bands { counter-reset: about-part; margin-top: 36px; }
+  .fd-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-bottom: 36px; }
+  .fd-band + .fd-band { margin-top: 4px; }
+  .fd-bands + .about-closing { margin-top: 8px; }
+  .fd-text .about-section-text { max-width: 680px; }
+  .fd-note { margin: 0; }
+
+  /* The tiles of a part: the Government action tile is one wide tile, the others come two to a row. */
+  .fd-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .fd-tiles .fd-tile { height: 100%; }
+  @media (min-width: 700px) {
+    .fd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fd-tiles .fd-wide { grid-column: 1 / -1; }
+    .fd-wide .fd-tile-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 32px; align-items: start; }
+    .fd-wide .fd-tile-body > .fd-ask { grid-column: 1 / -1; }
+  }
+
+  /* Under 1100px the words sit above the tiles, in two columns so they take half the height; the heading runs across both. */
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .fd-text { column-count: 2; column-gap: 40px; }
+    .fd-text .about-section-label { column-span: all; }
+    .fd-text .about-section-text { max-width: none; }
+    .fd-text .about-section-text + .about-section-text { margin-top: 12px; }
+  }
+
+  /* From 1100px the words are a column beside the tiles and the note sits under the tiles. The words may run longer than the tiles, and then the space is below the
+     note, never between the tiles and the note. */
+  @media (min-width: 1100px) {
+    .fd-band { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto 1fr; grid-template-areas: "text tiles" "text note"; column-gap: 40px; row-gap: 20px; }
+    .fd-text { grid-area: text; }
+    .fd-tiles { grid-area: tiles; }
+    .fd-note { grid-area: note; align-self: start; }
+  }
+
+  /* The paragraphs under a part's question fold under a "Read more" pill on a phone only (under 700px), and only once buildFrontDoor (src/js/66-front-door.js) has put fd-js on #aboutArea,
+     in the same step that draws the view, so the long text is never painted open first: from 700px up every word is simply there. The question and the build note never fold. */
+  .fd-more { margin-top: 12px; }
+  .fd-more-bar { display: none; }
+  .fd-more-btn { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .fd-chev { flex: none; transition: transform 0.2s var(--fd-ease); }
+  .fd-more-btn[aria-expanded="true"] .fd-chev { transform: rotate(180deg); }
+  .fd-more-body > .about-section-text + .about-section-text { margin-top: 12px; }
+  @media (max-width: 699px) {
+    .fd-js .fd-more-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+    .fd-js .fd-more:not(.is-open) .fd-more-body { display: none; }
+    .fd-js .fd-more.is-open .fd-more-body { margin-top: 14px; }
+  }
+
+  /* The pills are the About page's .about-link. On a phone each is 44px tall (the accessibility audit of 2026-12-09 found most phone controls under 44px, and here
+     the pills are what the visit is for). */
+  .about-link .fd-arrow { display: inline-block; margin-left: 2px; }
+  @media (max-width: 700px) {
+    #aboutArea .about-link { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 16px; }
+  }
+
+  /* ── a tile ── */
+  .fd-tile {
+    position: relative; display: flex; flex-direction: column; gap: 6px; padding: 19px 21px 21px; border-radius: var(--r-card);
+    border: 1px solid var(--field-border);   /* the site's field-border colour: 3:1 against the page and the tile's own surface (WCAG 1.4.11); the pixel it takes comes off the padding */
+    background: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--part, var(--navy)) 13%, transparent) 0%, transparent 70%), var(--surface);
+    box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05);
+    transition: transform 0.22s var(--fd-ease), box-shadow 0.22s var(--fd-ease);
+  }
+  @media (hover: hover) { .fd-tile:hover { transform: translateY(-2px); box-shadow: var(--fd-lift); } }
+  .fd-tile-title { margin: 2px 0 0; padding-right: 30px; font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: var(--headline); }
+  /* The whole tile is the link: the link's ::after covers the tile. The pills, the map and the paper entries sit above it (below) so each can be pressed. */
+  .fd-tile-link { color: inherit; text-decoration: none; }
+  .fd-tile-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
+  .fd-tile-link:focus-visible { outline: none; }
+  .fd-tile-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fd-tile-body { display: flex; flex-direction: column; gap: 14px; flex: 1; margin-top: 8px; }
+  /* The arrow in a tile's corner is a picture of "go", not a control. It is positioned and comes after the link in the markup, so it sat above the link's whole-tile
+     overlay and a click on it (a tap, on a phone) went nowhere; with pointer-events off, the click falls through to the overlay. */
+  .fd-go { position: absolute; top: 18px; right: 18px; color: var(--navy); opacity: 0.6; pointer-events: none; transition: transform 0.2s var(--fd-ease), opacity 0.2s; }
+  .fd-tile:hover .fd-go, .fd-tile:focus-within .fd-go { opacity: 1; transform: translateX(3px); }
+  .fd-tile .about-link, .fd-tile .fd-map-block, .fd-tile .fd-list li { position: relative; z-index: 1; }
+
+  /* the tiles arrive one after another (only while nobody has asked for less motion) */
+  @media (prefers-reduced-motion: no-preference) {
+    .fd-tile { animation: fd-rise 0.5s var(--fd-ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+    @keyframes fd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* ── what is inside a tile ── */
+  .fd-ask { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--text); }
+  .fd-num { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--headline); font-weight: 700; }   /* Public Sans 15px bold: the bold the About page's lead sentences use */
+  .fd-cap { margin: 0; font-family: var(--sans); font-size: 13px; line-height: 1.45; color: var(--muted); }
+  .fd-cap--above { margin-bottom: 8px; }
+  .fd-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* When a tile's picture or number line has not arrived (the Fact Bank's and the bills' files are fetched after the page is drawn, and a file may not come at all), the script hides it, and
+     the caption that labels it, with the hidden attribute: no label is ever left over an empty space. The rule is here because an author display (flex, grid) would otherwise beat the
+     attribute's own. A wide tile with no map (the script marks it fd-no-map) gives its whole width to the sections. */
+  #aboutArea [hidden] { display: none !important; }
+  @media (min-width: 700px) { .fd-wide.fd-no-map .fd-tile-body { grid-template-columns: minmax(0, 1fr); } }
+
+  /* A small bar chart: the label above, the bar under it, the count at the end of the label's line. The bar is a picture of the number beside it (aria-hidden); the number
+     is the information. It grows from nothing when its list takes .is-in. */
+  .fd-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .fd-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: baseline; }
+  .fd-bar-label { font-family: var(--grot); font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--text); }
+  .fd-bar-n { font-family: var(--grot); font-size: 11px; font-weight: 500; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fd-bar-track { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--fd-track); overflow: hidden; }
+  .fd-bar-fill { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--navy); transition: width 0.7s var(--fd-ease) 0.12s; }
+  .is-in .fd-bar-fill { width: var(--w, 0%); }
+
+  /* The papers' split: one bar, two parts, in the geography colours the Papers tab already uses (--g-us, --g-intl). */
+  .fd-split { display: flex; gap: 3px; height: 10px; }
+  .fd-split > span { display: block; min-width: 4px; border-radius: 5px; }
+  .fd-split-us { background: var(--g-us); }
+  .fd-split-intl { background: var(--g-intl); }
+  .fd-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--text); }
+  .fd-legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .fd-legend-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+  /* A short list of real titles. Each entry, the title and the line about where it is from, is ONE link, so the link's own box is the target (at least 44px tall on a phone).
+     A stretched pseudo-element would look the same but a tool cannot measure it. Only the title is underlined, and it is shown whole: cut to two lines it would lose words when
+     a reader widens the text spacing (WCAG 1.4.12). */
+  .fd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .fd-entry { display: block; padding: 7px 0; color: inherit; text-decoration: none; }
+  .fd-hit { display: block; margin: 0; font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--headline); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .fd-entry:hover .fd-hit { text-decoration-thickness: 2px; }
+  .fd-hit-meta { display: block; margin-top: 3px; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+  /* The small map: the Government action tab's own shading (its tokens, declared for this area too in legislation.css), drawn small. Pointing at a state names it in the line under the map. */
+  .fd-map-block { cursor: pointer; }   /* a click on the map follows its tile's link (fdWireMap in 66-front-door.js) */
+  .fd-map { display: block; width: 100%; height: auto; }
+  .fd-state { fill: var(--leg-none); stroke: var(--leg-edge); stroke-width: 1.2; stroke-linejoin: round; transition: fill 0.15s; }
+  .fd-state.b1 { fill: var(--leg-map-b1); }
+  .fd-state.b2 { fill: var(--leg-map-b2); stroke: var(--light-beige); }
+  .fd-state.b3 { fill: var(--leg-b3); stroke: var(--light-beige); }
+  /* the outline round the state under the pointer: the Government action tab's own pair, a pink halo under a navy line, drawn at the same width however small the map is */
+  .fd-ring-halo, .fd-ring { fill: none; stroke-linejoin: round; pointer-events: none; vector-effect: non-scaling-stroke; }
+  .fd-ring-halo { stroke: var(--pink); stroke-width: 5px; }
+  .fd-ring { stroke: var(--navy); stroke-width: 2px; }
+  .fd-map-cap { margin-top: 8px; min-height: 2.9em; }
+
+  /* The Government action tab's four sections: a pill and the line that says how much is behind it and how current it is. */
+  .fd-sections { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .fd-sections li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+  /* The contact line under the credit at the foot of the page: the address is one inline link, set like the links in the team's own sentences (.about-section-text a), and the
+     line is the credit's own type. */
+  .fd-contact { margin-top: 6px; }
+  .fd-contact a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .fd-contact a:hover { text-decoration-thickness: 2px; }
+
+  /* Asked for less motion: nothing moves, and a bar is its full length at once rather than blank for the two frames before it would have grown. */
+  @media (prefers-reduced-motion: reduce) {
+    .fd-tile, .fd-go, .fd-bar-fill, .fd-chev, .fd-state { transition: none; }
+    .fd-bar-fill { width: var(--w, 0%); }
+  }
   /* ── LEGISLATION TAB ─────────────────────────────────────────────────────────────────────────────────────────
      A map of the states and its card and the bills table (src/js/60-legislation.js builds them; Executive orders and Enforcement and cases share the map, the toolbar and the area). The type is the site's: the section titles and the
      panel title are the 20px bold of the Landscape area titles, the small labels are the header's group-label spec, text is 14px,
      the chips are the Papers chips and the section switch is the Landscape Map/Links toggle. The fills are the site's palette:
      navy for the strongest state of a layer and tints of it below. The variables live on the area
-     so the tables and the legend can use them too. */
-  #legislationArea {
+     so the tables and the legend can use them too, and on the About view (#aboutArea) as well, whose small map is shaded the same way (frontdoor.css), so a state
+     means the same thing on the front door and in the tab. */
+  #legislationArea, #aboutArea {
     --leg-none: color-mix(in srgb, var(--navy) 7%, var(--light-beige));
     --leg-b1: color-mix(in srgb, var(--green) 32%, var(--light-beige));
     --leg-b2: color-mix(in srgb, var(--green) 62%, var(--light-beige));
@@ -1941,8 +2118,8 @@
     --leg-map-b1: #9bc5ad;
     --leg-map-b2: #62a083;
     --leg-edge: var(--field-border);
-    padding-bottom: 72px;
   }
+  #legislationArea { padding-bottom: 72px; }
   /* The toolbar is two things side by side: the controls (the switch, the Show and Status menus, the checkbox), which wrap among themselves in .leg-controls-main, and the Reset button, which stays at the top right of the
      toolbar at every width. It used to be one more item in the same wrapping row, and when the checkbox took the room it dropped to a row of its own (the owner's screenshot, 2026-11-18). On a phone the controls take the
      whole row and the button goes under them, as wide as the row. */
@@ -2401,7 +2578,8 @@
 <!-- NOT loaded here, fetched on first use by loadPayload() in src/js/05-lazy.js:
        data/fact-bank-data.js   569 KB, on first open of the Fact Bank view (and data/fact-bank-context.js, 220 KB, on the first card opened)
        data/legislation-bills.js  472 KB, on first open of the Legislation tab (generated by tools/legislation.py; legLoadBills in 60-legislation.js)
-     Off the critical path. -->
+     Off the critical path. The front door (the About view the page opens on, src/js/66-front-door.js) also asks for the first two, once it is drawn and the browser is idle,
+     for the numbers on its Fact Bank and Government action tiles: the same loadPayload, so each file is still fetched once. -->
 
 <!-- ═══════════════════════════════════════════════════════════
      HTML
@@ -2475,9 +2653,6 @@
         <div class="intro-bar">
           <h2 class="intro-title">Which numbers can you cite?</h2>
           <p class="intro-text">Each fact is a short statement quoted <strong>verbatim</strong> from a source in the research database, rated on two independent scales: how <strong>politically noteworthy</strong> it is for progressive advocacy, and how <strong>truthful</strong> its evidence is.</p>
-          <div class="intro-note">
-            <p class="about-note warn"><strong>Pilot release.</strong> Ratings are editorial judgments against a written rubric, so use the take-note wording and open a card to check the source before you publish a number.</p>
-          </div>
         </div>
 
         <div class="bar-toolbar controls" id="kfToolbar">
@@ -2546,47 +2721,129 @@
         </div>
       </div>
       <div id="aboutArea">
-        <div class="about-content">
-          <div class="about-section about-intro">
-            <p class="about-lede">Welcome to our AI dashboard.</p>
-            <p class="about-section-text">The AI transition is one of the most challenging transformations of our times. We don&rsquo;t know <span class="about-mark" data-group="research">what this technology will become</span>, or <span class="about-mark" data-group="policy">what policy should do in response</span>.</p>
-            <p class="about-section-text">Each question calls for a different kind of answer, which is how this dashboard is organized. We&rsquo;re learning here alongside everyone else, but we think what we&rsquo;ve built can contribute to a better AI transition.</p>
-          </div>
-          <div class="about-section" data-group="research">
-            <h2 class="about-section-label">Research</h2>
-            <p class="about-section-text about-question"><span class="q-lead">It&rsquo;s unclear how the technology itself will take shape.</span> <span class="q-ask">Will it be a normal technology, as Arvind Narayanan and Sayash Kapoor <a href="https://knightcolumbia.org/content/ai-as-normal-technology" target="_blank" rel="noopener">argue</a>, or is it more like electricity, where the whole economy eventually reorganizes around it?</span></p>
-            <p class="about-section-text">Our research tracker is a searchable, tagged list of work on AI and its impact, broadly defined. Alongside it is our fact bank, meant as a resource for the community as a whole: specific sentences you can consider using, each with a caveat section laying out what the finding actually supports and where it has been stretched.</p>
-            <p class="about-note"><strong>How this section is built.</strong> Our team selects priority research and aims to add to it every month. To cover this much ground, Claude pulls the facts and drafts the summaries, and a person reviews them: each fact says which model extracted it, and each summary says whether it has been reviewed yet. We&rsquo;ve built skills to check the output for accuracy, but as with any secondhand source, verify anything you plan to cite or build on. Terminal-based AI tools are becoming more important for ideas-based work, and we&rsquo;d rather experiment with putting them into our own workflow than only write about them.</p>
-            <div class="about-links">
-              <a class="about-link" href="#fact-bank">Fact Bank &rarr;</a>
-              <a class="about-link" href="#papers">Papers &rarr;</a>
+        <div class="fd-hero">
+          <p class="about-lede">Welcome to our AI dashboard.</p>
+          <p class="about-section-text">The AI transition is one of the most challenging transformations of our times. We don&rsquo;t know <span class="about-mark" data-group="research">what this technology will become</span>, or <span class="about-mark" data-group="policy">what policy should do in response</span>. We&rsquo;re learning here alongside everyone else, but we think what we&rsquo;ve built can contribute to a better AI transition.</p>
+        </div>
+        <div class="fd-bands">
+          <section class="fd-band about-section" data-group="research" aria-labelledby="fd-h-research">
+            <div class="fd-text">
+              <h2 class="about-section-label" id="fd-h-research">Research</h2>
+              <p class="about-section-text about-question"><span class="q-lead">It&rsquo;s unclear how the technology itself will take shape.</span> <span class="q-ask">Will it be a normal technology, as Arvind Narayanan and Sayash Kapoor <a href="https://knightcolumbia.org/content/ai-as-normal-technology" target="_blank" rel="noopener">argue</a>, or is it more like electricity, where the whole economy eventually reorganizes around it?</span></p>
+              <div class="fd-more">
+                <div class="fd-more-bar">
+                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-research">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="fd-more-body" id="fd-more-research">
+                  <p class="about-section-text">Our research tracker is a searchable, tagged list of work on AI and its impact, broadly defined. Alongside it is our fact bank, meant as a resource for the community as a whole: specific sentences you can consider using, each with a caveat section laying out what the finding actually supports and where it has been stretched.</p>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="about-section" data-group="policy">
-            <h2 class="about-section-label">Policy</h2>
-            <p class="about-section-text about-question"><span class="q-lead">And even then, it&rsquo;s hard to know how to react.</span> <span class="q-ask">What policies safeguard against the downsides, amplify what&rsquo;s good, and make sure this broadly helps people?</span> <span class="q-ask">Should we work through the policies we already have, or does a genuinely new era demand bigger and different ideas?</span> <span class="q-ask">How much can we steer the technology, and how much should we just plan on absorbing its effects?</span></p>
-            <p class="about-section-text">Our policy map includes nearly every idea people have raised for making AI safe and broadly beneficial. Click through any of them and you&rsquo;ll find the major bills and initiatives from that policy&rsquo;s advocates.</p>
-            <p class="about-section-text">This is also where we build on our theory of provoking and legitimizing policy solutions. In a world where AI is fundamentally disruptive, the work is provocation: ideas that go well beyond shoring up what we already have. In a world where AI mostly accelerates the prosperity and the inequality of the last several decades, the work is legitimation, and that&rsquo;s the harder job. We already know what those solutions look like. They have been contested for thirty years.</p>
-            <p class="about-note"><strong>How this section is built.</strong> Every policy card is written by someone from our team, and we aim to review the policies every quarter.</p>
-            <div class="about-links">
-              <a class="about-link" href="#brief">Brief &rarr;</a>
-              <a class="about-link" href="#policy">Landscape &rarr;</a>
+            <ul class="fd-tiles" role="list" aria-label="Tabs in Research">
+              <li class="fd-tile" data-group="research" style="--i:0">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#fact-bank">Fact Bank</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">Which numbers can you cite?</p>
+                  <p class="fd-num" data-line="factBank"></p>
+                  <div>
+                    <p class="fd-cap fd-cap--above">Most common topics</p>
+                    <ul class="fd-bars" data-fd="topics" data-n="6" aria-label="Most common topics among the facts"></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="fd-tile" data-group="research" style="--i:1">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#papers">Papers</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">What does the research show?</p>
+                  <p class="fd-num" data-line="papersCount"></p>
+                  <div data-fd="split"></div>
+                  <div>
+                    <p class="fd-cap fd-cap--above">Newest added</p>
+                    <ul class="fd-list" data-fd="newest" data-n="2" aria-label="The newest papers"></ul>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <p class="about-note fd-note"><strong>How this section is built.</strong> Our team selects priority research and aims to add to it every month. To cover this much ground, Claude pulls the facts and drafts the summaries, and a person reviews them: each fact says which model extracted it, and each summary says whether it has been reviewed yet. We&rsquo;ve built skills to check the output for accuracy, but as with any secondhand source, verify anything you plan to cite or build on.</p>
+          </section>
+          <section class="fd-band about-section" data-group="policy" aria-labelledby="fd-h-policy">
+            <div class="fd-text">
+              <h2 class="about-section-label" id="fd-h-policy">Policy</h2>
+              <p class="about-section-text about-question"><span class="q-lead">And even then, it&rsquo;s hard to know how to react.</span> <span class="q-ask">What policies safeguard against the downsides, amplify what&rsquo;s good, and make sure this broadly helps people?</span> <span class="q-ask">Should we work through the policies we already have, or does a genuinely new era demand bigger and different ideas?</span> <span class="q-ask">How much can we steer the technology, and how much should we just plan on absorbing its effects?</span></p>
+              <div class="fd-more">
+                <div class="fd-more-bar">
+                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-policy">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="fd-more-body" id="fd-more-policy">
+                  <p class="about-section-text">This is also where we build on our theory of provoking and legitimizing policy solutions. In a world where AI is fundamentally disruptive, the work is provocation: ideas that go well beyond shoring up what we already have. In a world where AI mostly accelerates the prosperity and the inequality of the last several decades, the work is legitimation, and that&rsquo;s the harder job. We already know what those solutions look like. They have been contested for thirty years.</p>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="about-section" data-group="government">
-            <h2 class="about-section-label">Government action</h2>
-            <p class="about-section-text about-question"><span class="q-lead">Meanwhile, governments are already acting.</span> <span class="q-ask">What are Congress and the states actually putting on the table, and where does each bill stand?</span> <span class="q-ask">What has been enforced under the laws we already have, and what have the courts said?</span></p>
-            <p class="about-section-text">On the map, point at a state to see what is happening there, from where its bills stand, introduced to enacted, to the cases and enforcement actions listed for it, then follow the links in its card to the full lists, which you can search by view (legislation, enforcement and cases) and filter by topic (and, for bills, by status).</p>
-            <p class="about-note"><strong>How this section is built.</strong> Federal bills, listed when its title names AI or is a close relative of it, come from GovInfo&rsquo;s bill-status data. Congressional Research Service provides summaries for federal bills where it has written one. State bills and their summaries come from Open States, which follows each legislature&rsquo;s record. Enforcement and case entries are chosen by the team and brief descriptions are pulled from the agency&rsquo;s or court&rsquo;s page. We aim to refresh the bills every week and to update the enforcement actions and cases every month. Topics are our reading of each bill&rsquo;s title and summary, so check a bill&rsquo;s official record before you cite it.</p>
-            <div class="about-links">
-              <a class="about-link" href="#legislation">Legislation &rarr;</a>
-              <a class="about-link" href="#enforcement">Enforcement and cases &rarr;</a>
-              <a class="about-link" href="#all">All &rarr;</a>
+            <ul class="fd-tiles" role="list" aria-label="Tabs in Policy">
+              <li class="fd-tile" data-group="policy" style="--i:2">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#brief">Brief</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">How do we make sure AI benefits everyone?</p>
+                  <p class="fd-num" data-line="brief"></p>
+                  <div>
+                    <p class="fd-cap fd-cap--above">Start with a pathway</p>
+                    <div class="fd-pills" data-fd="pathways"></div>
+                  </div>
+                </div>
+              </li>
+              <li class="fd-tile" data-group="policy" style="--i:3">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#policy">Landscape</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">What could policy do about it?</p>
+                  <p class="fd-num" data-line="landscape"></p>
+                  <div>
+                    <p class="fd-cap fd-cap--above">Policies by area</p>
+                    <ul class="fd-bars" data-fd="areas" aria-label="Policies in each area"></ul>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <p class="about-note fd-note"><strong>How this section is built.</strong> Every policy card is written by someone from our team, and we aim to review the policies every quarter.</p>
+          </section>
+          <section class="fd-band about-section" data-group="government" aria-labelledby="fd-h-government">
+            <div class="fd-text">
+              <h2 class="about-section-label" id="fd-h-government">Government action</h2>
+              <p class="about-section-text about-question"><span class="q-lead">Meanwhile, governments are already acting.</span> <span class="q-ask">What are Congress and the states actually putting on the table, and where does each bill stand?</span> <span class="q-ask">What has been enforced under the laws we already have, and what have the courts said?</span></p>
+              <div class="fd-more">
+                <div class="fd-more-bar">
+                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-government">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="fd-more-body" id="fd-more-government">
+                  <p class="about-section-text">On the map, point at a state to see what is happening there, from where its bills stand, introduced to enacted, to the cases and enforcement actions listed for it, then follow the links in its card to the full lists, which you can search by view (legislation, enforcement and cases) and filter by topic (and, for bills, by status).</p>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="about-section about-closing">
-            <p class="about-credit">Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete.</p>
-          </div>
+            <ul class="fd-tiles" role="list" aria-label="Tabs in Government action">
+              <li class="fd-tile fd-wide" data-group="government" style="--i:4">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#legislation">Enforcement and Legislation</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">What is government doing about AI?</p>
+                  <div class="fd-map-block" data-fd="map"></div>
+                  <ul class="fd-sections">
+                    <li><a class="about-link" href="#legislation">Legislation <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="legislation"></span></li>
+                    <li><a class="about-link" href="#orders">Executive orders <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="orders"></span></li>
+                    <li><a class="about-link" href="#enforcement">Enforcement and cases <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="cases"></span></li>
+                    <li><a class="about-link" href="#all">All <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap">Everything together</span></li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+            <p class="about-note fd-note"><strong>How this section is built.</strong> Federal bills, listed when its title names AI or is a close relative of it, come from GovInfo&rsquo;s bill-status data. Congressional Research Service provides summaries for federal bills where it has written one. State bills and their summaries come from Open States, which follows each legislature&rsquo;s record. Enforcement and case entries are chosen by the team and brief descriptions are pulled from the agency&rsquo;s or court&rsquo;s page.</p>
+          </section>
+        </div>
+        <div class="about-section about-closing">
+          <p class="about-credit">Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete.</p>
+          <p class="about-credit fd-contact">Questions or corrections? Email <a href="mailto:ideasteam@economicsecurityproject.org">ideasteam@economicsecurityproject.org</a>.</p>
         </div>
       </div>
 
@@ -6411,6 +6668,278 @@
     });
     return sec;
   }
+  /* ── THE FRONT DOOR: what the About view's tiles say and show ─────────────────────────────────────────────────────
+     The About view (src/views/50-about.html, styled by src/styles/frontdoor.css) is the page the site opens on: the three parts of the dashboard as three bands, each with the team's own words, a tile for each tab and the part's
+     "How this section is built." note. The team's words are markup and are never touched here. This file draws what the tiles show of the data: a line of numbers, a small chart, the newest papers, the pathways of the
+     Brief, a small map. The owner chose the arrangement from ten mockups on 2026-12-14 (docs/front-door.md).
+
+     THE RULE IS THE ONE EVERY MASTHEAD FOLLOWS: nothing a tile says is typed. Every number, name and date is worked out from the data files when the view is drawn, with the rule the tab itself uses, so a tile and its tab cannot
+     disagree (the helpers are the tabs' own: legGet.listed for the bills, legSteps for the map's shades, policyMapCounts for the Landscape, agCounts for the Brief, enfRowsOf for the lists, the Fact Bank's own liveFacts rule below),
+     and the tests hold each tile to its tab. A piece whose data is missing is left out, with the caption that labels it (hidden), and never shown with a stand-in figure. Text that comes from the data goes in as textContent.
+
+     DRAWN ONCE, ON FIRST SHOW (setView calls buildFrontDoor, as it calls buildAgenda), because the page opens on About: the tiles that need only the data already in the page are drawn at once, before the first paint.
+     TWO FILES ARE NOT IN THE PAGE, the Fact Bank's (569 KB) and the bills' (472 KB), which 05-lazy.js fetches on first use so that no other tab waits for them. The Fact Bank tile (a count of facts and the commonest topics) and the
+     Government action tile (the bills line and the map) need them, so the front door asks for both once the view is drawn and the browser is idle (requestIdleCallback; a browser without it waits 200 ms), through the same
+     loadPayload and legWhenBills the tabs use, so a file is fetched once whoever asks first. Each piece appears when its file arrives, and stays out if it never does: until then the tile is its title, its question and its link.
+     This is a cost the owner agreed to for live numbers on the first page, and it is the one place the page fetches data nobody asked for; if it has to go, the alternative is a small generated file of just these numbers (a new
+     tool and a step in the daily sync), which would also be stale between syncs. The tests' pages (tests/dom.js) have no idle time, so they queue the call and a test that wants it runs it (runIdle). */
+  const FD_NS = 'http://www.w3.org/2000/svg';
+  const FD_NB = '\u00a0';   // a date never breaks across two lines: its spaces are non-breaking, so a narrow tile wraps before the month and not inside "August 14, 2026"
+  const fdDrawn = {};   // the groups of pieces that have drawn (see FD_GROUPS): a group that drew at once is not drawn again when its file arrives
+  let fdBuilt = false;
+
+  /* Reading data that may not be there: a data file that did not load leaves its global undefined, and the bare name throws a ReferenceError, which becomes null (the piece is left out). */
+  function fdSafe(fn) { try { const v = fn(); return v === undefined ? null : v; } catch (e) { return null; } }
+  const fdNum = n => Number(n).toLocaleString('en-US');
+  const fdCount = (n, one, many) => fdNum(n) + ' ' + (n === 1 ? one : (many || one + 's'));
+  const fdDate = iso => legDateLong(iso).replace(/ /g, FD_NB);   // legDateLong, the Government action tab's own format: "November 23, 2026"
+  const fdSince = (lead, iso) => (iso && fdDate(iso)) ? lead + fdDate(iso) : '';
+  const fdLatest = list => list.filter(s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))).sort().slice(-1)[0] || '';
+  function fdEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function fdSvg(name, attrs) { const e = document.createElementNS(FD_NS, name); Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k])); return e; }
+
+  /* ── what the data says ──────────────────────────────────────────────────────────────────────────────────────────── */
+  /* The facts the Fact Bank lists: a fact is listed only while its paper is (liveFacts in 80-fact-bank.js), and the topics are counted over those, most common first, as the tab's chips are. */
+  function fdFacts() {
+    const paperMap = Object.fromEntries(RESEARCH_DATA.map(p => [p.id, p]));
+    const live = FACT_BANK.filter(f => paperMap[f.paperId]);
+    if (!live.length) return null;
+    const kw = {};
+    live.forEach(f => (f.keywords || []).forEach(k => { kw[k] = (kw[k] || 0) + 1; }));
+    return { n: live.length, sources: new Set(live.map(f => f.paperId)).size, topics: Object.keys(kw).sort((a, b) => kw[b] - kw[a]).map(k => ({ label: KW_LABELS[k] || k, n: kw[k] })) };
+  }
+  /* The papers, split as the Papers tab's Geography filter splits them (a paper with no geography is a US one there), and the newest ADDED, which is when the team put a paper in, not when it was published (the Papers
+     list's "Newest first" goes by publication date). Papers added on the same day come with the highest id first. */
+  function fdPapers() {
+    if (!RESEARCH_DATA.length) return null;
+    const when = r => r.added || r.date || '';
+    const newest = RESEARCH_DATA.slice().sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0) || (b.id - a.id));
+    return { n: RESEARCH_DATA.length, us: RESEARCH_DATA.filter(r => (r.geography || 'us') === 'us').length, intl: RESEARCH_DATA.filter(r => r.geography === 'intl').length, newest };
+  }
+  function fdBrief() {
+    const a = agData();
+    if (!a) return null;
+    const c = agCounts(a);
+    return { author: a.author, when: agWhen(a), pathways: a.pathways.map(p => ({ id: p.id, label: p.label })), ideas: c.ideas };
+  }
+  /* The Landscape's areas, by name, with how many policies each holds: policyMapCounts' rule (an archived policy is already out of POLICY_DATA, 00-state.js), and a row with none is not drawn. */
+  function fdAreas() {
+    const c = policyMapCounts();
+    if (!c.policies) return null;
+    const by = {};
+    POLICY_DATA.forEach(p => { const row = CATEGORY_MERGE_MAP[p.category]; if (row in MERGED_POLICY_CATEGORIES) by[row] = (by[row] || 0) + 1; });
+    return { policies: c.policies, areas: c.areas, rows: policyAreasInOrder().filter(([id]) => by[id]).map(([id, label]) => ({ label, n: by[id] })) };
+  }
+  /* The bills the Legislation section lists with nothing chosen (legGet.listed), by state on the map, and the newest day either feed was read (the tab's own "Last updated" is the newest of its sources' dates). */
+  function fdBills() {
+    const list = legGet.listed();
+    if (!list.length) return null;
+    const by = {};
+    list.forEach(b => { if (legLevel(b) === 'state' && legOnMap(b.state)) by[b.state] = (by[b.state] || 0) + 1; });
+    const feeds = legGet.feeds() || {};
+    return { n: list.length, by, read: fdLatest(Object.keys(feeds).map(k => feeds[k] && feeds[k].read)) };
+  }
+  function fdOrders() {
+    const rows = enfRowsOf(ENF_LISTS.find(k => k.kind === 'order'));
+    return rows.length ? { n: rows.length, through: fdSafe(() => EXECUTIVE_ORDERS_READ.latest.published) } : null;   // through: the newest order the Federal Register reader saw
+  }
+  function fdCases() {
+    const rows = enfRowsOf(ENF_LISTS.find(k => k.kind === 'enforcement'));
+    return rows.length ? { n: rows.length, checked: fdLatest(rows.map(a => a.asOf)) } : null;   // the enforcement actions and the key cases, the one list
+  }
+
+  /* ── the pieces ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+  /* A line is plain text beside a tile's title or a section's pill: [data-line="key"] in the markup. A picture is a chart, a list or the map in a host element, [data-fd="key"]. `group` says when it can be drawn:
+     'static' for the data the page already holds, 'facts' and 'bills' for the two files fetched after it. `data` reads what it draws from, once for all the pieces of a pass. */
+  const FD_LINES = {
+    factBank:    { group: 'facts',  data: fdFacts,  text: f => `${fdCount(f.n, 'fact')} from ${fdCount(f.sources, 'paper')}` },
+    papersCount: { group: 'static', data: fdPapers, text: p => fdCount(p.n, 'paper') },
+    brief:       { group: 'static', data: fdBrief,  text: b => `${b.author}\u2019s${b.when ? ' ' + b.when : ''} brief: ${fdCount(b.pathways.length, 'pathway')}, ${fdCount(b.ideas, 'idea')}` },
+    landscape:   { group: 'static', data: fdAreas,  text: a => `${fdCount(a.policies, 'policy', 'policies')} in ${fdCount(a.areas, 'area')}` },
+    legislation: { group: 'bills',  data: fdBills,  text: b => fdCount(b.n, 'bill') + fdSince(', read ', b.read) },
+    orders:      { group: 'static', data: fdOrders, text: o => fdCount(o.n, 'executive order') + fdSince(', read through ', o.through) },
+    cases:       { group: 'static', data: fdCases,  text: c => fdCount(c.n, 'entry', 'entries') + fdSince(', checked ', c.checked) },
+  };
+  const FD_VISUALS = {
+    topics:   { group: 'facts',  data: fdFacts,  draw: (host, f) => fdBars(host, f.topics.slice(0, +host.getAttribute('data-n') || 6)) },
+    split:    { group: 'static', data: fdPapers, draw: (host, p) => fdSplit(host, p) },
+    newest:   { group: 'static', data: fdPapers, draw: (host, p) => fdNewest(host, p.newest.slice(0, +host.getAttribute('data-n') || 2)) },
+    pathways: { group: 'static', data: fdBrief,  draw: (host, b) => fdPathways(host, b.pathways) },
+    areas:    { group: 'static', data: fdAreas,  draw: (host, a) => fdBars(host, a.rows) },
+    map:      { group: 'bills',  data: fdBills,  draw: (host, b) => fdMap(host, b.by) },
+  };
+  const FD_GROUPS = ['static', 'facts', 'bills'];
+
+  /* A small bar chart: a label, the count at the end of its line, and under them a bar the count's share of the largest (a picture of the number beside it, so aria-hidden). It grows when its list takes .is-in (fdGrow). */
+  function fdBars(host, rows) {
+    host.textContent = '';
+    if (!rows || !rows.length) return false;
+    const top = rows.reduce((m, r) => Math.max(m, r.n), 0) || 1;
+    rows.forEach(r => {
+      const li = fdEl('li'), track = fdEl('span', 'fd-bar-track'), fill = fdEl('span', 'fd-bar-fill');
+      li.appendChild(fdEl('span', 'fd-bar-label', r.label));
+      li.appendChild(document.createTextNode(' '));   // a real space between the name and its count, so any reader of the text hears "Corporate power 109"; the grid ignores it
+      li.appendChild(fdEl('span', 'fd-bar-n', fdNum(r.n)));
+      track.setAttribute('aria-hidden', 'true');
+      fill.style.setProperty('--w', Math.max(3, Math.round(100 * r.n / top)) + '%');
+      track.appendChild(fill);
+      li.appendChild(track);
+      host.appendChild(li);
+    });
+    return true;
+  }
+  function fdLegendItem(cls, text) {
+    const item = fdEl('span', 'fd-legend-item'), dot = fdEl('span', 'fd-legend-dot ' + cls);
+    dot.setAttribute('aria-hidden', 'true');
+    item.appendChild(dot);
+    item.appendChild(document.createTextNode(text));
+    return item;
+  }
+  /* The papers, US against international, as one bar with a legend: the colours are the Geography filter's (--g-us, --g-intl). */
+  function fdSplit(host, p) {
+    host.textContent = '';
+    const bar = fdEl('div', 'fd-split'), us = fdEl('span', 'fd-split-us'), intl = fdEl('span', 'fd-split-intl'), legend = fdEl('p', 'fd-legend');
+    bar.setAttribute('aria-hidden', 'true');
+    us.style.flexGrow = p.us; intl.style.flexGrow = p.intl;
+    bar.appendChild(us); bar.appendChild(intl);
+    legend.appendChild(fdLegendItem('fd-split-us', fdNum(p.us) + ' US'));
+    legend.appendChild(document.createTextNode(' '));
+    legend.appendChild(fdLegendItem('fd-split-intl', fdNum(p.intl) + ' international'));
+    host.appendChild(bar); host.appendChild(legend);
+    return true;
+  }
+  /* The newest papers. An entry is ONE link, the title and the line about where it is from, so the link's own box is the target; it opens that paper in the Papers tab (#entry/<id>). */
+  function fdNewest(host, papers) {
+    host.textContent = '';
+    if (!papers.length) return false;
+    papers.forEach(r => {
+      const a = fdEl('a', 'fd-entry'), li = fdEl('li');
+      a.href = '#entry/' + r.id;
+      a.appendChild(fdEl('span', 'fd-hit', r.title));
+      a.appendChild(document.createTextNode(' '));
+      a.appendChild(fdEl('span', 'fd-hit-meta', r.source + (r.added && legDateLong(r.added) ? ', added ' + fdDate(r.added) : '')));
+      li.appendChild(a);
+      host.appendChild(li);
+    });
+    return true;
+  }
+  /* The Brief's pathways as pills, each a link to that pathway (#brief/<id>). */
+  function fdPathways(host, pathways) {
+    host.textContent = '';
+    if (!pathways.length) return false;
+    pathways.forEach(p => {
+      const a = fdEl('a', 'about-link', p.label + ' '), arrow = fdEl('span', 'fd-arrow', '\u2192');
+      a.href = '#brief/' + p.id;
+      arrow.setAttribute('aria-hidden', 'true');
+      a.appendChild(arrow);
+      host.appendChild(a);
+    });
+    return true;
+  }
+  /* The Government action tab's map, drawn small and shaded the way the tab shades it: the thirds of the states that have bills (legSteps), by the bills it lists with nothing chosen. A line under it names the three
+     states with the most, and pointing at a state names it and its count there. The state under the pointer is outlined by a path drawn on top of them all, as the tab does with its ring, never by moving the state
+     itself in the document: a node moved between the pointer going over it and the button going down loses the click. */
+  function fdMap(host, by) {
+    host.textContent = '';
+    const map = legGet.map(), steps = legSteps(by);
+    const top = Object.keys(by).sort((a, b) => (by[b] - by[a]) || (a < b ? -1 : 1)).slice(0, 3);
+    if (!map || !top.length) return false;   // no bills on any state: a bare map and "Most: ." would be worse than none
+    const svg = fdSvg('svg', { 'class': 'fd-map', viewBox: `0 0 ${map.width} ${map.height}`, 'aria-hidden': 'true', focusable: 'false' }), cap = fdEl('p', 'fd-cap fd-map-cap');
+    Object.entries(map.states).sort((a, b) => a[1].name.localeCompare(b[1].name)).forEach(([code, s]) => {
+      const n = steps.of(by[code] || 0);
+      svg.appendChild(fdSvg('path', { 'class': 'fd-state' + (n ? ' b' + n : ''), 'data-code': code, d: s.d }));
+    });
+    const base = 'Darker states have more bills. Most: ' + top.map(c => `${map.states[c].name} ${by[c]}`).join(', ') + '.';
+    cap.textContent = base;
+    const halo = fdSvg('path', { 'class': 'fd-ring-halo', d: '' }), ring = fdSvg('path', { 'class': 'fd-ring', d: '' });
+    svg.appendChild(halo);
+    svg.appendChild(ring);
+    svg.addEventListener('mouseover', e => {
+      const code = e.target.getAttribute && e.target.getAttribute('data-code');
+      if (!code || !map.states[code]) return;
+      halo.setAttribute('d', map.states[code].d);
+      ring.setAttribute('d', map.states[code].d);
+      const n = by[code] || 0;
+      cap.textContent = `${map.states[code].name}: ${n ? fdCount(n, 'bill') : 'no bills'}`;
+    });
+    svg.addEventListener('mouseleave', () => { halo.setAttribute('d', ''); ring.setAttribute('d', ''); cap.textContent = base; });
+    host.appendChild(svg);
+    host.appendChild(cap);
+    return true;
+  }
+
+  /* Show or hide a host, and the caption that labels it (the host's wrapper, when it has one): hidden, so a label is never left over an empty space. A wide tile whose map is out takes the whole row for its sections. */
+  function fdShow(host, on) {
+    host.hidden = !on;
+    const wrap = host.parentElement;
+    if (wrap && wrap.parentElement && wrap.parentElement.classList.contains('fd-tile-body') && Array.from(wrap.children).some(c => c.classList.contains('fd-cap--above'))) wrap.hidden = !on;
+    if (host.getAttribute('data-fd') === 'map') { const tile = host.closest('.fd-tile'); if (tile) tile.classList.toggle('fd-no-map', !on); }
+  }
+  /* Bars grow from nothing when their list takes .is-in; two frames let the browser draw them at nothing first. */
+  function fdGrow(node) {
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : fn => setTimeout(fn, 16);
+    raf(() => raf(() => node.classList.add('is-in')));
+  }
+
+  /* Draw the pieces of one group (every group, with none given) from the data as it stands. */
+  function fdDraw(area, group) {
+    const read = new Map(), dataOf = fn => { if (!read.has(fn)) read.set(fn, fdSafe(fn)); return read.get(fn); };
+    const groups = group ? [group] : FD_GROUPS;
+    groups.forEach(g => {
+      area.querySelectorAll('[data-line]').forEach(el => {
+        const spec = FD_LINES[el.getAttribute('data-line')], d = spec && spec.group === g ? dataOf(spec.data) : null;
+        if (!spec || spec.group !== g) return;
+        const text = d ? fdSafe(() => spec.text(d)) : null;
+        el.textContent = text || '';
+        el.hidden = !text;
+        if (text) fdDrawn[g] = true;
+      });
+      area.querySelectorAll('[data-fd]').forEach(host => {
+        const spec = FD_VISUALS[host.getAttribute('data-fd')], d = spec && spec.group === g ? dataOf(spec.data) : null;
+        if (!spec || spec.group !== g) return;
+        const ok = !!(d && fdSafe(() => spec.draw(host, d)));
+        if (!ok) host.textContent = '';
+        fdShow(host, ok);
+        if (ok) { fdDrawn[g] = true; if (host.classList.contains('fd-bars')) fdGrow(host); }
+      });
+    });
+  }
+
+  /* "Read more": on a phone the paragraphs under a part's question fold, and this opens and closes them (the fold itself is CSS, in frontdoor.css, and applies once #aboutArea has fd-js). */
+  function fdFold(area) {
+    area.querySelectorAll('.fd-more').forEach(more => {
+      const btn = more.querySelector('.fd-more-btn');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const open = !more.classList.contains('is-open');
+        more.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+  }
+  /* The map sits above its tile's link (so it can answer the pointer), and a click on it follows that link. Wired once, here, not where the map is drawn. */
+  function fdWireMap(area) {
+    area.querySelectorAll('[data-fd="map"]').forEach(host => {
+      const go = host.closest('.fd-tile') && host.closest('.fd-tile').querySelector('.fd-tile-link');
+      if (go) host.addEventListener('click', () => go.click());
+    });
+  }
+  const fdIdle = fn => (typeof window.requestIdleCallback === 'function') ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200);
+
+  function buildFrontDoor() {
+    const area = document.getElementById('aboutArea');
+    if (fdBuilt || !area) return;
+    fdBuilt = true;
+    area.classList.add('fd-js');
+    fdFold(area);
+    fdWireMap(area);
+    fdDraw(area);
+    // The Fact Bank's and the bills' files, once the view is drawn and the browser has a moment: what a file adds is drawn when it arrives, unless it was in the page already and drew at once.
+    fdIdle(() => {
+      if (typeof loadPayload === 'function') loadPayload('data/fact-bank-data.js').then(() => { if (!fdDrawn.facts) fdDraw(area, 'facts'); }, () => {});
+      if (typeof legWhenBills === 'function') legWhenBills(() => { if (!fdDrawn.bills) fdDraw(area, 'bills'); });
+    });
+  }
   /* ── render ──────────────────────────────────────────────────── */
 
   // View-DOM cache. Each view's DOM is built once and re-shown on tab switch;
@@ -6433,7 +6962,7 @@
       buildPolicyView();
       return;
     }
-    // About is static markup, the Brief (view key agenda) is drawn once by its own script (35-agenda.js; setView calls buildAgenda), Executive orders and Enforcement and cases are drawn by theirs (55-enforcement.js) and Legislation and All by theirs (60-legislation.js): there is nothing to build here.
+    // About is markup that its own script draws the tiles of once (66-front-door.js; setView calls buildFrontDoor), the Brief (view key agenda) is drawn once by its own script (35-agenda.js; setView calls buildAgenda), Executive orders and Enforcement and cases are drawn by theirs (55-enforcement.js) and Legislation and All by theirs (60-legislation.js): there is nothing to build here.
     if (activeView === 'about' || activeView === 'agenda' || enfIsList() || activeView === 'legislation' || activeView === 'all') { return; }
 
     // ── Papers (cards) view ──
@@ -6683,6 +7212,7 @@
     document.body.classList.toggle('fact-bank-view',   view === 'fact-bank');
     if (view === 'fact-bank' && typeof initFactBank === 'function') initFactBank();
     if (view === 'agenda' && typeof buildAgenda === 'function') buildAgenda();   // Becky Chao's brief: drawn once, on first open (35-agenda.js)
+    if (view === 'about' && typeof buildFrontDoor === 'function') buildFrontDoor();   // the front door's tiles: drawn once, on first show, and the page opens on it (66-front-door.js)
     // The four sections of Government action share the toolbar, the map and the card (the map is shaded from the open section's rows, and the card holds that section's own data; the bills are a file of their own,
     // fetched the first time any of the four opens).
     if (GOV_VIEWS.includes(view)) {
@@ -6892,6 +7422,15 @@
      Exposes only factBankEnabled + initFactBank to the engine.
      The list is built lazily on the first tab open, and only a page of it (PAGE_SIZE cards) at a time.
      ═══════════════════════════════════════════════════════════ */
+  /* The names of the facts' topics (their keywords in data/fact-bank-data.js). They are here, outside the module's closure, because the front door's Fact Bank tile
+     (66-front-door.js) names the commonest topics too, and the tile and the tab's chips must say the same thing. */
+  const KW_LABELS = {
+    'inequality': 'Inequality', 'corporate-power': 'Corporate power', 'tech-democracy': 'Tech & democracy',
+    'environment-energy': 'Environment & energy', 'displacement': 'Displacement', 'worker-power': 'Worker power',
+    'wages': 'Wages', 'surveillance': 'Surveillance', 'discrimination': 'Discrimination', 'gender': 'Gender',
+    'race': 'Race', 'gig-work': 'Gig work', 'healthcare': 'Healthcare', 'housing': 'Housing',
+    'education': 'Education', 'safety-net': 'Safety net', 'global-south': 'Global South', 'solutions': 'Solutions'
+  };
   /* The 880 KB payload is fetched on first open of the tab rather than at page
      load (see 05-lazy.js). So the tab is enabled optimistically here and this
      module is set up only once the data has arrived. If the fetch fails, or the
@@ -6946,14 +7485,6 @@
       'descriptive-statistics': 'Descriptive statistics', 'investigative': 'Investigative journalism',
       'legal-policy-analysis': 'Legal / policy analysis'
     };
-    const KW_LABELS = {
-      'inequality': 'Inequality', 'corporate-power': 'Corporate power', 'tech-democracy': 'Tech & democracy',
-      'environment-energy': 'Environment & energy', 'displacement': 'Displacement', 'worker-power': 'Worker power',
-      'wages': 'Wages', 'surveillance': 'Surveillance', 'discrimination': 'Discrimination', 'gender': 'Gender',
-      'race': 'Race', 'gig-work': 'Gig work', 'healthcare': 'Healthcare', 'housing': 'Housing',
-      'education': 'Education', 'safety-net': 'Safety net', 'global-south': 'Global South', 'solutions': 'Solutions'
-    };
-
     function kfFormatAPACitation(p) {
       const year = p.date ? p.date.slice(0, 4) : 'n.d.';
       const src = (p.source || '').trim();
