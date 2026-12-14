@@ -15,7 +15,7 @@ address in the iframe and in every shared link first, then the three address tag
 in `src/head.html` (the canonical link, `og:url` and the JSON-LD `url`), and run
 `python3 build.py`.
 
-An **About** page opens the site. Then five tabs in three groups:
+An **About** page, the front door, opens the site: the three parts as three bands, each with the team's words and a tile for each tab that says what is in it, with live numbers (see [`docs/front-door.md`](docs/front-door.md)). Then five tabs in three groups:
 
 - **Research:** **Fact Bank** (short, citable, number-bearing facts from the research) and **Papers** (the research list itself).
 - **Policy:** **Brief** (an excerpt of Becky Chao's April 2026 brief: four pathways, their ideas and its sources) and **Landscape** (the policy map).
