@@ -74,6 +74,10 @@ function load(page, hash, opts = {}) {
       w.matchMedia = () => ({ matches: false, media: '', addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){} });
       w.requestAnimationFrame = cb => setTimeout(cb, 0);
       w.IntersectionObserver = class { observe(){} unobserve(){} disconnect(){} takeRecords(){ return []; } };
+      // The front door asks for the Fact Bank's and the bills' files when the browser is idle (src/js/66-front-door.js). jsdom has no idle time, so a page here QUEUES
+      // the call instead of running it: a test that wants the two files runs the queue (runIdle, below), and one that does not never pays for a megabyte of data it
+      // would only throw away. (A browser without requestIdleCallback waits 200 ms instead: a test deletes this stub to try that.)
+      w.requestIdleCallback = cb => { (w.__idleQueue = w.__idleQueue || []).push(cb); return w.__idleQueue.length; };
       w.ResizeObserver = class { observe(){} unobserve(){} disconnect(){} };
       w.scrollTo = () => {};
       w.Element.prototype.scrollIntoView = function () {};
@@ -95,4 +99,22 @@ function settle(times = 3) {
   return p;
 }
 
-module.exports = { load, settle, ROOT };
+/* Run what the page asked to do when idle (see requestIdleCallback in load above), once: returns how many calls ran. The files they ask for arrive a little later: use until(). */
+function runIdle(w) {
+  const queue = w.__idleQueue || [];
+  w.__idleQueue = [];
+  queue.forEach(cb => cb({ didTimeout: false, timeRemaining: () => 50 }));
+  return queue.length;
+}
+
+/* Wait, up to `ms` milliseconds, for cond() to be true (the lazy files are read from disk and run by jsdom, which takes longer than a few turns of settle). Resolves with whether it became true. */
+async function until(cond, ms = 15000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (cond()) return true;
+    await new Promise(r => setTimeout(r, 25));
+  }
+  return !!cond();
+}
+
+module.exports = { load, settle, runIdle, until, ROOT };
