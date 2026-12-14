@@ -10,7 +10,7 @@
    delegated listener plus data-view attributes. A typo in an attribute would
    leave every route green and every button dead. Hence this file.
    ═══════════════════════════════════════════════════════════════════════════ */
-const { load, settle } = require('./dom.js');
+const { load, settle, runIdle, until } = require('./dom.js');
 
 let failed = 0;
 // The Government action tab's masthead, the owner's own words (GOV_COPY in src/js/60-legislation.js): the same in every section, with no count in it.
@@ -133,8 +133,9 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
    The header nav is three labelled groups: Research (Fact Bank, Papers: alphabetical), Policy (Brief, then Landscape) and
    Government action (ONE tab, labelled Enforcement and Legislation above the group label (it read Legislation and Enforcement on 2026-11-23, when her reviewers asked for Legislation first, and the owner put it back on 2026-11-24); it holds Legislation, Executive orders, Enforcement and cases, and All, which were two tabs, Enforcement and Legislation,
    until 2026-11-17, and Legislation was the group of its own from 2026-11-12, when it left Policy). About has no door
-   cards: it sets out the three names as sections, each opening with the question it answers and then what the dashboard offers for it. The Research and Policy copy is the owner's own and is
-   guarded below; the Government action section (added 2026-11-12 at the owner's request, after the owner asked for About to carry the day's work) is drafted copy for the owner to edit. */
+   cards: it is the front door, three bands (the owner chose the arrangement from ten mockups, 2026-12-14), each opening with the question it answers and then what the dashboard offers for it, a tile for each of
+   its tabs and a note on how the part is built (src/views/50-about.html; the tiles' numbers are drawn by src/js/66-front-door.js and tested in frontDoorTests, below). The Research and Policy copy is the owner's own and is
+   guarded below; the Government action band (added 2026-11-12 at the owner's request, after the owner asked for About to carry the day's work) is drafted copy for the owner to edit. */
 {
   const { w, d } = load('index.html', '#about');
   const groups = [...d.querySelectorAll('.header-tabs > .tab-group')].map(g =>
@@ -165,66 +166,97 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
        new RegExp(`\\.tab-group\\[data-group="${g}"\\]\\s*\\{\\s*--group-accent:\\s*var\\(--${c}\\)`).test(navCss)) &&
      [...d.querySelectorAll('.tab-group')].every(g => navCss.includes(`.tab-group[data-group="${g.dataset.group}"]`)));
   ok('About has no door cards: the question cards are gone', !d.querySelector('#aboutEntries, .about-entry'));
-  const aboutSecs = [...d.querySelectorAll('#aboutArea .about-section')];
-  const labelled  = aboutSecs.filter(sec => sec.querySelector('.about-section-label'));
-  ok('Research, Policy and Government action each appear once on About, as a section; the numbered list of questions is gone',
+  const bands = [...d.querySelectorAll('#aboutArea .fd-band')];
+  ok('Research, Policy and Government action each appear once on About, as a band of the front door, in that order; the numbered list of questions is gone',
      [...d.querySelectorAll('#aboutArea .about-section-label')].map(h => h.textContent.trim()).join() === 'Research,Policy,Government action' &&
+     bands.length === 3 && bands.every(b => b.matches('section.about-section[data-group]')) &&
      !d.querySelector('#aboutArea ol, #aboutArea .about-questions'));
-  ok('each of those sections opens with the question it answers, then what the dashboard offers for it',
-     labelled.length === 3 && labelled.every(sec => {
-       const k = [...sec.children];
-       return k[0].matches('.about-section-label') && k[1].matches('.about-question') &&
-              k[2].matches('.about-section-text') && !k[2].matches('.about-question');
+  ok('each band opens with the question it answers, then what the dashboard offers for it (one paragraph, folded under a Read more pill on a phone), then its tiles, then its note on how the part is built',
+     bands.length === 3 && bands.every(b => {
+       const t = b.children[0], k = [...t.children];
+       return t.matches('.fd-text') && k.length === 3 && k[0].matches('.about-section-label') && k[1].matches('.about-question') && k[2].matches('.fd-more') &&
+              [...k[2].children].map(c => c.className).join() === 'fd-more-bar,fd-more-body' && k[2].querySelectorAll('.fd-more-body > .about-section-text').length === 1 && !k[2].querySelector('.about-question') &&
+              [...b.children].map(c => c.className.split(' ')[0]).join() === 'fd-text,fd-tiles,about-note';
      }));
   ok('the Research and Policy questions are the authored ones: the normal-technology question keeps its link, and the policy question is whole',
-     labelled.length === 3 && (() => {
-       const [r, p] = labelled.slice(0, 2).map(sec => sec.querySelector('.about-question'));
-       return r.textContent.startsWith('It\u2019s unclear how the technology itself will take shape') &&
+     bands.length === 3 && (() => {
+       const [r, p] = bands.slice(0, 2).map(sec => sec.querySelector('.about-question'));
+       return r.textContent.startsWith('It’s unclear how the technology itself will take shape') &&
               !!r.querySelector('a[href="https://knightcolumbia.org/content/ai-as-normal-technology"]') &&
-              p.textContent.startsWith('And even then, it\u2019s hard to know how to react.') && p.textContent.trim().endsWith('absorbing its effects?');
+              p.textContent.startsWith('And even then, it’s hard to know how to react.') && p.textContent.trim().endsWith('absorbing its effects?');
      })());
-  ok('the intro still ends with its bridge into the sections, and the credit is the last thing on the page',
-     aboutSecs.length > 0 && (() => {
-       const t = [...aboutSecs[0].querySelectorAll('.about-section-text')];
-       return t.length === 2 && t[1].textContent.startsWith('Each question calls for a different kind of answer');
-     })() && aboutSecs[aboutSecs.length - 1].lastElementChild.matches('.about-credit'));
-  ok('each section ends with links to the tabs and sections it describes: Research to the Fact Bank and Papers, Policy to the Brief and Landscape, Government action to Legislation, Enforcement and cases, and All, in the switch\'s order',
-     labelled.length === 3 && labelled.every(sec => sec.lastElementChild.matches('.about-links')) &&
-     labelled.map(sec => [...sec.querySelectorAll('.about-links a')].map(a => a.getAttribute('href')).join()).join('|') === '#fact-bank,#papers|#brief,#policy|#legislation,#enforcement,#all');
+  const hero = d.querySelector('#aboutArea .fd-hero'), page = d.getElementById('aboutArea');
+  ok('the page opens on the lede and ONE paragraph (the owner’s blurb of 2026-12-14), and what follows is the three bands and then the credit, the last thing on the page',
+     !!hero && [...hero.children].map(c => c.className).join() === 'about-lede,about-section-text' && hero.querySelector('.about-lede').textContent === 'Welcome to our AI dashboard.' &&
+     [...page.children].map(c => c.className).join() === 'fd-hero,fd-bands,about-section about-closing' && page.lastElementChild.firstElementChild.matches('.about-credit'));
+  ok('each band is a row of tiles: Research has the Fact Bank and Papers, Policy the Brief and Landscape, and Government action one wide tile; every tile is ONE link to its tab (the title’s own link, stretched over the tile)',
+     bands.map(b => [...b.querySelectorAll('.fd-tile-link')].map(a => a.getAttribute('href')).join()).join('|') === '#fact-bank,#papers|#brief,#policy|#legislation' &&
+     [...d.querySelectorAll('#aboutArea .fd-tile-title')].map(h => h.textContent.trim()).join() === 'Fact Bank,Papers,Brief,Landscape,Enforcement and Legislation' &&
+     [...d.querySelectorAll('#aboutArea .fd-tile')].every(t => t.querySelectorAll('.fd-tile-link').length === 1 && t.querySelector('.fd-tile-title > .fd-tile-link')) &&
+     bands.map(b => b.querySelectorAll('.fd-tile').length).join() === '2,2,1' && !!bands[2].querySelector('.fd-tile.fd-wide'));
+  ok('the Government action tile points at the four sections of its tab, in the switch’s order: Legislation, Executive orders, Enforcement and cases, All',
+     [...bands[2].querySelectorAll('.fd-sections a')].map(a => a.textContent.replace(/\s*→\s*$/, '') + ':' + a.getAttribute('href')).join() === 'Legislation:#legislation,Executive orders:#orders,Enforcement and cases:#enforcement,All:#all');
   ok('each question is one paragraph: a lead statement run on into its questions, marked up without changing a word',
-     labelled.length === 3 && labelled.every(sec => {
+     bands.length === 3 && bands.every(sec => {
        const q = sec.querySelector('.about-question'), kids = [...q.children];
        return kids.length > 1 && kids[0].matches('.q-lead') && kids.slice(1).every(k => k.matches('.q-ask')) &&
               kids.map(k => k.textContent).join(' ') === q.textContent.trim();
-     }) && labelled.map(sec => sec.querySelectorAll('.q-ask').length).join() === '1,3,2');
-  ok('the two unknowns in the intro carry the colour key of the part that answers them, and the sentence is still whole',
-     [...aboutSecs[0].querySelectorAll('.about-mark')].map(m => m.dataset.group + ':' + m.textContent).join('|') ===
+     }) && bands.map(sec => sec.querySelectorAll('.q-ask').length).join() === '1,3,2');
+  ok('the two unknowns in the opening carry the colour key of the part that answers them, and the sentence is still whole',
+     [...hero.querySelectorAll('.about-mark')].map(m => m.dataset.group + ':' + m.textContent).join('|') ===
        'research:what this technology will become|policy:what policy should do in response' &&
-     aboutSecs[0].textContent.includes('We don’t know what this technology will become, or what policy should do in response.'));
-  ok('all three sections name their nav group, which the stylesheet turns into a rule above the part in the header\'s accent (Research green, Policy pink, Government action gold)',
-     labelled.map(sec => sec.dataset.group).join() === 'research,policy,government' &&
+     hero.textContent.includes('We don’t know what this technology will become, or what policy should do in response.'));
+  ok('all three bands name their nav group, which the stylesheet turns into a rule above the part in the header\'s accent (Research green, Policy pink, Government action gold)',
+     bands.map(sec => sec.dataset.group).join() === 'research,policy,government' &&
      [['research', 'green'], ['policy', 'pink'], ['government', 'gold']].every(([g, c]) => new RegExp(`\\.about-section\\[data-group="${g}"\\][^{]*\\{\\s*--group-accent:\\s*var\\(--${c}\\)`).test(navCss)));
-  const govSec = labelled[2];
-  ok('the Government action section names the sources behind the Legislation tab (GovInfo, Open States and the Congressional Research Service; the Associated Press is gone with the midterm results), says the topics are our reading, names no tracker or advocacy group, and states no number that the page computes and would let go stale',
-     !!govSec && ['GovInfo', 'Open States', 'Congressional Research Service'].every(n => govSec.querySelector('.about-note').textContent.includes(n)) && !/Associated Press|midterm/i.test(govSec.textContent) &&
-     /Topics are our reading/.test(govSec.querySelector('.about-note').textContent) && !/tracker/i.test(govSec.querySelector('.about-note').textContent) &&
-     !/\d/.test(govSec.textContent.replace('2026', '')), govSec && govSec.textContent);
+  const govNote = bands[2].querySelector('.about-note');
+  ok('the Government action note names the sources behind the Legislation tab (GovInfo, Open States and the Congressional Research Service; the Associated Press is gone with the midterm results), names no tracker or advocacy group, and the team’s words in all three bands state no number that the page computes and would let go stale',
+     ['GovInfo', 'Open States', 'Congressional Research Service'].every(n => govNote.textContent.includes(n)) && !/Associated Press|midterm/i.test(bands[2].textContent) && !/tracker/i.test(govNote.textContent) &&
+     bands.every(b => ![...b.querySelectorAll('.fd-text, .about-note')].some(e => /\d/.test(e.textContent))), govNote.textContent);
 }
 
-/* ── the About modal is gone; the Pilot release notice is laid out like the About page's notes ────────────────────────────
-   The "About" modal (and the hidden ⓘ button that opened it) was unreachable and out of date: it still spoke of twenty-seven policies, five stages and a Themes tab. It was removed
-   on 2026-11-17 at the owner's request; the About page is the only About. The Fact Bank's "Pilot release" notice used to be a small uppercase label over its text in a rounded callout;
-   it is now a run-in lead-in like the About page's "How this section is built." notes, the same \`.about-note\` class and so the same padding, size and square ends, in the gold of a
-   fact's "Take note" (\`warn\`). jsdom has no cascade to measure that with, so this checks the markup the style hangs on. */
+/* ── the owner's six edits of 2026-12-14 ────────────────────────────────────────────────────────────────────────────────────
+   The owner, having seen the front door (mockup 10), asked for six things, and each is pinned here as she put it: the opening blurb is hers; three passages came out of the team's notes; the Fact Bank's
+   Pilot release notice came out; and the page has a contact email for questions or corrections (the sentence around the address is ours: the address is hers). The words of the three bands are otherwise
+   the team's own, moved into the bands unchanged, and the passages below are the ones the owner left in. */
 {
-  const { d } = load('index.html', '#fact-bank');
+  const { d } = load('index.html', '#about');
+  const page = d.getElementById('aboutArea'), flat = el => el.textContent.replace(/\s+/g, ' ').trim(), all = flat(page);
+  const bands = [...d.querySelectorAll('#aboutArea .fd-band')], notes = bands.map(b => flat(b.querySelector('.about-note')));
+  ok('the opening blurb is the owner’s, one paragraph: the AI transition, what we do not know, and learning here alongside everyone else',
+     flat(d.querySelector('#aboutArea .fd-hero .about-section-text')) === 'The AI transition is one of the most challenging transformations of our times. We don’t know what this technology will become, or what policy should do in response. ' +
+       'We’re learning here alongside everyone else, but we think what we’ve built can contribute to a better AI transition.' &&
+     !all.includes('Each question calls for a different kind of answer'));
+  ok('the Policy paragraph that said the policy map includes nearly every idea, and that each one links to the major bills and initiatives, is gone; the other Policy paragraph stays',
+     !all.includes('Our policy map includes nearly every idea') && !all.includes('Click through any of them') && flat(bands[1].querySelector('.fd-more-body')).startsWith('This is also where we build on our theory of provoking and legitimizing policy solutions.'));
+  ok('the last sentence of the Research note, about terminal-based AI tools, is gone: the note ends at "verify anything you plan to cite or build on."',
+     !all.includes('Terminal-based AI tools') && notes[0].endsWith('verify anything you plan to cite or build on.'));
+  ok('the last two sentences of the Government action note, the refresh schedule and the caution about topics, are gone: the note ends at the agency’s or court’s page',
+     !all.includes('We aim to refresh the bills every week') && !all.includes('Topics are our reading') && !all.includes('check a bill’s official record') && notes[2].endsWith('brief descriptions are pulled from the agency’s or court’s page.'));
+  ok('the other notes are whole: Research and Policy keep their opening sentences, and Policy’s note is still its one sentence',
+     notes[0].startsWith('How this section is built. Our team selects priority research and aims to add to it every month.') &&
+     notes[1] === 'How this section is built. Every policy card is written by someone from our team, and we aim to review the policies every quarter.');
+  const credit = page.querySelector('.about-closing');
+  ok('the page has a contact line for questions or corrections, under the credit: the owner’s address, once, as a mailto link whose text is the address',
+     [...credit.children].map(c => c.className).join() === 'about-credit,about-credit fd-contact' && /^Questions or corrections\? Email ideasteam@economicsecurityproject\.org\.$/.test(flat(credit.querySelector('.fd-contact'))) &&
+     [...page.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href') + '|' + a.textContent).join() === 'mailto:ideasteam@economicsecurityproject.org|ideasteam@economicsecurityproject.org' &&
+     all.split('ideasteam@economicsecurityproject.org').length === 2);   // once in the page's text: the link's text, which is the address
+  const fb = load('index.html', '#fact-bank').d, bar = fb.querySelector('#factBankArea .intro-bar');
+  ok('the Fact Bank has no Pilot release notice: its masthead is the question and the one paragraph under it, and that paragraph carries the closing hairline in the stylesheet, as the other tabs’ mastheads end',
+     !/Pilot release|take-note wording/.test(fb.getElementById('factBankArea').textContent) && !fb.querySelector('#factBankArea .intro-note, #factBankArea .about-note') &&
+     [...bar.children].map(c => c.className).join() === 'intro-title,intro-text' &&
+     /#factBankArea \.intro-text\s*\{[^}]*border-bottom:\s*1px solid var\(--border\)/.test([...fb.querySelectorAll('style')].map(s => s.textContent).join('\n')));
+  ok('the .about-note.warn style that only that notice used is gone from the stylesheet', !/\.about-note\.warn/.test([...fb.querySelectorAll('style')].map(s => s.textContent).join('\n')));
+}
+
+/* ── the About modal is gone; the About page's notes lead with a bold run-in ────────────────────────────────────────────────
+   The "About" modal (and the hidden ⓘ button that opened it) was unreachable and out of date: it still spoke of twenty-seven policies, five stages and a Themes tab. It was removed
+   on 2026-11-17 at the owner's request; the About page is the only About. The Fact Bank's "Pilot release" notice, which used to share the notes' style, was taken out on 2026-12-14. */
+{
+  const { d } = load('index.html', '#about');
   ok('there is no About modal and no hidden ⓘ button for it', !d.getElementById('aboutModal') && !d.getElementById('aboutInfoBtn') && !d.getElementById('aboutModalClose'));
-  const note = d.querySelector('#factBankArea .intro-note > p');
-  const lead = note && note.querySelector('strong');
-  ok('the Pilot release notice is an .about-note in the warn gold, led by "Pilot release." like the About page\'s "How this section is built." notes',
-     !!note && note.classList.contains('about-note') && note.classList.contains('warn') && !!lead && lead.textContent === 'Pilot release.' && note.firstElementChild === lead && !note.querySelector('.lbl-grot'));
-  const notes = [...load('index.html', '#about').d.querySelectorAll('.about-note')];
-  ok('the About page\'s own notes lead the same way (a bold run-in, then the text)', notes.length >= 2 && notes.every(n => n.firstElementChild.matches('strong')));
+  const notes = [...d.querySelectorAll('.about-note')];
+  ok('the About page\'s three notes on how each part is built lead the same way (a bold run-in, then the text), and are the only notes on the site', notes.length === 3 && notes.every(n => n.firstElementChild.matches('strong') && n.closest('#aboutArea')));
 }
 
 /* ── Brief (view key agenda): Becky Chao's brief ─────────────────────────────────────────────────────────────────────────────────────
@@ -4905,6 +4937,219 @@ const accessibilityTests = async () => {
   }
 };
 
+/* ── the front door's tiles ──────────────────────────────────────────────────────────────────────────────────────────────────
+   The About view is the page the site opens on, and its tiles say what is in the tab they point at: a line of numbers, a small chart, the newest papers, the pathways of the Brief, a small map (src/js/66-front-door.js).
+   What is pinned: the tiles that need only the data already in the page are drawn before anyone sees them; the two that need the Fact Bank's and the bills' files (569 KB and 472 KB, which no other tab loads until it
+   is opened) are left out until the files arrive, which the front door asks for once it is drawn and the browser is idle (tests/dom.js queues that call, and runIdle runs it); a file is fetched once, whoever asks first;
+   a piece whose data is missing or never arrives is left out whole, with the caption that labels it, and nothing is ever shown with a stand-in figure; and EVERY number on a tile is held to the tab it points at, by
+   reading that tab, never by restating the tile's own rule: the papers by the Papers tab's own filter, the facts and the topics by the Fact Bank's result line and chips, the pathways and ideas by the Brief's sections,
+   the policies by the Landscape's rows, the bills by the Legislation tab's title, the shades by its map, the dates by its source line, and the orders and the cases by their lists' titles. */
+const frontDoorTests = async () => {
+  const flat = el => el.textContent.replace(/\s+/g, ' ').trim(), num = n => n.toLocaleString('en-US'), NB = ' ', nums = s => (String(s).match(/\d[\d,]*/g) || []).map(x => Number(x.replace(/,/g, '')));
+  const fire = (w, el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true }));
+  const both = w => w.eval("typeof FACT_BANK !== 'undefined' && document.getElementById('legislationArea').getAttribute('data-bills') === 'ready'");
+  const scripts = (w, name) => w.eval(`document.querySelectorAll("script[src$='${name}']").length`);
+  const first = load('index.html', '#about'), area = first.d.getElementById('aboutArea');
+  const line = k => area.querySelector(`[data-line="${k}"]`), host = k => area.querySelector(`[data-fd="${k}"]`), wrap = k => host(k).parentElement;
+  const total = first.w.eval('RESEARCH_DATA.length');
+
+  /* What a reader meets first: everything the page already holds, and nothing that is a file away. */
+  await settle();
+  ok('the page opens on About with the front door built once, in the same step that drew it: the fold is armed and the three Read more pills are there, closed',
+     first.d.body.classList.contains('about-view') && area.classList.contains('fd-js') && [...area.querySelectorAll('.fd-more-btn')].length === 3 &&
+     [...area.querySelectorAll('.fd-more-btn')].every(b => b.getAttribute('aria-expanded') === 'false' && first.d.getElementById(b.getAttribute('aria-controls')) === b.closest('.fd-more').querySelector('.fd-more-body')));
+  ok('the tiles that need only the data already in the page are drawn before the first paint: the papers, the Brief, the Landscape, the executive orders and the cases, each a line of its own',
+     ['papersCount', 'brief', 'landscape', 'orders', 'cases'].every(k => !line(k).hidden && line(k).textContent.trim()) && !!host('split').children.length && host('newest').children.length === 2 && host('pathways').children.length === 4 && host('areas').children.length >= 1 &&
+     ['split', 'newest', 'pathways', 'areas'].every(k => !host(k).hidden), ['papersCount', 'brief', 'landscape', 'orders', 'cases'].map(k => k + ': ' + line(k).textContent).join(' | '));
+  ok('the two tiles whose data is a file away are only their title, question and link at first: no line, no chart, no map, and no caption left over an empty space (the Fact Bank’s topics, the Government action tile’s map and bills line)',
+     ['factBank', 'legislation'].every(k => line(k).hidden && line(k).textContent === '') && ['topics', 'map'].every(k => host(k).hidden && host(k).children.length === 0) &&
+     wrap('topics').hidden && area.querySelector('.fd-wide').classList.contains('fd-no-map') &&
+     !/undefined|NaN|null|\[object/.test(flat(area)), flat(area).slice(0, 200));
+  ok('the files are not in the page yet, and the front door has asked for them only as a call to make when idle: nothing fetched, the bills still idle, one call queued',
+     first.w.eval('typeof FACT_BANK') === 'undefined' && first.w.eval('typeof LEGISLATION_FEEDS') === 'undefined' && first.d.getElementById('legislationArea').getAttribute('data-bills') === 'idle' &&
+     scripts(first.w, 'fact-bank-data.js') === 0 && scripts(first.w, 'legislation-bills.js') === 0 && (first.w.__idleQueue || []).length === 1);
+
+  /* Idle: both files arrive, each is fetched once, and the pieces that were waiting appear. */
+  ok('when the browser is idle the front door runs its one call', runIdle(first.w) === 1);
+  ok('and both files arrive (the Fact Bank’s and the bills’, each asked for once, through the same loaders the tabs use)', await until(() => both(first.w) && !line('factBank').hidden && !host('map').hidden), first.d.getElementById('legislationArea').getAttribute('data-bills'));
+  await settle(5);
+  ok('each file is fetched ONCE: one script each in the page, and nothing more is queued when the page is idle again',
+     scripts(first.w, 'fact-bank-data.js') === 1 && scripts(first.w, 'legislation-bills.js') === 1 && runIdle(first.w) === 0);
+  ok('the pieces that were waiting appear, and their captions with them: the facts line, six topics, the bills line, the map, and the wide tile has its two columns back',
+     !line('factBank').hidden && !line('legislation').hidden && host('topics').children.length === 6 && !wrap('topics').hidden && !host('map').hidden && !!host('map').querySelector('svg.fd-map') &&
+     !area.querySelector('.fd-wide').classList.contains('fd-no-map') && !/undefined|NaN|null|\[object/.test(flat(area)));
+  ok('the numbers are formatted as the tabs format them: thousands with a comma, a date in full with no break inside it',
+     / bills?, read [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(line('legislation').textContent) && /^[\d,]+ facts? from [\d,]+ papers?$/.test(line('factBank').textContent) &&
+     /, read through [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(line('orders').textContent) && /^[\d,]+ entr(y|ies), checked [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(line('cases').textContent), ['legislation', 'factBank', 'orders', 'cases'].map(k => line(k).textContent).join(' | '));
+
+  /* The Papers tile against the Papers tab. */
+  {
+    const { w, d } = load('index.html', '#papers');
+    const pick = (id, v) => { const s = d.getElementById(id); s.value = v; fire(w, s, 'change'); }, matches = () => Number(d.getElementById('ppResultLine').textContent.match(/^(\d+) of/)[1]);
+    const all = matches(), regions = Object.fromEntries([...d.getElementById('ppRegion').options].filter(o => o.value !== 'all').map(o => [o.value, o.textContent]));
+    pick('ppRegion', 'us'); const us = matches(); pick('ppRegion', 'intl'); const intl = matches();
+    ok('the Papers tile counts the papers as the Papers tab does, and splits them as its Region filter does: the line, and the US and international sides of the bar',
+       Object.keys(regions).sort().join() === 'intl,us' && line('papersCount').textContent === `${num(all)} papers` && flat(host('split').querySelector('.fd-legend')) === `${num(us)} US ${num(intl)} international` && us + intl === all,
+       `${line('papersCount').textContent} | ${flat(host('split'))} | tab: ${all}, ${us}, ${intl}`);
+    const bar = [...host('split').querySelectorAll('.fd-split > span')];
+    ok('the bar is drawn in those proportions, in the Geography colours the Papers tab uses, and is a picture (aria-hidden) of the numbers beside it',
+       bar.length === 2 && bar[0].style.flexGrow === String(us) && bar[1].style.flexGrow === String(intl) && bar[0].matches('.fd-split-us') && bar[1].matches('.fd-split-intl') && host('split').querySelector('.fd-split').getAttribute('aria-hidden') === 'true');
+    const rows = JSON.parse(first.w.eval(`JSON.stringify(RESEARCH_DATA.slice().sort((a, b) => ((a.added || a.date || '') < (b.added || b.date || '') ? 1 : (a.added || a.date || '') > (b.added || b.date || '') ? -1 : 0) || (b.id - a.id)).slice(0, 2).map(r => ({ id: r.id, title: r.title, source: r.source, added: r.added })))`));
+    const entries = [...host('newest').querySelectorAll('a.fd-entry')];
+    ok('"Newest added" lists the two papers the team added last (not the two published last, which is what Newest first on the Papers tab sorts by), the later-numbered first when added the same day, each as ONE link to its entry, with its title whole and where it is from',
+       entries.length === 2 && entries.every((a, i) => a.getAttribute('href') === '#entry/' + rows[i].id && a.querySelector('.fd-hit').textContent === rows[i].title && a.parentElement.matches('li') && host('newest').matches('ul')) &&
+       entries.every((a, i) => /, added [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(a.querySelector('.fd-hit-meta').textContent) && a.querySelector('.fd-hit-meta').textContent.startsWith(rows[i].source)),
+       entries.map(a => a.getAttribute('href')).join() + ' vs ' + rows.map(r => r.id).join());
+    entries[0].click(); await settle(3);
+    ok('a paper in the tile opens in the Papers tab: the address is #entry/<id> and the Papers view is open', bodyView(first.d) === 'cards' && first.w.location.hash === '#entry/' + rows[0].id, first.w.location.hash);
+    click(first.w, first.d, 'homeTitleLink');
+    ok('Home brings the front door back, and it is the one that was drawn (not drawn again): the same chart nodes are still there', bodyView(first.d) === 'about' && first.w.location.hash === '#about' && host('newest').querySelectorAll('a.fd-entry').length === 2 && entries[0].isConnected);
+  }
+
+  /* The Fact Bank tile against the Fact Bank tab. */
+  {
+    const { w, d } = load('index.html', '#fact-bank');
+    ok('the Fact Bank tab builds (its payload arrives)', await until(() => d.getElementById('allFactsView').children.length > 0 && d.querySelectorAll('#kwPills .kw-pill').length > 1));
+    const [shown, of, sources] = nums(d.getElementById('kfResultLine').textContent), chips = [...d.querySelectorAll('#kwPills .kw-pill')].slice(1, 7).map(b => flat(b));
+    const bars = [...host('topics').children].map(li => `${li.querySelector('.fd-bar-label').textContent} ${li.querySelector('.fd-bar-n').textContent}`);
+    ok('the Fact Bank tile counts the facts and the papers they come from as the tab’s result line does ("N of N facts, drawn from M sources")',
+       shown === of && line('factBank').textContent === `${num(of)} facts from ${num(sources)} papers`, `${line('factBank').textContent} vs ${d.getElementById('kfResultLine').textContent}`);
+    ok('and its six topics are the tab’s first six topic chips, with the same names and the same counts, most common first',
+       bars.join('|') === chips.join('|') && bars.length === 6, `${bars.join('|')} vs ${chips.join('|')}`);
+    const widths = [...host('topics').querySelectorAll('.fd-bar-fill')].map(f => parseFloat(f.style.getPropertyValue('--w')));
+    ok('each bar is its count’s share of the largest, and the largest is the full bar, a picture (aria-hidden) of the number beside it',
+       widths[0] === 100 && widths.every((x, i) => i === 0 || (x < widths[i - 1] || x === widths[i - 1])) && widths.every(x => x >= 3 && x <= 100) &&
+       [...host('topics').querySelectorAll('.fd-bar-track')].every(t => t.getAttribute('aria-hidden') === 'true'), widths.join());
+  }
+
+  /* The Brief tile against the Brief tab. */
+  {
+    const { w, d } = load('index.html', '#brief');
+    const paths = [...d.querySelectorAll('.ag-pathway')], ideas = d.querySelectorAll('.ag-idea[data-ag-kind="idea"]').length, pills = [...host('pathways').querySelectorAll('a.about-link')];
+    ok('the Brief tile counts the pathways and the ideas the Brief tab shows, and says whose brief it is and when, as the tab’s masthead does',
+       line('brief').textContent === `Becky Chao’s April 2026 brief: ${paths.length} pathways, ${ideas} ideas` && flat(d.getElementById('headerTabDescText')).includes('Becky Chao’s April 2026 brief'), `${line('brief').textContent} | ${paths.length} pathways, ${ideas} ideas`);
+    ok('there is a pill for each pathway, in the Brief’s order, each a link to that pathway (#brief/<id>), whose section is on the Brief tab',
+       pills.length === paths.length && pills.every((a, i) => a.getAttribute('href') === '#brief/' + paths[i].dataset.ag && a.textContent.replace(/\s*→\s*$/, '').length > 3) && pills.every(a => a.querySelector('.fd-arrow[aria-hidden="true"]')), pills.map(a => a.getAttribute('href')).join());
+  }
+
+  /* The Landscape tile against the Landscape tab. */
+  {
+    const { d } = load('index.html', '#policy');
+    const rows = [...d.querySelectorAll('.pol-cat-row')].map(r => `${flat(r.querySelector('.pol-cat-row-title'))}:${nums(r.querySelector('.pol-cat-row-count').textContent)[0]}`);
+    const bars = [...host('areas').children].map(li => `${li.querySelector('.fd-bar-label').textContent}:${li.querySelector('.fd-bar-n').textContent}`), sum = rows.reduce((t, r) => t + Number(r.split(':')[1]), 0);
+    ok('the Landscape tile’s bars are the Landscape tab’s areas, in its order (by name), each with the tab’s own count of policies, and the line adds them up',
+       rows.length > 0 && bars.join('|') === rows.join('|') && line('landscape').textContent === `${sum} policies in ${rows.length} areas`, `${bars.join('|')} vs ${rows.join('|')} | ${line('landscape').textContent}`);
+  }
+
+  /* The Government action tile against its tab: the bills, their shades, the date, the orders and the cases. */
+  {
+    const { w, d } = load('index.html', '#legislation');
+    ok('the Legislation tab loads its bills', await until(() => d.getElementById('legislationArea').getAttribute('data-bills') === 'ready' && d.querySelectorAll('#legMap .leg-state').length > 0));
+    const nBills = nums(d.getElementById('legBillsScope').textContent)[0], stamp = d.querySelector('#legMapSource .leg-map-updated').textContent.replace(/^Last updated /, '').replace(/\.$/, '');
+    ok('the tile counts the bills the Legislation tab counts (the title over its table, with nothing chosen), and gives the day they were read as the tab does, as "Last updated"',
+       line('legislation').textContent === `${num(nBills)} bills, read ${stamp.replace(/ /g, NB)}`, `${line('legislation').textContent} vs ${nBills} | ${stamp}`);
+    const tab = {}, tile = {};
+    d.querySelectorAll('#legMap .leg-state').forEach(p => { tab[p.getAttribute('data-state')] = (p.getAttribute('class').match(/fill-(b\d)/) || [])[1] || ''; });
+    host('map').querySelectorAll('.fd-state').forEach(p => { tile[p.getAttribute('data-code')] = (p.getAttribute('class').match(/\b(b\d)\b/) || [])[1] || ''; });
+    const shades = [...new Set(Object.values(tab))].sort().join();
+    ok('every state on the tile’s map has the shade it has on the Legislation tab’s map: the same thirds of the states that have bills, none for the states that have none',
+       Object.keys(tab).length === Object.keys(tile).length && Object.keys(tab).length > 50 && Object.keys(tab).every(k => tab[k] === tile[k]) && shades === ',b1,b2,b3', `${shades} | ${Object.keys(tab).filter(k => tab[k] !== tile[k]).join()}`);
+    const codes = JSON.parse(w.eval("JSON.stringify(LEGISLATION_DATA.filter(b => !b.passing && LEGISLATION_STAGES[b.stage] && LEGISLATION_STAGES[b.stage].active && b.level === 'state' && US_MAP.states[b.state]).map(b => b.state))"));
+    const top = codes.reduce((c, s) => { c[s] = (c[s] || 0) + 1; return c; }, {});
+    const best = Object.keys(top).sort((a, b) => (top[b] - top[a]) || (a < b ? -1 : 1)).slice(0, 3).map(c => `${w.eval(`US_MAP.states.${c}.name`)} ${top[c]}`).join(', ');
+    ok('the line under the map says what the shades mean and names the three states with the most bills, with their counts', flat(host('map').querySelector('.fd-map-cap')) === `Darker states have more bills. Most: ${best}.`, flat(host('map').querySelector('.fd-map-cap')));
+    const o = load('index.html', '#orders'), e = load('index.html', '#enforcement');
+    const nOrders = nums(o.d.getElementById('enfTitle-order').textContent)[0], nEnf = nums(e.d.getElementById('enfTitle-enforcement').textContent).reduce((t, x) => t + x, 0);
+    const readThrough = o.d.getElementById('enfLists').textContent.match(/Last order read: [^.]*?published ([A-Z][a-z]+ \d{1,2}, \d{4})/);
+    ok('the tile counts the executive orders and the enforcement actions and key cases as their lists’ titles do, and says how far the Federal Register was read as the list’s own note does',
+       line('orders').textContent === `${num(nOrders)} executive orders, read through ${readThrough && readThrough[1].replace(/ /g, NB)}` && line('cases').textContent.startsWith(`${num(nEnf)} entries, checked `), `${line('orders').textContent} | ${line('cases').textContent} | tab ${nOrders}, ${nEnf}`);
+  }
+
+  /* The pointer: the map answers it, and a click on it goes where the tile does. */
+  {
+    const path = host('map').querySelector('.fd-state[data-code="TX"]'), cap = host('map').querySelector('.fd-map-cap'), base = flat(cap);
+    path.dispatchEvent(new first.w.MouseEvent('mouseover', { bubbles: true }));
+    const txBills = first.w.eval("LEGISLATION_DATA.filter(b => !b.passing && LEGISLATION_STAGES[b.stage] && LEGISLATION_STAGES[b.stage].active && b.level === 'state' && b.state === 'TX').length");
+    ok('pointing at a state names it and its bills in the line under the map, and outlines it with a ring drawn over the others (the state itself is never moved in the page)',
+       flat(cap) === `Texas: ${txBills ? txBills + (txBills === 1 ? ' bill' : ' bills') : 'no bills'}` && host('map').querySelector('.fd-ring').getAttribute('d') === first.w.eval('US_MAP.states.TX.d') && host('map').querySelector('.fd-ring-halo').getAttribute('d') !== '' && path.parentNode === host('map').querySelector('svg'), flat(cap));
+    host('map').querySelector('svg').dispatchEvent(new first.w.MouseEvent('mouseleave'));
+    ok('moving off the map takes the ring away and puts the line back', flat(cap) === base && host('map').querySelector('.fd-ring').getAttribute('d') === '');
+    click(first.w, first.d, 'homeTitleLink');
+    host('map').click(); await settle(3);
+    ok('a click on the map follows the tile’s link, to Enforcement and Legislation', first.w.location.hash === '#legislation' && bodyView(first.d) === 'legislation', first.w.location.hash);
+  }
+
+  /* The fold: the paragraphs under a question open and close, and say so. */
+  {
+    const pg = load('index.html', '#about'), a = pg.d.getElementById('aboutArea'), btn = a.querySelector('.fd-more-btn'), more = btn.closest('.fd-more');
+    btn.click();
+    const opened = more.classList.contains('is-open') && btn.getAttribute('aria-expanded') === 'true';
+    btn.click();
+    ok('a Read more pill opens its paragraph and the same pill closes it, and the state is in aria-expanded', opened && !more.classList.contains('is-open') && btn.getAttribute('aria-expanded') === 'false' && btn.matches('button[type="button"].about-link'));
+    const all = [...a.querySelectorAll('.fd-more-btn')];
+    all[1].click();
+    ok('the pills are independent: opening one leaves the others as they were', all.map(b => b.getAttribute('aria-expanded')).join() === 'false,true,false');
+  }
+
+  /* Drawn once, and only where it is shown. */
+  {
+    const pg = load('index.html', '#brief'), a = pg.d.getElementById('aboutArea');   // (the Papers tab fetches the Fact Bank's file itself, for its counts, so it is not the tab to show that nothing is fetched)
+    await settle(5);
+    ok('a visit that opens on another tab does not build the front door or ask for its files: no fold, no numbers, nothing queued, no file in the page',
+       !a.classList.contains('fd-js') && [...a.querySelectorAll('[data-line]')].every(e => e.textContent === '') && [...a.querySelectorAll('[data-fd]')].every(e => e.children.length === 0) && (pg.w.__idleQueue || []).length === 0 &&
+       scripts(pg.w, 'fact-bank-data.js') === 0 && scripts(pg.w, 'legislation-bills.js') === 0 && pg.w.eval('typeof FACT_BANK') === 'undefined');
+    click(pg.w, pg.d, 'homeTitleLink');
+    const line1 = pg.d.querySelector('[data-line="papersCount"]');
+    ok('Home builds it, the first time it is shown, and asks for the two files once', a.classList.contains('fd-js') && /^\d+ papers$/.test(line1.textContent) && pg.w.__idleQueue.length === 1);
+    click(pg.w, pg.d, 'viewCards'); click(pg.w, pg.d, 'homeTitleLink');
+    ok('showing it again draws nothing again and asks for nothing more', a.querySelectorAll('.fd-split').length === 1 && a.querySelectorAll('a.fd-entry').length === 2 && pg.w.__idleQueue.length === 1);
+    runIdle(pg.w);
+    ok('and the files come once', await until(() => both(pg.w)) && scripts(pg.w, 'fact-bank-data.js') === 1 && scripts(pg.w, 'legislation-bills.js') === 1);
+  }
+  {
+    // a tab that has already loaded a file: the front door finds it there, draws from it at once, and does not draw it again when its own call runs
+    const pg = load('index.html', '#fact-bank');
+    await until(() => pg.d.querySelectorAll('#kwPills .kw-pill').length > 1);
+    click(pg.w, pg.d, 'homeTitleLink');
+    const a = pg.d.getElementById('aboutArea'), list = a.querySelector('[data-fd="topics"]'), kept = list.firstElementChild;
+    ok('with the Fact Bank already open the front door draws its tile at once, from the file that is there', !a.querySelector('[data-line="factBank"]').hidden && list.children.length === 6 && !!kept);
+    runIdle(pg.w); await settle(10);
+    ok('and when its own call runs it does not draw the tile a second time, and fetches nothing it had', list.firstElementChild === kept && scripts(pg.w, 'fact-bank-data.js') === 1);
+    const open = load('index.html', '#about'); click(open.w, open.d, 'viewFactBank'); runIdle(open.w);
+    ok('a file a tab asked for first is the one the front door gets: one script, and the tile draws when it arrives', await until(() => !open.d.querySelector('[data-line="factBank"]').hidden && !open.d.querySelector('[data-fd="topics"]').hidden) && scripts(open.w, 'fact-bank-data.js') === 1);
+  }
+
+  /* A browser without requestIdleCallback waits 200 ms, then asks. */
+  {
+    const pg = load('index.html', '#about', { transform: html => html.replace('<head>', '<head><script>delete window.requestIdleCallback;<\/script>') });
+    ok('without requestIdleCallback nothing is queued and nothing is fetched at once', !pg.w.__idleQueue && scripts(pg.w, 'fact-bank-data.js') === 0);
+    ok('but the files are asked for a moment later, and the tiles fill in', await until(() => both(pg.w) && !pg.d.querySelector('[data-line="factBank"]').hidden && !pg.d.querySelector('[data-fd="map"]').hidden));
+  }
+
+  /* Missing data: each piece goes and nothing false takes its place. */
+  {
+    const dead = load('index.html', '#about', { transform: html => html.split("loadPayload('data/fact-bank-data.js')").join("loadPayload('data/no-such-file.js')").split("loadPayload('data/legislation-bills.js')").join("loadPayload('data/no-such-bills.js')") });
+    const a = dead.d.getElementById('aboutArea');
+    runIdle(dead.w);
+    await until(() => dead.d.getElementById('legislationArea').getAttribute('data-bills') === 'failed');
+    await settle(10);
+    ok('when the two files never arrive the tiles stay their title, question and link: no Fact Bank line or topics, no bills line or map, no caption over nothing, no "undefined", and the rest of the page is untouched',
+       a.querySelector('[data-line="factBank"]').hidden && a.querySelector('[data-line="legislation"]').hidden && a.querySelector('[data-fd="topics"]').hidden && a.querySelector('[data-fd="map"]').hidden &&
+       a.querySelector('[data-fd="topics"]').parentElement.hidden && a.querySelector('.fd-wide').classList.contains('fd-no-map') && !/undefined|NaN|null|\[object/.test(flat(a)) &&
+       !a.querySelector('[data-line="papersCount"]').hidden && a.querySelectorAll('.fd-tile-link').length === 5 && dead.errors.every(e => /no-such/.test(e)), flat(a).slice(0, 160) + ' | ' + dead.errors.join(' / '));
+    const none = load('index.html', '#about', { transform: html => html.replace('const AGENDA_DATA', 'const NOT_AGENDA_DATA') });
+    const b = none.d.getElementById('aboutArea');
+    ok('without the Brief’s data its tile loses its line and its pathways (and their caption) and keeps its link; the other tiles are drawn',
+       b.querySelector('[data-line="brief"]').hidden && b.querySelector('[data-fd="pathways"]').hidden && b.querySelector('[data-fd="pathways"]').parentElement.hidden && !!b.querySelector('a.fd-tile-link[href="#brief"]') &&
+       !b.querySelector('[data-line="papersCount"]').hidden && !b.querySelector('[data-line="landscape"]').hidden && !/undefined|NaN|null|\[object/.test(flat(b)), flat(b).slice(0, 120));
+    const noOrders = load('index.html', '#about', { transform: html => html.replace('const EXECUTIVE_ORDERS = [', 'const EXECUTIVE_ORDERS = []; const __REAL_ORDERS = [') });
+    const c = noOrders.d.getElementById('aboutArea');
+    ok('with no executive orders the Executive orders pill stays and its line goes; the Legislation and cases lines are not affected', c.querySelector('[data-line="orders"]').hidden && !!c.querySelector('a[href="#orders"]') && !c.querySelector('[data-line="cases"]').hidden);
+  }
+
+  ok('no console errors across the front door’s tests', first.errors.length === 0, first.errors[0]);
+};
+
 /* ── lazy payload ───────────────────────────────────────────────────────────
    The Fact Bank data is fetched on first open rather than at page load. Assert
    both halves: absent at load, and present and rendered after the view is
@@ -4915,6 +5160,7 @@ const accessibilityTests = async () => {
   await legislationTests();
   await govBillsTests();
   await legislationLoadTests();
+  await frontDoorTests();
   await policyGovTests();
   if (compareAddressTests) await compareAddressTests();   // the Compare checks that wait for the browser's Back or a typed address (set up in the Compare block)
   if (linksAddressTests) await linksAddressTests();   // the Links checks that wait for the browser's Back or a typed address (set up in the Links address block)
