@@ -1,45 +1,127 @@
       <div id="aboutArea">
-        <div class="about-content">
-          <div class="about-section about-intro">
-            <p class="about-lede">Welcome to our AI dashboard.</p>
-            <p class="about-section-text">The AI transition is one of the most challenging transformations of our times. We don&rsquo;t know <span class="about-mark" data-group="research">what this technology will become</span>, or <span class="about-mark" data-group="policy">what policy should do in response</span>.</p>
-            <p class="about-section-text">Each question calls for a different kind of answer, which is how this dashboard is organized. We&rsquo;re learning here alongside everyone else, but we think what we&rsquo;ve built can contribute to a better AI transition.</p>
-          </div>
-          <div class="about-section" data-group="research">
-            <h2 class="about-section-label">Research</h2>
-            <p class="about-section-text about-question"><span class="q-lead">It&rsquo;s unclear how the technology itself will take shape.</span> <span class="q-ask">Will it be a normal technology, as Arvind Narayanan and Sayash Kapoor <a href="https://knightcolumbia.org/content/ai-as-normal-technology" target="_blank" rel="noopener">argue</a>, or is it more like electricity, where the whole economy eventually reorganizes around it?</span></p>
-            <p class="about-section-text">Our research tracker is a searchable, tagged list of work on AI and its impact, broadly defined. Alongside it is our fact bank, meant as a resource for the community as a whole: specific sentences you can consider using, each with a caveat section laying out what the finding actually supports and where it has been stretched.</p>
-            <p class="about-note"><strong>How this section is built.</strong> Our team selects priority research and aims to add to it every month. To cover this much ground, Claude pulls the facts and drafts the summaries, and a person reviews them: each fact says which model extracted it, and each summary says whether it has been reviewed yet. We&rsquo;ve built skills to check the output for accuracy, but as with any secondhand source, verify anything you plan to cite or build on. Terminal-based AI tools are becoming more important for ideas-based work, and we&rsquo;d rather experiment with putting them into our own workflow than only write about them.</p>
-            <div class="about-links">
-              <a class="about-link" href="#fact-bank">Fact Bank &rarr;</a>
-              <a class="about-link" href="#papers">Papers &rarr;</a>
+        <div class="fd-hero">
+          <p class="about-lede">Welcome to our AI dashboard.</p>
+          <p class="about-section-text">The AI transition is one of the most challenging transformations of our times. We don&rsquo;t know <span class="about-mark" data-group="research">what this technology will become</span>, or <span class="about-mark" data-group="policy">what policy should do in response</span>. We&rsquo;re learning here alongside everyone else, but we think what we&rsquo;ve built can contribute to a better AI transition.</p>
+        </div>
+        <div class="fd-bands">
+          <section class="fd-band about-section" data-group="research" aria-labelledby="fd-h-research">
+            <div class="fd-text">
+              <h2 class="about-section-label" id="fd-h-research">Research</h2>
+              <p class="about-section-text about-question"><span class="q-lead">It&rsquo;s unclear how the technology itself will take shape.</span> <span class="q-ask">Will it be a normal technology, as Arvind Narayanan and Sayash Kapoor <a href="https://knightcolumbia.org/content/ai-as-normal-technology" target="_blank" rel="noopener">argue</a>, or is it more like electricity, where the whole economy eventually reorganizes around it?</span></p>
+              <div class="fd-more">
+                <div class="fd-more-bar">
+                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-research">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="fd-more-body" id="fd-more-research">
+                  <p class="about-section-text">Our research tracker is a searchable, tagged list of work on AI and its impact, broadly defined. Alongside it is our fact bank, meant as a resource for the community as a whole: specific sentences you can consider using, each with a caveat section laying out what the finding actually supports and where it has been stretched.</p>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="about-section" data-group="policy">
-            <h2 class="about-section-label">Policy</h2>
-            <p class="about-section-text about-question"><span class="q-lead">And even then, it&rsquo;s hard to know how to react.</span> <span class="q-ask">What policies safeguard against the downsides, amplify what&rsquo;s good, and make sure this broadly helps people?</span> <span class="q-ask">Should we work through the policies we already have, or does a genuinely new era demand bigger and different ideas?</span> <span class="q-ask">How much can we steer the technology, and how much should we just plan on absorbing its effects?</span></p>
-            <p class="about-section-text">Our policy map includes nearly every idea people have raised for making AI safe and broadly beneficial. Click through any of them and you&rsquo;ll find the major bills and initiatives from that policy&rsquo;s advocates.</p>
-            <p class="about-section-text">This is also where we build on our theory of provoking and legitimizing policy solutions. In a world where AI is fundamentally disruptive, the work is provocation: ideas that go well beyond shoring up what we already have. In a world where AI mostly accelerates the prosperity and the inequality of the last several decades, the work is legitimation, and that&rsquo;s the harder job. We already know what those solutions look like. They have been contested for thirty years.</p>
-            <p class="about-note"><strong>How this section is built.</strong> Every policy card is written by someone from our team, and we aim to review the policies every quarter.</p>
-            <div class="about-links">
-              <a class="about-link" href="#brief">Brief &rarr;</a>
-              <a class="about-link" href="#policy">Landscape &rarr;</a>
+            <ul class="fd-tiles" role="list" aria-label="Tabs in Research">
+              <li class="fd-tile" data-group="research" style="--i:0">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#fact-bank">Fact Bank</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">Which numbers can you cite?</p>
+                  <p class="fd-num" data-line="factBank"></p>
+                  <div>
+                    <p class="fd-cap fd-cap--above">Most common topics</p>
+                    <ul class="fd-bars" data-fd="topics" data-n="6" aria-label="Most common topics among the facts"></ul>
+                  </div>
+                </div>
+              </li>
+              <li class="fd-tile" data-group="research" style="--i:1">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#papers">Papers</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">What does the research show?</p>
+                  <p class="fd-num" data-line="papersCount"></p>
+                  <div data-fd="split"></div>
+                  <div>
+                    <p class="fd-cap fd-cap--above">Newest added</p>
+                    <ul class="fd-list" data-fd="newest" data-n="2" aria-label="The newest papers"></ul>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <p class="about-note fd-note"><strong>How this section is built.</strong> Our team selects priority research and aims to add to it every month. To cover this much ground, Claude pulls the facts and drafts the summaries, and a person reviews them: each fact says which model extracted it, and each summary says whether it has been reviewed yet. We&rsquo;ve built skills to check the output for accuracy, but as with any secondhand source, verify anything you plan to cite or build on.</p>
+          </section>
+          <section class="fd-band about-section" data-group="policy" aria-labelledby="fd-h-policy">
+            <div class="fd-text">
+              <h2 class="about-section-label" id="fd-h-policy">Policy</h2>
+              <p class="about-section-text about-question"><span class="q-lead">And even then, it&rsquo;s hard to know how to react.</span> <span class="q-ask">What policies safeguard against the downsides, amplify what&rsquo;s good, and make sure this broadly helps people?</span> <span class="q-ask">Should we work through the policies we already have, or does a genuinely new era demand bigger and different ideas?</span> <span class="q-ask">How much can we steer the technology, and how much should we just plan on absorbing its effects?</span></p>
+              <div class="fd-more">
+                <div class="fd-more-bar">
+                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-policy">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="fd-more-body" id="fd-more-policy">
+                  <p class="about-section-text">This is also where we build on our theory of provoking and legitimizing policy solutions. In a world where AI is fundamentally disruptive, the work is provocation: ideas that go well beyond shoring up what we already have. In a world where AI mostly accelerates the prosperity and the inequality of the last several decades, the work is legitimation, and that&rsquo;s the harder job. We already know what those solutions look like. They have been contested for thirty years.</p>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="about-section" data-group="government">
-            <h2 class="about-section-label">Government action</h2>
-            <p class="about-section-text about-question"><span class="q-lead">Meanwhile, governments are already acting.</span> <span class="q-ask">What are Congress and the states actually putting on the table, and where does each bill stand?</span> <span class="q-ask">What has been enforced under the laws we already have, and what have the courts said?</span></p>
-            <p class="about-section-text">On the map, point at a state to see what is happening there, from where its bills stand, introduced to enacted, to the cases and enforcement actions listed for it, then follow the links in its card to the full lists, which you can search by view (legislation, enforcement and cases) and filter by topic (and, for bills, by status).</p>
-            <p class="about-note"><strong>How this section is built.</strong> Federal bills, listed when its title names AI or is a close relative of it, come from GovInfo&rsquo;s bill-status data. Congressional Research Service provides summaries for federal bills where it has written one. State bills and their summaries come from Open States, which follows each legislature&rsquo;s record. Enforcement and case entries are chosen by the team and brief descriptions are pulled from the agency&rsquo;s or court&rsquo;s page. We aim to refresh the bills every week and to update the enforcement actions and cases every month. Topics are our reading of each bill&rsquo;s title and summary, so check a bill&rsquo;s official record before you cite it.</p>
-            <div class="about-links">
-              <a class="about-link" href="#legislation">Legislation &rarr;</a>
-              <a class="about-link" href="#enforcement">Enforcement and cases &rarr;</a>
-              <a class="about-link" href="#all">All &rarr;</a>
+            <ul class="fd-tiles" role="list" aria-label="Tabs in Policy">
+              <li class="fd-tile" data-group="policy" style="--i:2">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#brief">Brief</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">How do we make sure AI benefits everyone?</p>
+                  <p class="fd-num" data-line="brief"></p>
+                  <div>
+                    <p class="fd-cap fd-cap--above">Start with a pathway</p>
+                    <div class="fd-pills" data-fd="pathways"></div>
+                  </div>
+                </div>
+              </li>
+              <li class="fd-tile" data-group="policy" style="--i:3">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#policy">Landscape</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">What could policy do about it?</p>
+                  <p class="fd-num" data-line="landscape"></p>
+                  <div>
+                    <p class="fd-cap fd-cap--above">Policies by area</p>
+                    <ul class="fd-bars" data-fd="areas" aria-label="Policies in each area"></ul>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <p class="about-note fd-note"><strong>How this section is built.</strong> Every policy card is written by someone from our team, and we aim to review the policies every quarter.</p>
+          </section>
+          <section class="fd-band about-section" data-group="government" aria-labelledby="fd-h-government">
+            <div class="fd-text">
+              <h2 class="about-section-label" id="fd-h-government">Government action</h2>
+              <p class="about-section-text about-question"><span class="q-lead">Meanwhile, governments are already acting.</span> <span class="q-ask">What are Congress and the states actually putting on the table, and where does each bill stand?</span> <span class="q-ask">What has been enforced under the laws we already have, and what have the courts said?</span></p>
+              <div class="fd-more">
+                <div class="fd-more-bar">
+                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-government">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="fd-more-body" id="fd-more-government">
+                  <p class="about-section-text">On the map, point at a state to see what is happening there, from where its bills stand, introduced to enacted, to the cases and enforcement actions listed for it, then follow the links in its card to the full lists, which you can search by view (legislation, enforcement and cases) and filter by topic (and, for bills, by status).</p>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="about-section about-closing">
-            <p class="about-credit">Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete.</p>
-          </div>
+            <ul class="fd-tiles" role="list" aria-label="Tabs in Government action">
+              <li class="fd-tile fd-wide" data-group="government" style="--i:4">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#legislation">Enforcement and Legislation</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">What is government doing about AI?</p>
+                  <div class="fd-map-block" data-fd="map"></div>
+                  <ul class="fd-sections">
+                    <li><a class="about-link" href="#legislation">Legislation <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="legislation"></span></li>
+                    <li><a class="about-link" href="#orders">Executive orders <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="orders"></span></li>
+                    <li><a class="about-link" href="#enforcement">Enforcement and cases <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="cases"></span></li>
+                    <li><a class="about-link" href="#all">All <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap">Everything together</span></li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+            <p class="about-note fd-note"><strong>How this section is built.</strong> Federal bills, listed when its title names AI or is a close relative of it, come from GovInfo&rsquo;s bill-status data. Congressional Research Service provides summaries for federal bills where it has written one. State bills and their summaries come from Open States, which follows each legislature&rsquo;s record. Enforcement and case entries are chosen by the team and brief descriptions are pulled from the agency&rsquo;s or court&rsquo;s page.</p>
+          </section>
+        </div>
+        <div class="about-section about-closing">
+          <p class="about-credit">Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete.</p>
+          <p class="about-credit fd-contact">Questions or corrections? Email <a href="mailto:ideasteam@economicsecurityproject.org">ideasteam@economicsecurityproject.org</a>.</p>
         </div>
       </div>
 
