@@ -3,8 +3,9 @@
      panel title are the 20px bold of the Landscape area titles, the small labels are the header's group-label spec, text is 14px,
      the chips are the Papers chips and the section switch is the Landscape Map/Links toggle. The fills are the site's palette:
      navy for the strongest state of a layer and tints of it below. The variables live on the area
-     so the tables and the legend can use them too. */
-  #legislationArea {
+     so the tables and the legend can use them too, and on the About view (#aboutArea) as well, whose small map is shaded the same way (frontdoor.css), so a state
+     means the same thing on the front door and in the tab. */
+  #legislationArea, #aboutArea {
     --leg-none: color-mix(in srgb, var(--navy) 7%, var(--light-beige));
     --leg-b1: color-mix(in srgb, var(--green) 32%, var(--light-beige));
     --leg-b2: color-mix(in srgb, var(--green) 62%, var(--light-beige));
@@ -17,8 +18,8 @@
     --leg-map-b1: #9bc5ad;
     --leg-map-b2: #62a083;
     --leg-edge: var(--field-border);
-    padding-bottom: 72px;
   }
+  #legislationArea { padding-bottom: 72px; }
   /* The toolbar is two things side by side: the controls (the switch, the Show and Status menus, the checkbox), which wrap among themselves in .leg-controls-main, and the Reset button, which stays at the top right of the
      toolbar at every width. It used to be one more item in the same wrapping row, and when the checkbox took the room it dropped to a row of its own (the owner's screenshot, 2026-11-18). On a phone the controls take the
      whole row and the button goes under them, as wide as the row. */
