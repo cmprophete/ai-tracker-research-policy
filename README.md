@@ -4,6 +4,17 @@ A curated research database and synthesis on AI, automation, and the economy,
 published as a single self-contained page (`index.html`) that is embedded as an
 iframe on the Economic Security Project site.
 
+**Where it lives.** GitHub Pages serves `main` at
+<https://cmprophete.github.io/ai-tracker-research-policy/>, which is the address
+the iframe on the Economic Security Project page holds. That address is built from
+the repository's name, and GitHub does not redirect it when the repository is
+renamed: after the rename of 2026-12-10 (from `ai-tech-markets-research`) the old
+address answered 404, "Site not found", and everything holding it had to be
+changed to the new one. If the repository is ever renamed again, change the
+address in the iframe and in every shared link first, then the three address tags
+in `src/head.html` (the canonical link, `og:url` and the JSON-LD `url`), and run
+`python3 build.py`.
+
 An **About** page opens the site. Then five tabs in three groups:
 
 - **Research:** **Fact Bank** (short, citable, number-bearing facts from the research) and **Papers** (the research list itself).
