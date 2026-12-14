@@ -1,0 +1,183 @@
+  /* ── THE FRONT DOOR: the About view's bands and tiles ──────────────────────────────────────────────────
+     The About view (src/views/50-about.html) is the page the site opens on. It is the three parts of the dashboard, Research, Policy and Government action, as three
+     bands. A band holds the team's own words for its part (the question it answers and the paragraphs under it), one tile for each tab of the part, and the part's
+     "How this section is built." note. A tile is a link to its tab with a small picture of what is inside (src/js/66-front-door.js draws the pictures from the data
+     files). The owner picked this arrangement from ten mockups on 2026-12-14 (docs/front-door.md).
+
+     The type is the site's and nothing else: the display serif for the opening lede, the 20px bold heading of a part (.about-section-label, policy.css), 15px
+     paragraphs, 13px notes and captions, the 12px grotesk pill (.about-link, policy.css). The colours are the site's tokens: a part takes its nav group's accent
+     (Research green, Policy pink, Government action gold) as a rule above the band and a soft tint in the corner of a tile, never as the colour of text. What is new
+     is only the arrangement, the tile (its outline, its corner tint, its soft shadow and its lift) and the groove a bar runs in. Motion is a short ease on transform,
+     opacity and width, and every bit of it stops under prefers-reduced-motion: reduce. Nothing moves by itself.
+
+     This file comes after policy.css, which holds the About page's own part styles (.about-section, .about-section-label, .about-section-text, .about-note,
+     .about-link, .about-credit, .about-lede, .about-mark) that the bands wear. A rule here that has the same specificity as one there wins because it is later. */
+  #aboutArea {
+    --fd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --fd-track: color-mix(in srgb, var(--navy) 9%, var(--surface));   /* the groove a bar runs in */
+    --fd-lift: 0 14px 32px -14px rgba(44, 50, 84, 0.28);              /* a tile under the pointer: the one new shadow */
+    padding-bottom: 16px;   /* with the 40px of .cards-area: 56px between the credit and the footer */
+  }
+  .fd-tile[data-group="research"] { --part: var(--green); }
+  .fd-tile[data-group="policy"] { --part: var(--pink); }
+  .fd-tile[data-group="government"] { --part: var(--gold); }
+
+  /* ── the opening: the lede, then the one paragraph, at the lede's measure ── */
+  .fd-hero { padding-top: var(--masthead-top); }
+  .fd-hero .about-lede { margin: 0 0 12px; }
+  .fd-hero .about-section-text { max-width: var(--lede-measure); margin: 0; }
+
+  /* ── the bands. The part's own rule and numbered heading come from .about-section[data-group] and .about-section-label (policy.css); the numbers are a CSS
+        counter, which .fd-bands starts, so the heading's own text stays "Research" and "Policy". ── */
+  .fd-bands { counter-reset: about-part; margin-top: 36px; }
+  .fd-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-bottom: 36px; }
+  .fd-band + .fd-band { margin-top: 4px; }
+  .fd-bands + .about-closing { margin-top: 8px; }
+  .fd-text .about-section-text { max-width: 680px; }
+  .fd-note { margin: 0; }
+
+  /* The tiles of a part: the Government action tile is one wide tile, the others come two to a row. */
+  .fd-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .fd-tiles .fd-tile { height: 100%; }
+  @media (min-width: 700px) {
+    .fd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fd-tiles .fd-wide { grid-column: 1 / -1; }
+    .fd-wide .fd-tile-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 32px; align-items: start; }
+    .fd-wide .fd-tile-body > .fd-ask { grid-column: 1 / -1; }
+  }
+
+  /* Under 1100px the words sit above the tiles, in two columns so they take half the height; the heading runs across both. */
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .fd-text { column-count: 2; column-gap: 40px; }
+    .fd-text .about-section-label { column-span: all; }
+    .fd-text .about-section-text { max-width: none; }
+    .fd-text .about-section-text + .about-section-text { margin-top: 12px; }
+  }
+
+  /* From 1100px the words are a column beside the tiles and the note sits under the tiles. The words may run longer than the tiles, and then the space is below the
+     note, never between the tiles and the note. */
+  @media (min-width: 1100px) {
+    .fd-band { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto 1fr; grid-template-areas: "text tiles" "text note"; column-gap: 40px; row-gap: 20px; }
+    .fd-text { grid-area: text; }
+    .fd-tiles { grid-area: tiles; }
+    .fd-note { grid-area: note; align-self: start; }
+  }
+
+  /* The paragraphs under a part's question fold under a "Read more" pill on a phone only (under 700px), and only once buildFrontDoor (src/js/66-front-door.js) has put fd-js on #aboutArea,
+     in the same step that draws the view, so the long text is never painted open first: from 700px up every word is simply there. The question and the build note never fold. */
+  .fd-more { margin-top: 12px; }
+  .fd-more-bar { display: none; }
+  .fd-more-btn { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .fd-chev { flex: none; transition: transform 0.2s var(--fd-ease); }
+  .fd-more-btn[aria-expanded="true"] .fd-chev { transform: rotate(180deg); }
+  .fd-more-body > .about-section-text + .about-section-text { margin-top: 12px; }
+  @media (max-width: 699px) {
+    .fd-js .fd-more-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+    .fd-js .fd-more:not(.is-open) .fd-more-body { display: none; }
+    .fd-js .fd-more.is-open .fd-more-body { margin-top: 14px; }
+  }
+
+  /* The pills are the About page's .about-link. On a phone each is 44px tall (the accessibility audit of 2026-12-09 found most phone controls under 44px, and here
+     the pills are what the visit is for). */
+  .about-link .fd-arrow { display: inline-block; margin-left: 2px; }
+  @media (max-width: 700px) {
+    #aboutArea .about-link { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 16px; }
+  }
+
+  /* ── a tile ── */
+  .fd-tile {
+    position: relative; display: flex; flex-direction: column; gap: 6px; padding: 19px 21px 21px; border-radius: var(--r-card);
+    border: 1px solid var(--field-border);   /* the site's field-border colour: 3:1 against the page and the tile's own surface (WCAG 1.4.11); the pixel it takes comes off the padding */
+    background: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--part, var(--navy)) 13%, transparent) 0%, transparent 70%), var(--surface);
+    box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05);
+    transition: transform 0.22s var(--fd-ease), box-shadow 0.22s var(--fd-ease);
+  }
+  @media (hover: hover) { .fd-tile:hover { transform: translateY(-2px); box-shadow: var(--fd-lift); } }
+  .fd-tile-title { margin: 2px 0 0; padding-right: 30px; font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: var(--headline); }
+  /* The whole tile is the link: the link's ::after covers the tile. The pills, the map and the paper entries sit above it (below) so each can be pressed. */
+  .fd-tile-link { color: inherit; text-decoration: none; }
+  .fd-tile-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-card); }
+  .fd-tile-link:focus-visible { outline: none; }
+  .fd-tile-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fd-tile-body { display: flex; flex-direction: column; gap: 14px; flex: 1; margin-top: 8px; }
+  /* The arrow in a tile's corner is a picture of "go", not a control. It is positioned and comes after the link in the markup, so it sat above the link's whole-tile
+     overlay and a click on it (a tap, on a phone) went nowhere; with pointer-events off, the click falls through to the overlay. */
+  .fd-go { position: absolute; top: 18px; right: 18px; color: var(--navy); opacity: 0.6; pointer-events: none; transition: transform 0.2s var(--fd-ease), opacity 0.2s; }
+  .fd-tile:hover .fd-go, .fd-tile:focus-within .fd-go { opacity: 1; transform: translateX(3px); }
+  .fd-tile .about-link, .fd-tile .fd-map-block, .fd-tile .fd-list li { position: relative; z-index: 1; }
+
+  /* the tiles arrive one after another (only while nobody has asked for less motion) */
+  @media (prefers-reduced-motion: no-preference) {
+    .fd-tile { animation: fd-rise 0.5s var(--fd-ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+    @keyframes fd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* ── what is inside a tile ── */
+  .fd-ask { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--text); }
+  .fd-num { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--headline); font-weight: 700; }   /* Public Sans 15px bold: the bold the About page's lead sentences use */
+  .fd-cap { margin: 0; font-family: var(--sans); font-size: 13px; line-height: 1.45; color: var(--muted); }
+  .fd-cap--above { margin-bottom: 8px; }
+  .fd-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* When a tile's picture or number line has not arrived (the Fact Bank's and the bills' files are fetched after the page is drawn, and a file may not come at all), the script hides it, and
+     the caption that labels it, with the hidden attribute: no label is ever left over an empty space. The rule is here because an author display (flex, grid) would otherwise beat the
+     attribute's own. A wide tile with no map (the script marks it fd-no-map) gives its whole width to the sections. */
+  #aboutArea [hidden] { display: none !important; }
+  @media (min-width: 700px) { .fd-wide.fd-no-map .fd-tile-body { grid-template-columns: minmax(0, 1fr); } }
+
+  /* A small bar chart: the label above, the bar under it, the count at the end of the label's line. The bar is a picture of the number beside it (aria-hidden); the number
+     is the information. It grows from nothing when its list takes .is-in. */
+  .fd-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .fd-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: baseline; }
+  .fd-bar-label { font-family: var(--grot); font-size: 12px; font-weight: 500; line-height: 1.3; color: var(--text); }
+  .fd-bar-n { font-family: var(--grot); font-size: 11px; font-weight: 500; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .fd-bar-track { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--fd-track); overflow: hidden; }
+  .fd-bar-fill { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--navy); transition: width 0.7s var(--fd-ease) 0.12s; }
+  .is-in .fd-bar-fill { width: var(--w, 0%); }
+
+  /* The papers' split: one bar, two parts, in the geography colours the Papers tab already uses (--g-us, --g-intl). */
+  .fd-split { display: flex; gap: 3px; height: 10px; }
+  .fd-split > span { display: block; min-width: 4px; border-radius: 5px; }
+  .fd-split-us { background: var(--g-us); }
+  .fd-split-intl { background: var(--g-intl); }
+  .fd-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--text); }
+  .fd-legend-item { display: inline-flex; align-items: center; gap: 7px; }
+  .fd-legend-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+  /* A short list of real titles. Each entry, the title and the line about where it is from, is ONE link, so the link's own box is the target (at least 44px tall on a phone).
+     A stretched pseudo-element would look the same but a tool cannot measure it. Only the title is underlined, and it is shown whole: cut to two lines it would lose words when
+     a reader widens the text spacing (WCAG 1.4.12). */
+  .fd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .fd-entry { display: block; padding: 7px 0; color: inherit; text-decoration: none; }
+  .fd-hit { display: block; margin: 0; font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--headline); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .fd-entry:hover .fd-hit { text-decoration-thickness: 2px; }
+  .fd-hit-meta { display: block; margin-top: 3px; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+  /* The small map: the Government action tab's own shading (its tokens, declared for this area too in legislation.css), drawn small. Pointing at a state names it in the line under the map. */
+  .fd-map-block { cursor: pointer; }   /* a click on the map follows its tile's link (fdWireMap in 66-front-door.js) */
+  .fd-map { display: block; width: 100%; height: auto; }
+  .fd-state { fill: var(--leg-none); stroke: var(--leg-edge); stroke-width: 1.2; stroke-linejoin: round; transition: fill 0.15s; }
+  .fd-state.b1 { fill: var(--leg-map-b1); }
+  .fd-state.b2 { fill: var(--leg-map-b2); stroke: var(--light-beige); }
+  .fd-state.b3 { fill: var(--leg-b3); stroke: var(--light-beige); }
+  /* the outline round the state under the pointer: the Government action tab's own pair, a pink halo under a navy line, drawn at the same width however small the map is */
+  .fd-ring-halo, .fd-ring { fill: none; stroke-linejoin: round; pointer-events: none; vector-effect: non-scaling-stroke; }
+  .fd-ring-halo { stroke: var(--pink); stroke-width: 5px; }
+  .fd-ring { stroke: var(--navy); stroke-width: 2px; }
+  .fd-map-cap { margin-top: 8px; min-height: 2.9em; }
+
+  /* The Government action tab's four sections: a pill and the line that says how much is behind it and how current it is. */
+  .fd-sections { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .fd-sections li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+  /* The contact line under the credit at the foot of the page: the address is one inline link, set like the links in the team's own sentences (.about-section-text a), and the
+     line is the credit's own type. */
+  .fd-contact { margin-top: 6px; }
+  .fd-contact a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .fd-contact a:hover { text-decoration-thickness: 2px; }
+
+  /* Asked for less motion: nothing moves, and a bar is its full length at once rather than blank for the two frames before it would have grown. */
+  @media (prefers-reduced-motion: reduce) {
+    .fd-tile, .fd-go, .fd-bar-fill, .fd-chev, .fd-state { transition: none; }
+    .fd-bar-fill { width: var(--w, 0%); }
+  }
