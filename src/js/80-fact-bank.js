@@ -5,6 +5,15 @@
      Exposes only factBankEnabled + initFactBank to the engine.
      The list is built lazily on the first tab open, and only a page of it (PAGE_SIZE cards) at a time.
      ═══════════════════════════════════════════════════════════ */
+  /* The names of the facts' topics (their keywords in data/fact-bank-data.js). They are here, outside the module's closure, because the front door's Fact Bank tile
+     (66-front-door.js) names the commonest topics too, and the tile and the tab's chips must say the same thing. */
+  const KW_LABELS = {
+    'inequality': 'Inequality', 'corporate-power': 'Corporate power', 'tech-democracy': 'Tech & democracy',
+    'environment-energy': 'Environment & energy', 'displacement': 'Displacement', 'worker-power': 'Worker power',
+    'wages': 'Wages', 'surveillance': 'Surveillance', 'discrimination': 'Discrimination', 'gender': 'Gender',
+    'race': 'Race', 'gig-work': 'Gig work', 'healthcare': 'Healthcare', 'housing': 'Housing',
+    'education': 'Education', 'safety-net': 'Safety net', 'global-south': 'Global South', 'solutions': 'Solutions'
+  };
   /* The 880 KB payload is fetched on first open of the tab rather than at page
      load (see 05-lazy.js). So the tab is enabled optimistically here and this
      module is set up only once the data has arrived. If the fetch fails, or the
@@ -59,14 +68,6 @@
       'descriptive-statistics': 'Descriptive statistics', 'investigative': 'Investigative journalism',
       'legal-policy-analysis': 'Legal / policy analysis'
     };
-    const KW_LABELS = {
-      'inequality': 'Inequality', 'corporate-power': 'Corporate power', 'tech-democracy': 'Tech & democracy',
-      'environment-energy': 'Environment & energy', 'displacement': 'Displacement', 'worker-power': 'Worker power',
-      'wages': 'Wages', 'surveillance': 'Surveillance', 'discrimination': 'Discrimination', 'gender': 'Gender',
-      'race': 'Race', 'gig-work': 'Gig work', 'healthcare': 'Healthcare', 'housing': 'Housing',
-      'education': 'Education', 'safety-net': 'Safety net', 'global-south': 'Global South', 'solutions': 'Solutions'
-    };
-
     function kfFormatAPACitation(p) {
       const year = p.date ? p.date.slice(0, 4) : 'n.d.';
       const src = (p.source || '').trim();
