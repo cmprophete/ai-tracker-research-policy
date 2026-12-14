@@ -22,6 +22,7 @@ Who updates each part of the site, and how often, is in the table in [`README.md
 | **featuring a policy** | the **Sheet**'s `policy map` tab, never the repo: write `featured` in the policy's `featured` column (blank to stop). `tools/policy_map.py` carries it into `data/policy-map.js` (generated), and the All view puts a Featured label on the policy's tile | the next sync run: ask Claude (the tab is not published, so nothing reads it by itself), then reload |
 | **any other field of a policy card, or a card with no Doc** | `POLICY_DATA` in `data/tracker-data.js` (by hand; the author's words go in verbatim, see [`docs/policy-card-rules.md`](docs/policy-card-rules.md)) | reload; no build step |
 | **the Brief tab (called Agenda until 2026-11-19; its files still say agenda): the brief's words, the link to the paper, or the cards each idea points to** | `data/agenda-data.js` (by hand, but the brief's words exactly as published and never reworded: a test pins their fingerprint; the `related` lists are ours; rules in [`docs/agenda.md`](docs/agenda.md)) | reload; no build step |
+| **the front page (About): its words, its tiles, or what a tile says** | `src/views/50-about.html` (the words are the team's: only at the owner's word, and the pinned text in `tests/interactions.js` changes with them), `src/js/66-front-door.js` (the numbers: nothing on a tile is typed, each is worked out by the tab's own rule; the rules and the loading cost are in [`docs/front-door.md`](docs/front-door.md)) and `src/styles/frontdoor.css` | `python3 build.py` |
 | **how the Brief tab looks or behaves** | `src/js/35-agenda.js`, `src/styles/agenda.css`, `src/views/40-agenda.html`, and `TAB_DESCS.agenda` in `src/js/70-render.js` | `python3 build.py` |
 | **a fact (Fact Bank)** | `data/fact-bank-data.js`, through the `research-intake` and `fact-bank` skills in `skills/` (a fact belongs to one paper; the paragraph around it is in `data/fact-bank-context.js`) | reload; no build step |
 | **a stage of a bill (its label, whether it counts as active, its rank in the Status order)** | `data/legislation-data.js` (by hand; the row format is at the top of the file; the 2026 midterm results that used to be in it were removed on 2026-11-23) | reload; no build step |
@@ -99,6 +100,7 @@ src/styles/modals.css        sources modal, policy pop-out
 src/styles/policy.css        policy map, columns, and the per-view show/hide rules
 src/styles/legislation.css   the Government action tab: toolbar, map, tables, cards
 src/styles/agenda.css        the Brief tab (view key agenda): idea rows, source drawers
+src/styles/frontdoor.css     the front door (the About view): bands, tiles, bars, the small map
 src/styles/focus.css         :focus-visible, global
 src/views/00-data-scripts    the data/*.js <script> tags
 src/views/10-header          site header nav
@@ -107,7 +109,7 @@ src/views/30-fact-bank       ... 50-about, 60-legislation, 80-papers, 90-modals
 src/js/00-state              data wiring, helpers, state
 src/js/05-lazy               lazy payload loader (Fact Bank)
 src/js/10-policy-map         ... 20-cite-export, 30-policy-compare, 30-policy-links, 32-policy-draft, 35-agenda, 40-router, 55-enforcement,
-                                 60-legislation, 65-policy-gov, 70-render, 80-fact-bank
+                                 60-legislation, 65-policy-gov, 66-front-door, 70-render, 80-fact-bank
 ```
 
 The router is split: `src/js/40-router.js` owns hash mapping and the `VIEWS`
