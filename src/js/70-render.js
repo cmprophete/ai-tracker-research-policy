@@ -20,7 +20,7 @@
       buildPolicyView();
       return;
     }
-    // About is static markup, the Brief (view key agenda) is drawn once by its own script (35-agenda.js; setView calls buildAgenda), Executive orders and Enforcement and cases are drawn by theirs (55-enforcement.js) and Legislation and All by theirs (60-legislation.js): there is nothing to build here.
+    // About is markup that its own script draws the tiles of once (66-front-door.js; setView calls buildFrontDoor), the Brief (view key agenda) is drawn once by its own script (35-agenda.js; setView calls buildAgenda), Executive orders and Enforcement and cases are drawn by theirs (55-enforcement.js) and Legislation and All by theirs (60-legislation.js): there is nothing to build here.
     if (activeView === 'about' || activeView === 'agenda' || enfIsList() || activeView === 'legislation' || activeView === 'all') { return; }
 
     // ── Papers (cards) view ──
@@ -270,6 +270,7 @@
     document.body.classList.toggle('fact-bank-view',   view === 'fact-bank');
     if (view === 'fact-bank' && typeof initFactBank === 'function') initFactBank();
     if (view === 'agenda' && typeof buildAgenda === 'function') buildAgenda();   // Becky Chao's brief: drawn once, on first open (35-agenda.js)
+    if (view === 'about' && typeof buildFrontDoor === 'function') buildFrontDoor();   // the front door's tiles: drawn once, on first show, and the page opens on it (66-front-door.js)
     // The four sections of Government action share the toolbar, the map and the card (the map is shaded from the open section's rows, and the card holds that section's own data; the bills are a file of their own,
     // fetched the first time any of the four opens).
     if (GOV_VIEWS.includes(view)) {
