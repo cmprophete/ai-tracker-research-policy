@@ -161,6 +161,7 @@
       subToggle.setAttribute('role', 'group');
       subToggle.setAttribute('aria-label', 'Landscape view');
       subToggle.innerHTML = `
+        <button class="pol-subview-btn" id="polSubviewMap" type="button" aria-pressed="false">Map</button>
         <button class="pol-subview-btn" id="polSubviewCompare" type="button" aria-pressed="false">Compare</button>
         <button class="pol-subview-btn active" id="polSubviewAll" type="button" aria-pressed="true">All</button>`;
       // The switch and, beside it on the same row, the controls of the view showing (the owner, 2026-11-24: "Start from should be in line with the views", then the same for Compare's two menus; the Links view's one menu was there too until 2026-12-15). Compare has a
@@ -177,8 +178,10 @@
         return slot;
       };
       const compareSlot = makeSlot('polCmpSlot', 'Choose two policies to compare');
+      const mapSlot = makeSlot('polMapSlot', 'Choose a policy area');   // the Map's row of areas, on the switch's row like Compare's menus (the owner, 2026-12-16)
       subBar.appendChild(subToggle);
       subBar.appendChild(compareSlot);
+      subBar.appendChild(mapSlot);
       area.appendChild(subBar);
       // Compare's row is pinned under the top of the window (policy.css), so its live height is kept in --pol-bar-h for what is scrolled to the top to clear (the ring's scroll margin). offsetHeight is in the page's own
       // pixels, which the zoom on the body (tokens.css) scales together with the margin it feeds, so it needs no allowance, as a measured rect would.
@@ -270,11 +273,19 @@
       compareArea.style.display = 'none';
       area.appendChild(compareArea);
 
-      // The view switch. polViewMode (10-policy-map.js) is the view showing: 'all' or 'compare'. The rows are drawn once and shown or hidden; Compare
+      // Map view: the areas and the links between them (31-policy-linkmap.js), built on first activation like Compare.
+      const mapArea = document.createElement('div');
+      mapArea.className = 'pol-map';
+      mapArea.id = 'polMapArea';
+      mapArea.style.display = 'none';
+      area.appendChild(mapArea);
+
+      // The view switch. polViewMode (10-policy-map.js) is the view showing: 'all', 'compare' or 'map'. The rows are drawn once and shown or hidden; Compare
       // builds its own content the first time it is opened.
       const viewButtons = {
         all: document.getElementById('polSubviewAll'),
         compare: document.getElementById('polSubviewCompare'),
+        map: document.getElementById('polSubviewMap'),
       };
       const showView = mode => {
         if (polViewMode === mode) return;
@@ -285,7 +296,11 @@
         });
         catRows.style.display = mode === 'all' ? '' : 'none';
         compareArea.style.display = mode === 'compare' ? '' : 'none';
+        mapArea.style.display = mode === 'map' ? '' : 'none';
+        if (mode === 'map' && !mapArea.dataset.built) { mapArea.dataset.built = '1'; renderPolicyLinkMap(mapArea, mapSlot); }
         compareSlot.hidden = mode !== 'compare';
+        mapSlot.hidden = mode !== 'map';
+        applyMastheadCopy();   // Compare has its own blurb under the tab's title
         subBar.classList.toggle('is-pinned', mode === 'compare');   // Compare's row stays under the top of the window while its long rows are read (policy.css); All is short
         if (mode === 'compare') {
           if (!compareArea.dataset.built) { compareArea.dataset.built = '1'; renderPolicyCompare(compareArea, compareSlot); }
