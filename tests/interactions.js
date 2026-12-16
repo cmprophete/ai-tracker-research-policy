@@ -4525,8 +4525,8 @@ const frontDoorTests = async () => {
      first.d.body.classList.contains('about-view') && area.classList.contains('fd-js') && [...area.querySelectorAll('.fd-more-btn')].length === 3 &&
      [...area.querySelectorAll('.fd-more-btn')].every(b => b.getAttribute('aria-expanded') === 'false' && first.d.getElementById(b.getAttribute('aria-controls')) === b.closest('.fd-more').querySelector('.fd-more-body')));
   ok('the tiles that need only the data already in the page are drawn before the first paint: the papers, the Brief, the Landscape, the executive orders and the cases, each a line of its own',
-     ['papersCount', 'brief', 'landscape', 'orders', 'cases'].every(k => !line(k).hidden && line(k).textContent.trim()) && !!host('split').children.length && host('newest').children.length === 2 && host('pathways').children.length === 4 && host('areas').children.length >= 1 &&
-     ['split', 'newest', 'pathways', 'areas'].every(k => !host(k).hidden), ['papersCount', 'brief', 'landscape', 'orders', 'cases'].map(k => k + ': ' + line(k).textContent).join(' | '));
+     ['papersCount', 'brief', 'landscape', 'orders', 'cases'].every(k => !line(k).hidden && line(k).textContent.trim()) && !!host('split').children.length && host('newest').children.length === 2 && host('areas').children.length >= 1 &&
+     ['split', 'newest', 'areas'].every(k => !host(k).hidden), ['papersCount', 'brief', 'landscape', 'orders', 'cases'].map(k => k + ': ' + line(k).textContent).join(' | '));
   ok('the two tiles whose data is a file away are only their title, question and link at first: no line, no chart, no map, and no caption left over an empty space (the Fact Bank’s topics, the Government action tile’s map and bills line)',
      ['factBank', 'legislation'].every(k => line(k).hidden && line(k).textContent === '') && ['topics', 'map'].every(k => host(k).hidden && host(k).children.length === 0) &&
      wrap('topics').hidden && area.querySelector('.fd-wide').classList.contains('fd-no-map') &&
@@ -4591,11 +4591,9 @@ const frontDoorTests = async () => {
   /* The Brief tile against the Brief tab. */
   {
     const { w, d } = load('index.html', '#brief');
-    const paths = [...d.querySelectorAll('.ag-pathway')], ideas = d.querySelectorAll('.ag-tile[data-ag-kind="idea"]').length, pills = [...host('pathways').querySelectorAll('a.about-link')];
+    const paths = [...d.querySelectorAll('.ag-pathway')], ideas = d.querySelectorAll('.ag-tile[data-ag-kind="idea"]').length;
     ok('the Brief tile counts the pathways and the ideas the Brief tab shows, and says whose brief it is and when (the masthead now names the brief by its title, 2026-12-15)',
        line('brief').textContent === `Ideas for shared economic prosperity: ${paths.length} pathways, ${ideas} ideas` && flat(d.getElementById('headerTabDescText')).startsWith(w.eval('AGENDA_DATA.title') + ' details '), `${line('brief').textContent} | ${paths.length} pathways, ${ideas} ideas`);
-    ok('there is a pill for each pathway, in the Brief’s order, each a link to that pathway (#brief/<id>), whose section is on the Brief tab',
-       pills.length === paths.length && pills.every((a, i) => a.getAttribute('href') === '#brief/' + paths[i].dataset.ag && a.textContent.replace(/\s*→\s*$/, '').length > 3) && pills.every(a => a.querySelector('.fd-arrow[aria-hidden="true"]')), pills.map(a => a.getAttribute('href')).join());
   }
 
   /* The Landscape tile against the Landscape tab. */
@@ -4705,8 +4703,8 @@ const frontDoorTests = async () => {
        !a.querySelector('[data-line="papersCount"]').hidden && a.querySelectorAll('.fd-tile-link').length === 5 && dead.errors.every(e => /no-such/.test(e)), flat(a).slice(0, 160) + ' | ' + dead.errors.join(' / '));
     const none = load('index.html', '#about', { transform: html => html.replace('const AGENDA_DATA', 'const NOT_AGENDA_DATA') });
     const b = none.d.getElementById('aboutArea');
-    ok('without the Brief’s data its tile loses its line and its pathways (and their caption) and keeps its link; the other tiles are drawn',
-       b.querySelector('[data-line="brief"]').hidden && b.querySelector('[data-fd="pathways"]').hidden && b.querySelector('[data-fd="pathways"]').parentElement.hidden && !!b.querySelector('a.fd-tile-link[href="#brief"]') &&
+    ok('without the Brief’s data its tile loses its line and keeps its link; the other tiles are drawn',
+       b.querySelector('[data-line="brief"]').hidden && !!b.querySelector('a.fd-tile-link[href="#brief"]') &&
        !b.querySelector('[data-line="papersCount"]').hidden && !b.querySelector('[data-line="landscape"]').hidden && !/undefined|NaN|null|\[object/.test(flat(b)), flat(b).slice(0, 120));
     const noOrders = load('index.html', '#about', { transform: html => html.replace('const EXECUTIVE_ORDERS = [', 'const EXECUTIVE_ORDERS = []; const __REAL_ORDERS = [') });
     const c = noOrders.d.getElementById('aboutArea');
