@@ -33,7 +33,7 @@
   .ag-glyph { display: block; flex: none; width: 26px; height: 26px; color: var(--navy); }
   .ag-pathway { --cat-color: var(--navy) !important; }   /* one accent (the owner, 2026-12-15): the inline colour of the Landscape area is overridden, because it is a style attribute */
   .ag-gf { fill: color-mix(in srgb, var(--navy) 16%, var(--surface)); }
-  .ag-h { display: flex; align-items: center; gap: 11px; margin: 0; max-width: 680px; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); text-wrap: balance; }
+  .ag-h { display: flex; align-items: center; gap: 11px; margin: 0; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); text-wrap: balance; }
   .ag-section:not(.ag-pathway) > .ag-h { margin-bottom: 16px; }
   .ag-p { font-family: var(--sans); font-size: 15px; line-height: 1.8; color: var(--text); text-wrap: pretty; }
   .ag-p + .ag-p { margin-top: 12px; }
@@ -44,8 +44,8 @@
   .ag-ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .ag-tile { display: flex; flex-direction: column; padding: 19px 21px 21px; background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05); scroll-margin-top: 14px; transition: border-color 0.15s; }
   @media (hover: hover) { .ag-tile:hover { border-color: var(--navy); } }
-  .ag-tile-title { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); max-width: 62ch; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); }
-  .ag-tile .ag-p { max-width: 62ch; }
+  .ag-tile-title { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); }
+  .ag-tile .ag-p { max-width: none; }   /* the text runs the full width of the shaded tile (the owner, 2026-12-16) */
   /* The pill to the Landscape: a link in the shape of a button, navy outline, filled navy under the pointer. */
   .ag-explore {
     align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 20px; padding: 9px 20px;
