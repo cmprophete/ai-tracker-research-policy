@@ -1,13 +1,44 @@
       <div id="aboutArea">
         <div class="fd-hero">
-          <p class="about-lede">Welcome to our AI dashboard.</p>
+          <p class="about-lede">Compass for the AI Economy tracks research, policy ideas and government action on AI.</p>
           <p class="about-section-text">The AI transition is one of the most challenging transformations of our times. We don&rsquo;t know <span class="about-mark" data-group="research">what this technology will become</span>, or <span class="about-mark" data-group="policy">what policy should do in response</span>. We&rsquo;re learning here alongside everyone else, but we think what we&rsquo;ve built can contribute to a better AI transition.</p>
         </div>
         <div class="fd-bands">
+          <section class="fd-band about-section" data-group="government" aria-labelledby="fd-h-government">
+            <div class="fd-text">
+              <h2 class="about-section-label" id="fd-h-government">Government action</h2>
+              <p class="about-section-text about-question"><span class="q-lead">Governments are already acting.</span> <span class="q-ask">What are Congress and the states actually putting on the table, and where does each bill stand?</span> <span class="q-ask">What has been enforced under the laws we already have, and what have the courts said?</span></p>
+              <div class="fd-more">
+                <div class="fd-more-bar">
+                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-government">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="fd-more-body" id="fd-more-government">
+                  <p class="about-section-text">On the map, point at a state to see what is happening there, from where its bills stand, introduced to enacted, to the cases and enforcement actions listed for it, then follow the links in its card to the full lists, which you can search by view (legislation, enforcement and cases) and filter by topic (and, for bills, by status).</p>
+                </div>
+              </div>
+            </div>
+            <ul class="fd-tiles" role="list" aria-label="Tabs in Government action">
+              <li class="fd-tile fd-wide" data-group="government">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#legislation">Enforcement and Legislation</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">What is government doing about AI?</p>
+                  <div class="fd-map-block" data-fd="map"></div>
+                  <ul class="fd-sections">
+                    <li><a class="about-link" href="#legislation">Legislation <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="legislation"></span></li>
+                    <li><a class="about-link" href="#orders">Executive orders <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="orders"></span></li>
+                    <li><a class="about-link" href="#enforcement">Enforcement and cases <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="cases"></span></li>
+                    <li><a class="about-link" href="#all">All <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap">Everything together</span></li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+            <p class="about-note fd-note"><strong>How this section is built.</strong> Federal bills, listed when its title names AI or is a close relative of it, come from GovInfo&rsquo;s bill-status data. Congressional Research Service provides summaries for federal bills where it has written one. State bills and their summaries come from Open States, which follows each legislature&rsquo;s record. Enforcement and case entries are chosen by the team and brief descriptions are pulled from the agency&rsquo;s or court&rsquo;s page.</p>
+          </section>
           <section class="fd-band about-section" data-group="research" aria-labelledby="fd-h-research">
             <div class="fd-text">
               <h2 class="about-section-label" id="fd-h-research">Research</h2>
-              <p class="about-section-text about-question"><span class="q-lead">It&rsquo;s unclear how the technology itself will take shape.</span> <span class="q-ask">Will it be a normal technology, as Arvind Narayanan and Sayash Kapoor <a href="https://knightcolumbia.org/content/ai-as-normal-technology" target="_blank" rel="noopener">argue</a>, or is it more like electricity, where the whole economy eventually reorganizes around it?</span></p>
+              <p class="about-section-text about-question"><span class="q-lead">Yet it&rsquo;s unclear how the technology itself will take shape.</span> <span class="q-ask">Will it be a normal technology, as Arvind Narayanan and Sayash Kapoor <a href="https://knightcolumbia.org/content/ai-as-normal-technology" target="_blank" rel="noopener">argue</a>, or is it more like electricity, where the whole economy eventually reorganizes around it?</span></p>
               <div class="fd-more">
                 <div class="fd-more-bar">
                   <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-research">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -18,7 +49,7 @@
               </div>
             </div>
             <ul class="fd-tiles" role="list" aria-label="Tabs in Research">
-              <li class="fd-tile" data-group="research" style="--i:0">
+              <li class="fd-tile" data-group="research">
                 <h3 class="fd-tile-title"><a class="fd-tile-link" href="#fact-bank">Fact Bank</a></h3>
                 <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <div class="fd-tile-body">
@@ -30,7 +61,7 @@
                   </div>
                 </div>
               </li>
-              <li class="fd-tile" data-group="research" style="--i:1">
+              <li class="fd-tile" data-group="research">
                 <h3 class="fd-tile-title"><a class="fd-tile-link" href="#papers">Papers</a></h3>
                 <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <div class="fd-tile-body">
@@ -60,7 +91,7 @@
               </div>
             </div>
             <ul class="fd-tiles" role="list" aria-label="Tabs in Policy">
-              <li class="fd-tile" data-group="policy" style="--i:2">
+              <li class="fd-tile" data-group="policy">
                 <h3 class="fd-tile-title"><a class="fd-tile-link" href="#brief">Brief</a></h3>
                 <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <div class="fd-tile-body">
@@ -72,7 +103,7 @@
                   </div>
                 </div>
               </li>
-              <li class="fd-tile" data-group="policy" style="--i:3">
+              <li class="fd-tile" data-group="policy">
                 <h3 class="fd-tile-title"><a class="fd-tile-link" href="#policy">Landscape</a></h3>
                 <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <div class="fd-tile-body">
@@ -87,41 +118,6 @@
             </ul>
             <p class="about-note fd-note"><strong>How this section is built.</strong> Every policy card is written by someone from our team, and we aim to review the policies every quarter.</p>
           </section>
-          <section class="fd-band about-section" data-group="government" aria-labelledby="fd-h-government">
-            <div class="fd-text">
-              <h2 class="about-section-label" id="fd-h-government">Government action</h2>
-              <p class="about-section-text about-question"><span class="q-lead">Meanwhile, governments are already acting.</span> <span class="q-ask">What are Congress and the states actually putting on the table, and where does each bill stand?</span> <span class="q-ask">What has been enforced under the laws we already have, and what have the courts said?</span></p>
-              <div class="fd-more">
-                <div class="fd-more-bar">
-                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-government">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                </div>
-                <div class="fd-more-body" id="fd-more-government">
-                  <p class="about-section-text">On the map, point at a state to see what is happening there, from where its bills stand, introduced to enacted, to the cases and enforcement actions listed for it, then follow the links in its card to the full lists, which you can search by view (legislation, enforcement and cases) and filter by topic (and, for bills, by status).</p>
-                </div>
-              </div>
-            </div>
-            <ul class="fd-tiles" role="list" aria-label="Tabs in Government action">
-              <li class="fd-tile fd-wide" data-group="government" style="--i:4">
-                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#legislation">Enforcement and Legislation</a></h3>
-                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <div class="fd-tile-body">
-                  <p class="fd-ask">What is government doing about AI?</p>
-                  <div class="fd-map-block" data-fd="map"></div>
-                  <ul class="fd-sections">
-                    <li><a class="about-link" href="#legislation">Legislation <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="legislation"></span></li>
-                    <li><a class="about-link" href="#orders">Executive orders <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="orders"></span></li>
-                    <li><a class="about-link" href="#enforcement">Enforcement and cases <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="cases"></span></li>
-                    <li><a class="about-link" href="#all">All <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap">Everything together</span></li>
-                  </ul>
-                </div>
-              </li>
-            </ul>
-            <p class="about-note fd-note"><strong>How this section is built.</strong> Federal bills, listed when its title names AI or is a close relative of it, come from GovInfo&rsquo;s bill-status data. Congressional Research Service provides summaries for federal bills where it has written one. State bills and their summaries come from Open States, which follows each legislature&rsquo;s record. Enforcement and case entries are chosen by the team and brief descriptions are pulled from the agency&rsquo;s or court&rsquo;s page.</p>
-          </section>
-        </div>
-        <div class="about-section about-closing">
-          <p class="about-credit">Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete.</p>
-          <p class="about-credit fd-contact">Questions or corrections? Email <a href="mailto:ideasteam@economicsecurityproject.org">ideasteam@economicsecurityproject.org</a>.</p>
         </div>
       </div>
 
