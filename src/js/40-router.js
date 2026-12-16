@@ -93,6 +93,8 @@
     if (enfIsList()) return enfRoute();
     // The Landscape on Compare carries the pair on screen (polCmpRoute in 30-policy-compare.js); its other view, All, is the tab's own address.
     if (activeView === 'policy' && polViewMode === 'compare') return polCmpRoute();
+    // ... and on Map the tab's address is #map (the Map view, 31-policy-linkmap.js; the area chosen in it is not in the address).
+    if (activeView === 'policy' && polViewMode === 'map') return 'map';
     // ... and All names the one topic chosen, if exactly one is (govAllRoute in 60-legislation.js): #all/topic/bias.
     if (activeView === 'all') return govAllRoute();
     return ROUTE_FOR_VIEW[activeView] || 'about';
@@ -155,6 +157,14 @@
         polCmpSet(tail, tail2);
         if (polShowView) polShowView('compare');
         const target = '#' + currentRoute();
+        if (location.hash !== target) history.replaceState(history.state, '', target);
+        return true;
+      }
+      // The Landscape on Map (2026-12-16): the tab opens and its Map view is shown. Anything after #map/ is ignored.
+      if (head === 'map') {
+        setView('policy');
+        if (polShowView) polShowView('map');
+        const target = '#map';
         if (location.hash !== target) history.replaceState(history.state, '', target);
         return true;
       }
