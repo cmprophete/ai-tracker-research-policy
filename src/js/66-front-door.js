@@ -240,6 +240,16 @@
       if (go) host.addEventListener('click', () => go.click());
     });
   }
+  /* A tile's link, a section link and the map all open a tab from low down the About page. The page kept its scroll position, so the viewer landed part-way down the tab, under a different heading than the one the
+     link named (the owner, 2026-12-16: "some of the links direct the viewer to different areas and headers"). Each now opens its tab at the top. A paper in "Newest added" is left alone: it opens its own row. */
+  function fdTopOnOpen(area) {
+    area.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest('a.fd-tile-link, a.about-link[href^="#"]');
+      if (a) requestAnimationFrame(() => window.scrollTo(0, 0));
+    });
+    area.querySelectorAll('[data-fd="map"]').forEach(host => host.addEventListener('click', () => requestAnimationFrame(() => window.scrollTo(0, 0))));
+  }
   const fdIdle = fn => (typeof window.requestIdleCallback === 'function') ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200);
 
   function buildFrontDoor() {
@@ -249,6 +259,7 @@
     area.classList.add('fd-js');
     fdFold(area);
     fdWireMap(area);
+    fdTopOnOpen(area);
     fdDraw(area);
     // The Fact Bank's and the bills' files, once the view is drawn and the browser has a moment: what a file adds is drawn when it arrives, unless it was in the page already and drew at once.
     fdIdle(() => {
