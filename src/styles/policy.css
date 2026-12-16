@@ -512,10 +512,10 @@
   /* The area's mark is an icon in navy, 26px, as on the Brief and About headings (it was a 10px green dot until 2026-12-15); a mask, so it needs no image file. */
   .pol-cat-row-title { align-items: center; gap: 11px; }
   .pol-cat-row-title::before { width: 26px; height: 26px; border-radius: 0; transform: none; background: var(--navy); -webkit-mask: var(--area-icon) center / contain no-repeat; mask: var(--area-icon) center / contain no-repeat; }
-  .pol-cat-row[data-cat="economic-security"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 8 0 0 1 18 0z'/%3E%3Cpath d='M12 12v6a2 2 0 0 1-4 0M12 4V3'/%3E%3C/svg%3E"); }
-  .pol-cat-row[data-cat="labor-worker-rights"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Cpath d='M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6'/%3E%3Ccircle cx='17' cy='9' r='2.6'/%3E%3Cpath d='M16 14.2c.3-.1.7-.2 1-.2 2.8 0 4 2 4 5'/%3E%3C/svg%3E"); }
-  .pol-cat-row[data-cat="ai-governance"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M8 20h8M5 7h14'/%3E%3Cpath d='M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); }
-  .pol-cat-row[data-cat="mitigating-harms"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="economic-security"], .pol-cmp-areaname[data-cat="economic-security"], .pol-cmp-area[data-cat="economic-security"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 8 0 0 1 18 0z'/%3E%3Cpath d='M12 12v6a2 2 0 0 1-4 0M12 4V3'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="labor-worker-rights"], .pol-cmp-areaname[data-cat="labor-worker-rights"], .pol-cmp-area[data-cat="labor-worker-rights"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Cpath d='M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6'/%3E%3Ccircle cx='17' cy='9' r='2.6'/%3E%3Cpath d='M16 14.2c.3-.1.7-.2 1-.2 2.8 0 4 2 4 5'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="ai-governance"], .pol-cmp-areaname[data-cat="ai-governance"], .pol-cmp-area[data-cat="ai-governance"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M8 20h8M5 7h14'/%3E%3Cpath d='M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="mitigating-harms"], .pol-cmp-areaname[data-cat="mitigating-harms"], .pol-cmp-area[data-cat="mitigating-harms"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"); }
   /* A featured tile is filled navy and runs across two columns, so the featured policies are the first thing the eye lands on. */
   .pol-cat-card:has(.pol-cat-card-flag) { background: var(--navy); border-color: var(--navy); grid-column: span 2; }
   .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-title { color: var(--light-beige); }
@@ -608,10 +608,6 @@
   .pol-subview-btn.active { background: var(--navy); color: #fff; }
   .pol-subview-btn:hover:not(.active) { color: var(--text); background: color-mix(in srgb, var(--navy) 7%, transparent); }
   /* The Landscape's Compare / All switch is a pill, the same as Government action's section switch (the owner, 2026-12-15); it was a row of text tabs for a day. */
-  /* The Landscape's Compare and All are pills like the Brief's pathway switcher (.ag-switch-pill in agenda.css; the owner, 2026-12-15): separate outlined pills, 13px, the view showing in a light tint. Only the Landscape's: its switch sits in a .pol-subview-bar, and Government action's keeps the capsule above. */
-  .pol-subview-bar .pol-subview-toggle { background: none; border: 0; border-radius: 0; padding: 0; gap: 8px; }
-  .pol-subview-bar .pol-subview-btn { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 16px; border: 1px solid var(--navy); border-radius: 8px; background: transparent; color: var(--navy); font-size: 13px; font-weight: 600; line-height: 1.25; letter-spacing: 0; }
-  .pol-subview-bar .pol-subview-btn.active, .pol-subview-bar .pol-subview-btn:hover { background: color-mix(in srgb, var(--navy) 12%, var(--surface)); color: var(--navy); }
   /* The switch and, beside it on the same row, the controls of the view showing (the owner, 2026-11-24: "Start from should be in line with the views", the same for Compare's menus, then "make sure the rest of the buttons are
      in line with the row across compare and link views", then "the policy selections should be before" the buttons). A slot is the shared filter bar's block (.controls, for its menu, label and pill styles) with the bar look
      turned off: it does not stick of its own, and has no rule or padding. Compare has a slot (the Links view had one too, until 2026-12-15), shown only while Compare is showing; All has none. In a slot the MENUS come first and the PILLS after them,
@@ -641,76 +637,62 @@
   .pol-cmp { padding: 12px 28px 50px; display: flex; flex-direction: column; gap: 14px; }
   .pol-cmp-empty { padding: 48px 0; text-align: center; color: var(--text); font-size: 14px; }
   .pol-cmp-ring {
-    display: grid; grid-template-columns: 1fr 200px 1fr; align-items: stretch; gap: 6px;   /* the two corners are the same height whatever their titles run to */
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card);
-    padding: 14px; scroll-margin-top: calc(var(--pol-bar-h, 76px) + 10px);   /* a sample's click brings the ring to the top, under the pinned row of the switch and menus (its live height, --pol-bar-h) */
+    display: grid; grid-template-columns: 1fr 130px 1fr; align-items: stretch; gap: 10px;   /* the two corners are the same height whatever their titles run to */
+    background: var(--surface); border: 1px solid var(--field-border); border-radius: 20px; padding: 28px;   /* a white card with shaded boxes in it, as the All view's area rows are (the owner, 2026-12-16) */
+    scroll-margin-top: calc(var(--pol-bar-h, 76px) + 10px);   /* a sample's click brings the ring to the top, under the pinned row of the switch and menus (its live height, --pol-bar-h) */
   }
   .pol-cmp-ring:focus { outline: none; }
   /* The site's own focus ring, 2px navy (12:1 on the card): the green one that was here was 2.6:1. */
   .pol-cmp-ring:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
   .pol-cmp-corner {
     display: flex; flex-direction: column; gap: 3px; min-height: 96px; padding: 9px 12px;
-    background: var(--surface2); border-top: 3px solid var(--cat-color, var(--border)); border-radius: var(--r-ctl);
+    background: var(--band); border-radius: var(--r-card);   /* no coloured stripe or dot (the owner, 2026-12-16): the area is just its name */
   }
   .pol-cmp-corner-b { text-align: right; }
   .pol-cmp-announce { font-family: var(--grot); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; color: var(--text); }   /* on the beige box --text is 8.7:1; --muted was 4.3:1 there (4.8:1 since 2026-12-09) */
   .pol-cmp-name-sm { font-family: var(--sans); font-size: 15.5px; font-weight: 700; color: var(--headline); line-height: 1.25; }
-  .pol-cmp-areaname { font-size: 13px; color: var(--text); }
-  /* The picture: a burst with a mark in it (VS for a competing pair, + for a pair that works well together), drawn in the site's palette (JS: polCmpClash), with what it means in words under it. It is decoration (aria-hidden); the ring's label, the caption and the reason line say it in words. */
-  .pol-cmp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-  .pol-cmp-clash { display: block; width: 200px; height: 110px; margin: 0 auto; }
-  .pol-cmp-burst-shape { fill: var(--gold-deep); }
-  .pol-cmp-team .pol-cmp-burst-shape { fill: var(--navy); }   /* the + burst of a pair that works well together: navy, with the white mark (13:1) */
-  .pol-cmp-idle .pol-cmp-burst-shape, .pol-cmp-same .pol-cmp-burst-shape { fill: var(--muted); }
-  .pol-cmp-burst-text { font-family: var(--sans); font-size: 34px; font-weight: 700; fill: #fff; dominant-baseline: central; }
-  .pol-cmp-team .pol-cmp-burst-text { font-size: 68px; }   /* VS and ? at 34px stand about 24px tall; the + glyph is only about a third of its font size, so it is set at twice that to stand as tall as they do (the owner, 2026-11-25: all three similar sizes) */
-  /* White on the gold was 2.6:1; the headline colour on it is 5.6:1. White stays on the grey burst (4.8:1). */
-  .pol-cmp-fight .pol-cmp-burst-text { fill: var(--headline); }
-  /* The motion is the only animation in the view and it is opt-in: a reader whose device asks for less motion gets the burst still. For everyone else it
-     is short and then rests: three pops of the burst (3s), where it looped for as long as the page was open and could not be stopped. It plays
-     again whenever a pair is drawn, because the picture is drawn anew. Nothing moves for longer than five seconds. */
-  @media (prefers-reduced-motion: no-preference) {
-    .pol-cmp-fight .pol-cmp-burst { animation: pol-cmp-pop 1s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
-    .pol-cmp-team .pol-cmp-burst { animation: pol-cmp-pop 1s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
-  }
-  @keyframes pol-cmp-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  .pol-cmp-areaname { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+  .pol-cmp-corner-b .pol-cmp-areaname { justify-content: flex-end; }
+  /* The area's icon in front of its name, the same drawing as the All view's area title, smaller (the owner, 2026-12-16). */
+  .pol-cmp-areaname[data-cat]::before, .pol-cmp-area[data-cat]::before { content: ''; flex: none; width: 18px; height: 18px; background: var(--navy); -webkit-mask: var(--area-icon) center / contain no-repeat; mask: var(--area-icon) center / contain no-repeat; }
+  /* The mark between the two policies: a plain pill with words in it (JS: polCmpClash), in the same shaded box as everything around it. Decoration (aria-hidden); the ring's label says what it shows. */
+  .pol-cmp-mid { display: flex; align-items: center; justify-content: center; }
+  .pol-cmp-pill { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--band); font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--headline); text-align: center; }
   .pol-cmp-reason {
     grid-column: 1 / -1; margin: 6px 0 0; padding: 11px 14px; font-size: 14px; line-height: 1.6; color: var(--text);
-    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--gold-deep); border-radius: var(--r-card);
+    background: var(--band); border: 0; border-radius: var(--r-card);
   }
-  .pol-cmp-reason-team { border-left-color: var(--navy); }
-  .pol-cmp-reason-idle, .pol-cmp-reason-same { border-left-color: var(--divider); }
   .pol-cmp-lead { font-weight: 700; color: var(--headline); }
   .pol-cmp-note { display: block; margin-top: 6px; font-size: 13px; }
   /* The comparison: one rounded card of rows. A row is a label across the top and the two policies' cells under it, A on the left and B on the right (one under the other on a phone). */
   /* Shaded boxes, not lines (the owner, 2026-12-15, as on the Brief and the Landscape's All view): each row of the comparison is a shaded band with its label across the top, and the two policies' cells are tiles in it,
      with no rule between rows and none between the cells. */
   .pol-cmp-cols { display: flex; flex-direction: column; gap: 20px; }
-  .pol-cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px 28px 28px; background: var(--surface); border: 1px solid var(--field-border); border-radius: 20px; }
-  .pol-cmp-rowlabel { grid-column: 1 / -1; padding: 0; }
-  .pol-cmp-cell { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px 18px 18px; background: var(--band); border-radius: var(--r-card); }
+  .pol-cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 28px 28px 30px; background: var(--surface); border: 1px solid var(--field-border); border-radius: 20px; }   /* a white card like the All view's area rows: a heading, then the two shaded cells */
+  .pol-cmp-row-head { display: none; }   /* the two names are in the corners above, once; the phone shows this row (below), where the corners are hidden */
+  .pol-cmp-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* kept for a screen reader, which reads a cell without the column: shown on a phone */
+  .pol-cmp-rowlabel { grid-column: 1 / -1; padding: 0 0 2px; font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; color: var(--headline); text-transform: none; }   /* the size and weight of an area's title in the All view */
+  .pol-cmp-cell { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px 18px 18px; background: var(--band); border-radius: var(--r-card); }
   .pol-cmp-row-head .pol-cmp-cell { gap: 12px; padding: 16px 18px; }
   .pol-cmp-name { font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--headline); line-height: 1.2; }
   .pol-cmp-area { display: flex; align-items: center; gap: 8px; margin-top: -8px; font-size: 13px; color: var(--text); }
-  .pol-cmp-area::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); flex-shrink: 0; }
   /* Under a row's label each cell says whose it is: a cell far down the page has no policy name in view. */
   .pol-cmp-who { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--headline); line-height: 1.3; }
-  .pol-cmp-who::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); flex-shrink: 0; }
   .pol-cmp-cell .pol-action-btn { align-self: flex-start; }
   /* A summary's box: nothing is folded above a phone's width, and the Show more button that goes with a long one is not shown (the phone rules below). */
+  .pol-cmp-cell .pol-modal-list, .pol-cmp-cell .pol-modal-text ul { padding-left: 24px; }   /* bullets a smidge further in than the dialog's (the owner, 2026-12-16); the dialog itself is unchanged */
   .pol-cmp-fold { display: flex; flex-direction: column; gap: 10px; }
   .pol-cmp-fold-btn { display: none; align-self: flex-start; }
   .pol-cmp-samples { display: flex; flex-direction: column; gap: 8px; }
-  /* A sample is a policy tile (the Map's: a stripe in its area's colour, a bold title) with the author's reason under it. */
+  /* A sample is a policy tile (a shaded box, no stripe, a bold title) with the author's reason under it. */
   .pol-cmp-sample {
     display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; cursor: pointer;
     font-family: var(--sans); color: var(--text);
-    background: var(--surface); border: 1px solid var(--border);
-    border-left: 3px solid color-mix(in srgb, var(--cat-color, var(--border)) 45%, var(--border));
+    background: var(--surface); border: 1px solid transparent;
     border-radius: var(--r-card); padding: 9px 12px;
     transition: background 0.15s, border-color 0.15s;
   }
-  .pol-cmp-sample:hover { background: color-mix(in srgb, var(--cat-color, transparent) 8%, var(--surface)); border-left-color: var(--cat-color, var(--accent)); }
+  .pol-cmp-sample:hover { background: color-mix(in srgb, var(--cat-color, transparent) 8%, var(--surface)); border-color: var(--navy); }
   .pol-cmp-sample:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
   .pol-cmp-sample-title { font-size: 14px; font-weight: 700; color: var(--headline); line-height: 1.3; }
   .pol-cmp-sample-why { font-size: 13px; color: var(--text); line-height: 1.5; }
@@ -727,12 +709,14 @@
     /* The ring is only the picture and its words on a phone: the two names and areas are in the cells just below it (and in the ring's label for a screen reader), and the picture is smaller. */
     .pol-cmp-ring { grid-template-columns: 1fr; padding: 10px; gap: 4px; }
     .pol-cmp-corner { display: none; }
-    .pol-cmp-clash { width: 150px; height: 83px; }
     /* On a phone the row is several rows tall (a third of the window) and scrolls away with the page, as it does from 780px down (above); each cell says whose it is. Its spacing is the phone's own. */
     .pol-subview-bar.is-pinned { margin-top: 16px; padding: 0 0 10px; }
     /* The two cells of a row are one under the other, A then B, each saying whose it is. */
     .pol-cmp-row { grid-template-columns: 1fr; }
     .pol-cmp-row { padding: 18px 14px 18px; gap: 12px; }
+    .pol-cmp-ring { padding: 14px; }
+    .pol-cmp-row-head { display: grid; }
+    .pol-cmp-who { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
     .pol-cmp-cell { padding: 14px; }
     /* A long summary (the script marks it is-long) is its first seven lines on a phone, fading out, with a button that opens it: about 1,000px each otherwise, before the first thing to compare. The text is only clipped, never
        cut or changed (7 lines is 7 x 1.7em of the dialog's 14px text); a keyboard focus that lands inside it opens it (the script). Above a phone's width none of this applies. */
@@ -743,6 +727,44 @@
     .pol-subview-slot select, .pol-subview-slot .kw-pill { min-height: 44px; }
     /* On a phone each menu has a line of its own, the whole width (two side by side were 108px each, too narrow to read a title in). */
     .pol-subview-pick .ctl-pair { flex-basis: 100%; max-width: none; }
+  }
+  /* ── Landscape: the Map view (the owner, 2026-12-16; 31-policy-linkmap.js) ─────────────────────────────────────────────────────────────────────
+     A row of area buttons, then two shaded boxes in a white card as in the All view: the area's policies as a list on the left, the chosen policy's links as two plain lists on the right. It was four boxes
+     joined by lines first; she found that and the rows of rounded link buttons that followed it hard to follow, and this is the one-policy-at-a-time version she picked. */
+  .pol-map { padding: 12px 28px 50px; display: flex; flex-direction: column; gap: 16px; }
+  .pol-map-areas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pol-map-areabtn { min-height: 34px; padding: 5px 16px; font-family: var(--sans); font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--navy); background: transparent; border: 1px solid var(--navy); border-radius: var(--r-ctl-outer); cursor: pointer; }
+  .pol-map-areabtn:hover:not(.is-on) { background: color-mix(in srgb, var(--navy) 7%, transparent); }
+  .pol-map-areabtn.is-on { background: var(--navy); color: #fff; }
+  .pol-map-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; padding: 28px; background: var(--surface); border: 1px solid var(--field-border); border-radius: 20px; }
+  .pol-map-list { display: flex; flex-direction: column; gap: 4px; align-self: start; padding: 10px; background: var(--band); border-radius: var(--r-card); }
+  .pol-map-pol { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 9px 12px; text-align: left; font-family: var(--sans); font-size: 14px; line-height: 1.3; color: var(--headline); background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+  .pol-map-pol:hover { background: var(--surface); }
+  .pol-map-pol.is-on { background: var(--surface); border-color: var(--navy); font-weight: 700; }
+  .pol-map-n { flex: none; font-size: 12px; font-weight: 400; color: var(--text); }
+  .pol-map-panel { padding: 20px 22px 22px; background: var(--band); border-radius: var(--r-card); min-width: 0; }
+  .pol-map-title { margin: 0; font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; color: var(--headline); }
+  .pol-map-title:focus { outline: none; }
+  .pol-map-area { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 4px 0 0; font-size: 13px; color: var(--text); }
+  .pol-map-open { padding: 0; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--navy); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  .pol-map-sub { margin: 20px 0 4px; font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
+  .pol-map-links { list-style: none; margin: 0; padding: 0; }
+  .pol-map-links li { padding: 9px 0; border-top: 1px solid var(--divider); font-size: 14px; line-height: 1.4; }
+  .pol-map-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .pol-map-why { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--text); }
+  .pol-map-go { padding: 0; text-align: left; font-family: var(--sans); font-size: 14px; color: var(--headline); background: none; border: 0; text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; cursor: pointer; }
+  .pol-map-go:hover { text-decoration-color: var(--navy); }
+  .pol-map-in { font-size: 12px; color: var(--text); }
+  .pol-map-card { flex: none; padding: 2px 9px; font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--navy); background: transparent; border: 1px solid var(--field-border); border-radius: 6px; cursor: pointer; }
+  .pol-map-card:hover { border-color: var(--navy); }
+  .pol-map-none { margin: 0; padding: 9px 0; border-top: 1px solid var(--divider); font-size: 13px; color: var(--text); }
+  .pol-map-areabtn:focus-visible, .pol-map-pol:focus-visible, .pol-map-go:focus-visible, .pol-map-card:focus-visible, .pol-map-open:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  @media (max-width: 700px) {
+    .pol-map { padding: 12px 16px 40px; }
+    .pol-map-body { grid-template-columns: 1fr; padding: 14px; }
+    .pol-map-panel { padding: 16px; }
+    .pol-map-areabtn, .pol-map-pol, .pol-map-go, .pol-map-card { min-height: 44px; }
+    .pol-map-go { display: inline-flex; align-items: center; }
   }
   @media (prefers-reduced-motion: reduce) { .pol-cmp-sample { transition: none; } }
 
