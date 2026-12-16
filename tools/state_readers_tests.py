@@ -2338,6 +2338,22 @@ def test_wisconsin(t):
     t.expect(t.read('WI', _Site({Wisconsin.LIST: whole.replace('</div></body></html>', '')}))[0]['orders'] == 4, 'Wisconsin: what follows the table is not checked (only the table has to be whole)')
 
 
+def _md_item_nodate(title, media):
+    """A row as the list gave EO 01.01.2026.23 on 2026-12-16: an eyebrow, the PDF link and its title, and no date element."""
+    import re as _re
+    return _re.sub(r'\s*<div class="maryland-listing-item__date">.*?</div>', '', _md_item(title, media, 'X'), flags=_re.S)
+
+
+def test_maryland_undated(t):
+    rows = _md_rows[:3]
+    site = _md_site([('EO 01.01.2026.23 Declaration of a State of Emergency', 1165, 'ND')] + rows)
+    site.pages[Maryland.LIST.format(0)] = _md_page([_md_item_nodate('EO 01.01.2026.23 Declaration of a State of Emergency', 1165)] + [_md_item(*r) for r in rows], 1, 4, 4)
+    rec, got = t.read('MD', site)
+    t.expect(rec['orders'] == 3 and all(r['id'] != 'eo-md-01.01.2026.23' for r in got), 'Maryland: a row with no date and a title that is plainly not about AI is left out, and the read goes on')
+    site.pages[Maryland.LIST.format(0)] = _md_page([_md_item_nodate('EO 01.01.2026.24 Responsible Use of Artificial Intelligence', 1166)] + [_md_item(*r) for r in rows], 1, 4, 4)
+    t.raises(lambda: t.read('MD', site), 'no date and a title that may be about AI', 'Maryland: a row with no date whose title may be about AI stops the read, never left out unseen')
+
+
 def test_maryland_spelled_out(t):
     """2026-12-16: the Governor's list gave one order as "EXECUTIVE ORDER 01.01.2026.25 Statewide Facilities Master Plan", which the reader refused, so every daily orders step ended red from run 133 on."""
     page = _md_page([_md_item('EXECUTIVE ORDER 01.01.2026.25 Statewide Facilities Master Plan', 1200, 'December 10, 2026')], 1, 1, 1)
@@ -2349,7 +2365,7 @@ def test_maryland_spelled_out(t):
     t.raises(lambda: Maryland().items(_md_page([_md_item('Statewide Master Plan, see EO 01.01.2026.25', 1202, 'December 12, 2026')], 1, 1, 1)), 'order number in a place', 'Maryland: a number in the middle of a title is still refused, not guessed at')
 
 
-TESTS = [test_alabama, test_alaska, test_arizona, test_arkansas, test_louisiana, test_maine, test_maryland, test_maryland_spelled_out, test_michigan, test_new_jersey, test_north_carolina, test_utah, test_vermont, test_virginia, test_washington, test_wisconsin]          # one test function for each reader, in the order of the states' names
+TESTS = [test_alabama, test_alaska, test_arizona, test_arkansas, test_louisiana, test_maine, test_maryland, test_maryland_spelled_out, test_maryland_undated, test_michigan, test_new_jersey, test_north_carolina, test_utah, test_vermont, test_virginia, test_washington, test_wisconsin]          # one test function for each reader, in the order of the states' names
 
 
 def selftest(rule):
