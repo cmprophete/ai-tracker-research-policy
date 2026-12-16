@@ -94,7 +94,6 @@
     topics:   { group: 'facts',  data: fdFacts,  draw: (host, f) => fdBars(host, f.topics.slice(0, +host.getAttribute('data-n') || 6)) },
     split:    { group: 'static', data: fdPapers, draw: (host, p) => fdSplit(host, p) },
     newest:   { group: 'static', data: fdPapers, draw: (host, p) => fdNewest(host, p.newest.slice(0, +host.getAttribute('data-n') || 2)) },
-    pathways: { group: 'static', data: fdBrief,  draw: (host, b) => fdPathways(host, b.pathways) },
     areas:    { group: 'static', data: fdAreas,  draw: (host, a) => fdBars(host, a.rows) },
     map:      { group: 'bills',  data: fdBills,  draw: (host, b) => fdMap(host, b.by) },
   };
@@ -150,19 +149,6 @@
       a.appendChild(fdEl('span', 'fd-hit-meta', r.source + (r.added && legDateLong(r.added) ? ', added ' + fdDate(r.added) : '')));
       li.appendChild(a);
       host.appendChild(li);
-    });
-    return true;
-  }
-  /* The Brief's pathways as pills, each a link to that pathway (#brief/<id>). */
-  function fdPathways(host, pathways) {
-    host.textContent = '';
-    if (!pathways.length) return false;
-    pathways.forEach(p => {
-      const a = fdEl('a', 'about-link', p.label + ' '), arrow = fdEl('span', 'fd-arrow', '\u2192');
-      a.href = '#brief/' + p.id;
-      arrow.setAttribute('aria-hidden', 'true');
-      a.appendChild(arrow);
-      host.appendChild(a);
     });
     return true;
   }
