@@ -47,7 +47,6 @@
   .about-section[data-group="policy"],   .about-mark[data-group="policy"]   { --group-accent: var(--green); }
   .about-section[data-group="government"] { --group-accent: var(--green); }
   .about-section[data-group] { border-top: 3px solid var(--group-accent); padding-top: 18px; }
-  .about-section.about-closing { border-top: 1px solid var(--border); padding: 22px 0 0; }
   /* A part's heading: an icon in navy (it was a numbered circle until 2026-12-15) and its name in title case, at 20px bold,
      the size of the Policy modal's title and the largest bold the app sets in Public Sans. It is the one About style no
      tab uses, set larger at the owner's request so the heading stays above the 17px lead sentence beneath it. The
@@ -75,7 +74,7 @@
   /* The one link in the prose: the site's navy, not the browser's blue. */
   .about-section-text a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .about-section-text a:hover { text-decoration-thickness: 2px; }
-  /* Alias of .tab-lede — was 24px grotesk 700. */
+  /* Reads the --lede-* tokens (tokens.css); was 24px grotesk 700. */
   .about-lede {
     font-family: var(--serif);
     font-size: var(--lede-size);
@@ -137,7 +136,7 @@
   .fact-bank-view .cards-area         { padding-top: 0; }
 
   #factBankArea .intro-bar { padding: var(--masthead-top) 0 0; }
-  /* Alias of .tab-lede — was 30px serif 700. */
+  /* Reads the --lede-* tokens (tokens.css); was 30px serif 700. */
   #factBankArea .intro-title {
     font-family: var(--serif); color: var(--headline);
     font-size: var(--lede-size);
@@ -193,7 +192,6 @@
     border-radius: var(--r-tag); padding: 2.5px 9px;
     background: var(--beige); border: 1px solid var(--divider); color: var(--text);
   }
-  #factBankArea .chip-rating { color: var(--headline); font-weight: 600; }
   #factBankArea .chip-caution { background: rgba(235,195,130,0.3); border-color: var(--gold); color: var(--headline); font-weight: 600; }
   #factBankArea .chip-access { font-style: italic; }
   #factBankArea .chip-kw { background: rgba(112,173,143,0.16); border-color: rgba(112,173,143,0.55); color: var(--headline); }
@@ -307,14 +305,6 @@
   #factBankArea .cwrap.in-group:last-child .fact-card { border-radius: 0 0 var(--r-card) var(--r-card); }
   /* The first card under a header is attached to its band. */
   #factBankArea .g-head + .cwrap .fact-card { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
-  #factBankArea .fc-details-body { padding-top: 14px; }
-  #factBankArea .fc-details-body .fact-meta { margin-top: 12px; }
-  #factBankArea .fact-footer {
-    display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap;
-    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--divider);
-  }
-  #factBankArea .fact-footer .fc-cite { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 220px; }
-  #factBankArea .fact-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
 
   /* ── REFINED CARD ──
      Placed last in the fact-bank block so its rules win equal-specificity ties
@@ -350,7 +340,6 @@
   /* "Use with caution" is orange words in the ratings line, not a pill (the owner, 2026-12-16). */
   #factBankArea .fc-caution { color: #8a4b0f; font-weight: 600; }   /* a dark orange: --gold-deep is 3.65:1 on the card, under the 4.5:1 text needs (WCAG 1.4.3); this is about 6:1 */
   #factBankArea .fc-rate { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text); }
-  #factBankArea .fc-bar-note { display: none; }
   /* Rating bar: five segments from one element. --n is the rating; the gradient fills the
      first n segments and a repeating mask cuts the gaps between them. Filled navy is 14:1
      on the card (the old green dots were 2.55:1). A low Truth rating fills amber. */
