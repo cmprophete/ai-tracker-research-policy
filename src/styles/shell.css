@@ -2,7 +2,7 @@
   .site-header {
     background: var(--navy); color: var(--beige);
     border-top: none; border-bottom: none;
-    padding: 24px 32px 22px;
+    padding: 22px 32px 22px;
     position: relative; flex-shrink: 0;
   }
   .site-header::before { display: none; }
@@ -16,6 +16,8 @@
 
   .header-brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
   .header-brand img { height: 42px; width: auto; flex-shrink: 0; }
+  /* The Economic Security Project's logomark, left of the title. */
+  .header-brand .header-logo { height: 48px; width: auto; }
   .header-text { min-width: 0; }
 
   .site-header h1 {
@@ -30,25 +32,8 @@
   .site-header h1 a:hover {
     color: var(--green-hover);
   }
-  /* Site-wide prototype warning. The whole tracker is in development, so the
-     badge rides with the title rather than repeating on each dashboard. */
-  .header-proto-tag {
-    display: inline-block; vertical-align: middle;
-    margin-left: 12px; transform: translateY(-2px);
-    font-family: var(--grot); font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; font-size: 10.5px; line-height: 1;
-    color: var(--gold); border: 1.5px solid var(--gold);
-    border-radius: var(--r-tag); padding: 4px 8px;
-    white-space: nowrap;
-  }
-  .header-proto-note {
-    font-family: var(--grot); font-size: 12px; letter-spacing: 0.02em;
-    color: var(--gold); margin-top: 2px;
-  }
-  @media (max-width: 560px) {
-    .header-proto-tag { margin-left: 8px; font-size: 9.5px; padding: 3px 6px; }
-    .header-proto-note { font-size: 11px; }
-  }
+  /* Site-wide prototype note, under the title: the whole tracker is in development, so it is said once here rather than on each dashboard. */
+  .header-subtitle { font-family: var(--grot); font-size: 13px; letter-spacing: 0.02em; color: var(--divider); }
   .header-nav {
     display: flex; align-items: center; gap: 6px;
     flex-shrink: 0; flex-wrap: wrap;
@@ -65,15 +50,15 @@
      so the tabs sit above their label. (It was flat for a day on 2026-11-11 and went back to groups at the owner's
      request; Legislation left Policy for a group of its own on 2026-11-12, also at the owner's request, and the group has been called Government action since that evening.)
 
-     Each group carries its own accent via --group-accent, set per group below: Soft Green (the C3 accent) for
-     Research, Warm Pink for Policy, Warm Gold for Government action. All three clear 4.5:1 on the navy band (4.8, 7.8 and
-     7.5), and they stay graphic elements (rules, underlines, 10px labels) rather than body copy, so the 75/15/10
-     balance holds because the band itself is navy. A new group needs a line of its own here: without one it takes
+     Each group carries its accent via --group-accent, set per group below. It is Soft Green (the C3 accent) for all three
+     since 2026-12-15, when the owner asked for fewer colours (it was green, Warm Pink and Warm Gold, one for each group).
+     Green clears 4.5:1 on the navy band (4.8), and it stays a graphic element (a rule, an underline, a 10px label) rather
+     than body copy, so the 75/15/10 balance holds because the band itself is navy. A new group needs a line of its own here: without one it takes
      the green default of the first rule, and a test checks that every group has one. */
   .tab-group { display: flex; flex-direction: column; --group-accent: var(--green); }
   .tab-group[data-group="research"]    { --group-accent: var(--green); }
-  .tab-group[data-group="policy"]      { --group-accent: var(--pink);  }
-  .tab-group[data-group="government"]  { --group-accent: var(--gold);  }
+  .tab-group[data-group="policy"]      { --group-accent: var(--green); }
+  .tab-group[data-group="government"]  { --group-accent: var(--green); }
   .tab-group-btns { display: flex; align-items: flex-end; }
   .tab-group-label {
     margin-top: 3px; padding-top: 4px;
