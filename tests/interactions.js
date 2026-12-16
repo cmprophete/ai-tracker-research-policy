@@ -4267,8 +4267,8 @@ const accessibilityTests = async () => {
     ok('the hint clears 4.5:1 on the field\'s fill', ratio(muted, fill) >= 4.5, `${ratio(muted, fill).toFixed(2)}:1`);
     const covered = '.controls select, .controls input[type="search"], .leg-select';
     const fields = [...d.querySelectorAll('select, input[type="search"]')];
-    ok('every dropdown and search box in the page is one of the kinds those rules cover (12 dropdowns and 4 search boxes before the Compare picker is drawn)',
-       fields.length === 16 && fields.every(f => f.matches(covered)), `${fields.length} fields; not covered: ${fields.filter(f => !f.matches(covered)).map(f => f.id).join(', ')}`);
+    ok('every dropdown and search box in the page is one of the kinds those rules cover (11 dropdowns and 4 search boxes before the Compare picker is drawn)',
+       fields.length === 15 && fields.every(f => f.matches(covered)), `${fields.length} fields; not covered: ${fields.filter(f => !f.matches(covered)).map(f => f.id).join(', ')}`);
     // the pickers that the Compare view draws
     const cmp = load('index.html', '#compare');
     await settle(10);
@@ -4398,15 +4398,39 @@ const accessibilityTests = async () => {
     const oneTarget = links => { const seen = {}; links.forEach(a => { (seen[a.textContent] = seen[a.textContent] || new Set()).add(a.getAttribute('href')); }); return Object.entries(seen).filter(([, hrefs]) => hrefs.size > 1).map(([n]) => n); };
     const pp = load('index.html', '#papers');
     await settle(40);
+    pp.d.querySelectorAll('#cardsGrid .src-toggle').forEach(b => b.click());   // the facts link is in the open card (2026-12-16)
     const facts = [...pp.d.querySelectorAll('#cardsGrid .src-facts:not([hidden])')];
     const titleOfRow = a => a.closest('.src-row').querySelector('.src-title').textContent.trim();
-    ok('every "N Facts →" link on a page of Papers is named for its paper after the visible words, and no name stands for two places (thirty-odd of them read "3 Facts →")',
-       facts.length > 20 && facts.every(a => /^\d+ Facts? →$/.test(a.firstChild.textContent) && a.textContent === a.firstChild.textContent + ' from ' + titleOfRow(a) && !!a.querySelector('.sr-only')) && oneTarget(facts).length === 0, `${facts.length} links; ${oneTarget(facts).slice(0, 2)}`);
+    ok('every "See N facts from this paper" link in an open card of Papers is named for its paper after the visible words, and no name stands for two places (thirty-odd of them read the same)',
+       facts.length > 20 && facts.every(a => /^See \d+ facts? from this paper$/.test(a.firstChild.textContent) && a.textContent === a.firstChild.textContent + ': ' + titleOfRow(a) && !!a.querySelector('.sr-only')) && oneTarget(facts).length === 0, `${facts.length} links; ${oneTarget(facts).slice(0, 2)}`);
+    {
+      // the facts link is a pop-out over the Papers list: it opens a dialog with the paper's facts and the address does not change
+      const first = facts[0], hashBefore = pp.w.location.hash;
+      const pid = +first.getAttribute('href').replace('#fact-bank/', '');
+      const n = +first.textContent.match(/\d+/)[0] || 1;
+      first.click();
+      const m = pp.d.getElementById('paperModal');
+      ok('"See N facts from this paper" opens a pop-out listing that paper\'s facts, and leaves the address and the page where they were',
+         m.classList.contains('open') && m.querySelectorAll('.pm-fact').length === n && pp.w.location.hash === hashBefore && pp.d.getElementById('paperModalTitle').textContent.trim().length > 5 && !!m.querySelector('[data-pm-summary="' + pid + '"]'),
+         `${m.querySelectorAll('.pm-fact').length} facts, wanted ${n}`);
+      m.querySelector('[data-pm-summary]').click();
+      ok('the pop-out can switch to the paper\'s summary, which has the open card\'s actions', !!m.querySelector('.pm-summary .src-text') && !!m.querySelector('.pm-summary button[data-fmt="summary"]') && !m.querySelector('.pm-fact'));
+      pp.d.dispatchEvent(new pp.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      ok('Escape closes the pop-out', !m.classList.contains('open') && pp.d.body.style.overflow === '');
+    }
     const fb = load('index.html', '#about');
     fb.d.getElementById('viewFactBank').click();
     await settle(20);
     const sums = [...fb.d.querySelectorAll('#allFactsView a.act-btn')].filter(a => /^View Summary/.test(a.textContent));
     const paper = a => { const box = a.closest('.g-head') || a.closest('.fact-card'); return box.querySelector('.g-title, .fc-source-title').textContent.trim(); };
+    {
+      const link = sums[0], hb = fb.w.location.hash;
+      link.click();
+      const pm = fb.d.getElementById('paperModal');
+      ok('a Fact Bank "View Summary" opens the paper\'s summary in a pop-out and leaves the address alone', pm.classList.contains('open') && !!pm.querySelector('.pm-summary .src-text') && fb.w.location.hash === hb);
+      fb.d.getElementById('paperModalClose').click();
+      ok('the close button closes it', !pm.classList.contains('open'));
+    }
     ok('every "View Summary →" in the Fact Bank (on a card, on a source band, on a source header) is named for its paper after the visible words, and no name stands for two places',
        sums.length > 20 && sums.every(a => a.firstChild.textContent === 'View Summary →' && a.textContent === 'View Summary → of ' + paper(a) && !!a.querySelector('.sr-only')) && oneTarget(sums).length === 0, `${sums.length} links; ${oneTarget(sums).slice(0, 2)}`);
     const lg = load('index.html', '#legislation');
@@ -4819,23 +4843,15 @@ const frontDoorTests = async () => {
      d.querySelectorAll('#allFactsView .fact-card').length === d.querySelectorAll('#allFactsView .cwrap').length);
   ok('every fact card leads with its verbatim quote (after its source band, which a card under a source header hides)',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => [...c.children].filter(el => !el.classList.contains('fc-source'))[0].matches('blockquote.fact-quote')));
-  ok('every fact card shows its category pills up front, outside the expandable detail',
-     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => !!c.querySelector('.fc-chips .chip') && !c.querySelector('.details .fc-chips')));
+  ok('every fact card shows its evidence type and keywords as one plain line up front (no pills but the two warnings), outside the expandable detail, with the caveat and suggested use inside it',
+     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => { const k = c.querySelector('.fc-head .fc-kind') || c.querySelector('.fc-kind'); return !!k && !c.querySelector('.details .fc-kind') && !c.querySelector('.fc-kind .chip:not(.chip-caution):not(.chip-access)') && !!c.querySelector('.details .fact-caveat') && !c.querySelector('.fc-open') === false && !c.querySelector(':scope > .fc-open') && (!c.querySelector('.fc-usage') || !!c.querySelector('.details .fc-usage')); }));
   ok('every fact card carries a source band with its paper\'s title and its author or writer, in the card\'s first position; the card head has no byline of its own',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => c.firstElementChild.matches('.fc-source') && c.querySelector('.fc-source-title').textContent.trim().length > 0 &&
        !!c.querySelector('.fc-source-by .fc-author') && c.querySelector('.fc-source-by .fc-author').textContent.trim().length > 0 && !c.querySelector('.fc-head .fc-src')));
   ok('every source band carries a View Summary button to its own paper (the button a source header has), the same link as the card\'s expanded actions',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => { const b = c.querySelector('.fc-source > a.act-btn'), a = c.querySelector('.fc-actions a.act-btn'); return !!b && b.textContent.trim().startsWith('View Summary →') && !!a && b.getAttribute('href') === a.getAttribute('href'); }));
-  ok('every fact card shows both ratings as bars up front, with Truth amber only when it is 2 or lower',
-     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => {
-       const bars = c.querySelectorAll('.fc-head .fc-bar');
-       if (bars.length !== 2) return false;
-       if (c.querySelector('.fc-head .fc-rate-lbl').textContent !== 'Political noteworthiness') return false;
-       const pol = bars[0], tr = bars[1];
-       return /^[1-5] of 5$/.test(pol.getAttribute('aria-label')) && /^[1-5] of 5$/.test(tr.getAttribute('aria-label')) &&
-              !pol.classList.contains('is-low') &&
-              tr.classList.contains('is-low') === (parseInt(tr.getAttribute('aria-label'), 10) <= 2);
-     }));
+  ok('every fact card shows both ratings as words up front ("Political noteworthiness 5 of 5 · Truth 4 of 5"), with no bars in the card head',
+     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => /^Political noteworthiness [1-5] of 5 · Truth [1-5] of 5$/.test((c.querySelector('.fc-head .fc-rate') || { textContent: '' }).textContent) && !c.querySelector('.fc-head .fc-bar')));
   ok('no dot-glyph meters remain on the cards',
      !d.querySelector('#allFactsView .dots') && !d.querySelector('#allFactsView .fc-meter'));
   ok('every fact card explains both ratings in a rail-and-sentence row',
@@ -4918,12 +4934,12 @@ const frontDoorTests = async () => {
     const list = d.getElementById('allFactsView'), pager = d.getElementById('kfPager');
     const wraps = () => [...list.querySelectorAll('.cwrap')];
     const heads = () => [...list.querySelectorAll('.g-head')];
-    const headPid = h => h.querySelector('a.act-btn').getAttribute('href').replace('#entry/', '');
+    const headPid = h => h.dataset.paperId;
     const nextBtn = () => pager.querySelector('[aria-label="Next page"]');
     const current = () => (pager.querySelector('[aria-current="page"]') || {}).textContent || null;
     const line = () => d.getElementById('kfResultLine').textContent;
     const snap = () => ({ ids: wraps().map(el => el.dataset.fid), pids: wraps().map(pidOf), inGroup: wraps().filter(el => el.classList.contains('in-group')).length,
-                          heads: heads().map(h => [headPid(h), h.querySelector('.g-count').textContent]) });
+                          heads: heads().map(h => [headPid(h), String(wraps().filter(el => pidOf(el) === headPid(h)).length) + ' facts']) });
     const walk = () => { const pages = [snap()]; for (let i = 0; i < 30 && !nextBtn().disabled; i++) { nextBtn().click(); pages.push(snap()); } return pages; };
     const setSort = v => { const s = d.getElementById('kfSort'); s.value = v; s.dispatchEvent(new w.Event('change', { bubbles: true })); };
     const total = Number(line().match(/of (\d+) facts/)[1]);
@@ -4945,18 +4961,17 @@ const frontDoorTests = async () => {
        pages.every(p => p.inGroup === p.heads.reduce((n, [pid]) => n + p.pids.filter(x => x === pid).length, 0)));
     pager.querySelector('.pager-nums button[data-page="1"]').click();
     ok('fact cards and source headers carry no methodology / region / category line (that line is the Papers cards\')',
-       !list.querySelector('.src-chips') && !list.querySelector('.fc-about'));
+       !list.querySelector('.src-chips') && !list.querySelector('.src-kind') && !list.querySelector('.fc-about'));
     ok('each source with two or more facts is a section holding its header and exactly its own cards, so the header can be pinned over them; a lone fact is not in a section',
        [...list.querySelectorAll('.g-group')].every(g => g.firstElementChild.matches('.g-head') && [...g.children].slice(1).length >= 2 &&
          [...g.children].slice(1).every(el => el.matches('.cwrap') && pidOf(el) === headPid(g.firstElementChild))) &&
        [...list.children].every(el => el.matches('.g-group') ? true : el.matches('.cwrap') && !el.classList.contains('in-group')));
-    ok('the default sort puts a source\'s facts under one header: title, byline, count and View Summary',
+    ok('the default sort puts a source\'s facts under one header: title and byline (no count, no View Summary: each card has its own link)',
        list.classList.contains('grouped') && (() => {
          const h = heads()[0];
          const next = h && h.nextElementSibling;
          return !!h && !!h.querySelector('h3.g-title').textContent.trim() && !!h.querySelector('.g-meta .fc-author') &&
-           /^\d+ facts$/.test(h.querySelector('.g-count').textContent) &&
-           h.querySelector('a.act-btn').firstChild.textContent === 'View Summary →' && /^#entry\/\d+$/.test(h.querySelector('a.act-btn').getAttribute('href')) &&
+           !h.querySelector('.g-count') && !h.querySelector('a.act-btn') && !h.querySelector('.g-right') && /^\d+$/.test(h.dataset.paperId) && !!h.querySelector('.src-date') &&
            !!next && next.classList.contains('cwrap') && pidOf(next) === headPid(h);
        })());
     /* A pinned header's rounded top corners are cutouts, and the cards scrolling behind it showed their own square corners (and the green rule down their left
@@ -5016,10 +5031,9 @@ const frontDoorTests = async () => {
          const cards = [...lst.querySelectorAll('.cwrap')];
          const heads = [...lst.querySelectorAll('.g-head')];
          return heads.every(h => {
-           const id = h.querySelector('a.act-btn').getAttribute('href').replace('#entry/', '');
+           const id = h.dataset.paperId;
            const mine = cards.filter(x => pidOf(x) === id);
-           return mine.length >= 2 && mine.every(x => x.classList.contains('in-group')) &&
-             new RegExp('^' + mine.length + ' (facts|of \\d+ facts)$').test(h.querySelector('.g-count').textContent);
+           return mine.length >= 2 && mine.every(x => x.classList.contains('in-group'));
          }) && cards.filter(x => !x.classList.contains('in-group')).every(x => cards.filter(y => pidOf(y) === pidOf(x)).length === 1);
        })());
     const pol = d.getElementById('kfMinPol'), ev = d.getElementById('kfEvidence');
@@ -5029,10 +5043,9 @@ const frontDoorTests = async () => {
          const cards = [...lst.querySelectorAll('.cwrap')];
          const heads = [...lst.querySelectorAll('.g-head')];
          return heads.every(h => {
-           const id = h.querySelector('a.act-btn').getAttribute('href').replace('#entry/', '');
+           const id = h.dataset.paperId;
            const mine = cards.filter(x => pidOf(x) === id);
-           return mine.length >= 2 && mine.every(x => x.classList.contains('in-group')) &&
-             new RegExp('^' + mine.length + ' (facts|of \\d+ facts)$').test(h.querySelector('.g-count').textContent);
+           return mine.length >= 2 && mine.every(x => x.classList.contains('in-group'));
          }) && cards.filter(x => !x.classList.contains('in-group')).every(x => cards.filter(y => pidOf(y) === pidOf(x)).length === 1);
        })());
     pol.value = '4'; pol.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -5066,6 +5079,7 @@ const frontDoorTests = async () => {
   {
     const pg = load('index.html', '#papers');
     const pw = pg.w, pd = pg.d;
+    await settle(40);   // the Keyword menu is filled when the Fact Bank's data has arrived
     const fire = (el, type) => el.dispatchEvent(new pw.Event(type, { bubbles: true }));
     const pick = (id, value) => { const s = pd.getElementById(id); s.value = value; fire(s, 'change'); };
     // The list holds one page (50 rows at most), so the number of matches is read from the result line.
@@ -5082,18 +5096,21 @@ const frontDoorTests = async () => {
        !pd.getElementById('sidebarToggle') && !pd.getElementById('searchInput'));
     const kidsP = [...pd.getElementById('papersArea').children].map(e => e.id).join();
     const tbP = pd.getElementById('ppToolbar'), sbP = pd.getElementById('ppFilters');
-    ok('the bar is the same two blocks as the Government action tab\'s toolbar and search bar, in that order, always showing (no More filters): the toolbar holds Category, Methodology and Region with the Reset button at its right end, the search bar holds search, Sort and the result line',
-       kidsP.includes('ppToolbar,ppFilters') && tbP.classList.contains('bar-toolbar') && sbP.classList.contains('bar-search') && ['ppCategory', 'ppMethod', 'ppRegion'].every(id => !!tbP.querySelector('#' + id)) &&
+    ok('the bar is the same two blocks as the Government action tab\'s toolbar and search bar, in that order, always showing (no More filters): the toolbar holds Methodology and Region with the Reset button at its right end, the keyword chips sit between it and the search bar, the search bar holds search, Sort and the result line',
+       tbP.classList.contains('bar-toolbar') && sbP.classList.contains('bar-search') && ['ppMethod', 'ppRegion'].every(id => !!tbP.querySelector('#' + id)) && !!pd.querySelector('#ppChips .kw-pill') && kidsP.includes('ppToolbar,ppChips,ppFilters') &&
        tbP.querySelector('.bar-toolbar-row').lastElementChild === pd.getElementById('ppReset') && !!sbP.querySelector('.search-wrap') && !!sbP.querySelector('#ppSort') && !!sbP.querySelector('#ppResultLine') &&
        !pd.getElementById('ppMoreToggle') && !pd.getElementById('ppMorePanel') && !pd.getElementById('ppMoreCount') && !pd.getElementById('ppClear') && !pd.querySelector('#papersArea .more-toggle, #papersArea .more-panel'));
-    ok('Category, Methodology and Region are one row of the toolbar, in that order',
-       (() => { const r = pd.getElementById('ppCategory').closest('.bar-toolbar-main'), s = [...r.querySelectorAll('select')]; return !!r && ['ppCategory', 'ppMethod', 'ppRegion'].map(id => s.indexOf(pd.getElementById(id))).join() === '0,1,2'; })());
+    ok('Methodology and Region are one row of the toolbar, in that order',
+       (() => { const r = pd.getElementById('ppMethod').closest('.bar-toolbar-main'), s = [...r.querySelectorAll('select')]; return !!r && ['ppMethod', 'ppRegion'].map(id => s.indexOf(pd.getElementById(id))).join() === '0,1'; })());
     const barCssP = [...pd.querySelectorAll('style')].map(el => el.textContent).join('\n');
     ok('the toolbar and the search bar stick in order, the search bar under the toolbar, and nothing sticks on a phone or a short window',
        /#papersArea \.bar-toolbar[^{]*\{[^}]*position:\s*sticky;\s*top:\s*0/.test(barCssP) && /#papersArea \.bar-search[^{]*\{[^}]*position:\s*sticky;\s*top:\s*calc\(var\(--bar-toolbar-h,\s*0px\)\s*\+\s*var\(--bar-chips-h/.test(barCssP) &&
        /@media \(max-width: 640px\), \(max-height: 760px\)\s*\{[^}]*#papersArea \.bar-search[^}]*position:\s*static/.test(barCssP));
-    ok('every Methodology, Category and Region has an option, with a count in its label',
-       [['ppMethod', n => n === 6], ['ppCategory', n => n >= 10], ['ppRegion', n => n === 2]].every(([id, fits]) => {
+    const kwBtns = () => [...pd.querySelectorAll('#ppKwPills .kw-pill')];
+    ok('every keyword the Fact Bank has is a chip, all showing at once, after an All chip that starts pressed, each with its paper count',
+       kwBtns().length > 10 && kwBtns()[0].textContent === 'All' && kwBtns()[0].getAttribute('aria-pressed') === 'true' && kwBtns().slice(1).every(b => !!b.querySelector('.kw-count') && b.getAttribute('aria-pressed') === 'false') && !pd.getElementById('ppChips').hidden);
+    ok('every Methodology and Region has an option, with a count in its label',
+       [['ppMethod', n => n === 6], ['ppRegion', n => n === 2]].every(([id, fits]) => {
          const opts = [...pd.getElementById(id).options].filter(o => o.value !== 'all');
          return fits(opts.length) && opts.every(o => / \(\d+\)$/.test(o.textContent));
        }));
@@ -5112,18 +5129,21 @@ const frontDoorTests = async () => {
     pick('ppMethod', 'peer-reviewed');
     ok('choosing a Methodology narrows the list and counts in the Reset button: Reset all (1)',
        matches() > 0 && matches() < total && rows() === Math.min(matches(), 50) && reset().classList.contains('is-on') && resetText() === 'Reset all (1)');
-    const cat = [...pd.getElementById('ppCategory').options].find(o => o.value !== 'all' && !o.disabled);
-    pick('ppCategory', cat.value);
-    ok('a Category counts too, and narrows the list further',
+    const cat = { value: kwBtns()[1].dataset.kw };
+    kwBtns()[1].click();
+    ok('a Keyword counts too, and narrows the list further',
        resetText() === 'Reset all (2)' && matches() > 0 && matches() < total);
+    // the papers that carry the keyword are the ones with a fact that does, and among those the method picked (Peer-Reviewed) is what is counted
+    const kwTruth = JSON.parse(pw.eval(`(() => { const ids = new Set(FACT_BANK.filter(f => (f.keywords || []).includes(${JSON.stringify(cat.value)})).map(f => String(f.paperId))); return JSON.stringify(RESEARCH_DATA.filter(r => ids.has(String(r.id)) && getEvidenceType(r) === 'peer-reviewed').length); })()`));
+    ok('the Keyword filter keeps the papers that have a fact with that keyword (and the Methodology still chosen), and a paper with no fact has no keyword', matches() === kwTruth && kwBtns()[1].getAttribute('aria-pressed') === 'true' && kwBtns()[0].getAttribute('aria-pressed') === 'false', `${matches()} / ${kwTruth}`);
     const reg = [...pd.getElementById('ppRegion').options].find(o => o.value !== 'all' && !o.disabled);
     pick('ppRegion', reg.value);
     ok('and so does a Region', resetText() === 'Reset all (3)' && matches() > 0);
     ok('an option with nothing behind it is disabled unless it is the current choice',
        [...pd.getElementById('ppMethod').options].every(o => o.value === 'all' || o.disabled === (/\(0\)$/.test(o.textContent) && pd.getElementById('ppMethod').value !== o.value)));
     reset().click();
-    ok('Reset all puts Methodology, Category and Region back and restores the list',
-       ['ppMethod', 'ppCategory', 'ppRegion'].every(id => pd.getElementById(id).value === 'all') &&
+    ok('Reset all puts Methodology, Keyword and Region back and restores the list',
+       ['ppMethod', 'ppRegion'].every(id => pd.getElementById(id).value === 'all') && kwBtns()[0].getAttribute('aria-pressed') === 'true' &&
        matches() === total && rows() === 50 && !reset().classList.contains('is-on') && resetText() === 'Reset all' && line().startsWith(`${total} of ${total} papers.`));
 
     const box = pd.getElementById('ppSearch');
@@ -5226,17 +5246,19 @@ const frontDoorTests = async () => {
     // A summary whose paper is archived is never shown (nothing attaches it), so there is no row to read for it
     const pilotIds = Object.keys(sw.eval('PAPER_SUMMARIES')).filter(id => research.some(r => String(r.id) === id));
     const kids = row => [...row.querySelector('.src-body').children].map(c => c.className.split(' ')[0]).join();
-    const facts = row => ({ layout: kids(row), aboveButtons: !!row.querySelector('.src-body > .src-chips + .src-actions'), labels: [...row.querySelectorAll('.src-chips .src-chip')].map(c => c.dataset.kind).join(), facts: row.querySelectorAll('.src-chips .src-chip').length, published: [...row.querySelectorAll('.src-chips .src-chip')].some(c => c.dataset.kind === 'Published'), buttons: [...row.querySelectorAll('.src-actions .cite-act')].map(b => b.textContent.trim()).join(' | '), side: !!row.querySelector('.src-side'), detail: !!row.querySelector('.src-detail') });
+    const facts = row => ({ layout: kids(row), kind: (row.querySelector('.src-main .src-kind') || { textContent: '' }).textContent, chips: row.querySelectorAll('.src-chips, .src-chip').length, published: /Published/.test((row.querySelector('.src-main .src-kind') || { textContent: '' }).textContent), buttons: [...row.querySelectorAll('.src-actions .cite-act')].map(b => b.textContent.trim()).join(' | '), side: !!row.querySelector('.src-side'), detail: !!row.querySelector('.src-detail') });
     const read = async id => {
       box.value = research.find(r => String(r.id) === id).title; fire(box, 'input'); await wait(300);
       const row = open(sd.querySelector(`.src-row[data-entry-id="${id}"]`));
       const take = row.querySelector('.src-take'), lede = row.querySelector('.src-lede'), basis = row.querySelector('.src-basis');
-      return { id, marked: row.hasAttribute('data-summary'), lede: lede && lede.textContent.trim(), hasPara: !!row.querySelector('.src-para'), bullets: !!row.querySelector('.src-takeaways'),
+      return { id, reviewedRow: row.dataset.summary === 'reviewed', basisData: String(sw.eval('PAPER_SUMMARIES')[id].basis), marked: row.hasAttribute('data-summary'), lede: lede && lede.textContent.trim(), hasPara: !!row.querySelector('.src-para'), bullets: !!row.querySelector('.src-takeaways'),
                basis: basis && basis.textContent.trim(), hasTake: !!take, takeOk: !take || (take.querySelector('.src-take-label').textContent === 'Take note' && take.querySelectorAll('.src-para').length === 1), ...facts(row) };
     };
     const pilot = [];
     for (const id of pilotIds) pilot.push(await read(id));
     // The paper left without a summary, found by its title. (With none left, every row is plain and the first one on the page will do.)
+    box.value = ''; fire(box, 'input'); await wait(300);
+    ok('the note that summaries are drafts is above the list, once, and shown while the page has a draft', !!sd.getElementById('ppDraftNote') && !sd.getElementById('ppDraftNote').hidden && /drafts/.test(sd.getElementById('ppDraftNote').textContent));
     box.value = left ? left.title : ''; fire(box, 'input'); await wait(300);
     const plain = open(sd.querySelector('.src-row:not([data-summary])'));
     const plainId = plain.dataset.entryId, plainBullet = plain.querySelector('.src-takeaways li').textContent.trim().toLowerCase().slice(0, 40);
@@ -5244,13 +5266,13 @@ const frontDoorTests = async () => {
     ok('an open summary row shows a lede and a body paragraph, and no bullets',
        pilot.every(p => p.lede && p.lede.length > 20 && p.hasPara && !p.bullets));
     // the note in parentheses can hold parentheses of its own, so it is matched up to the last one
-    ok('every summary says where its text came from and whether it was reviewed',
-       pilot.every(p => /^Summary written from the (full text|abstract only)( \(.+\))?\. (Draft, not yet reviewed|Reviewed )/.test(p.basis)));
+    ok('a draft summary carries no line about where its text came from (the page says once, above the list, that summaries are drafts), and a reviewed one says where its text came from and when it was reviewed',
+       pilot.every(p => p.reviewedRow ? /^Summary written from the (full text|abstract only)( \(.+\))?\. Reviewed /.test(p.basis) : !p.basis));
     ok('a "Take note" paragraph, when there is one, is labelled and is a single paragraph', pilot.every(p => p.takeOk));
-    ok('a summary written from the abstract only has no note', pilot.filter(p => /abstract only/.test(p.basis)).every(p => !p.hasTake));
+    ok('a summary written from the abstract only has no note', pilot.filter(p => /abstract only/.test(p.basisData)).every(p => !p.hasTake));
     ok('a paper without a summary keeps its key finding and bullets', !!plain.querySelector('.src-finding') && !plain.querySelector('.src-lede') && !!plain.querySelector('.src-takeaways li'));
-    ok('every open row shows its text, with the details pills (Category, Methodology, Region) directly above the buttons, then Open source and Copy summary + citation',
-       [...pilot, facts(plain)].every(p => p.layout === 'src-text,src-chips,src-actions' && p.aboveButtons && /^Category,Methodology,Region$/.test(p.labels) && /^(Open source ↗ \| )?Copy summary \+ citation$/.test(p.buttons) && !p.side && !p.detail));
+    ok('every open row shows its text, then one line of actions: Open source, Copy summary + citation (a text link) and the facts link; no pills, and methodology and region are one plain line under the byline',
+       [...pilot, facts(plain)].every(p => p.layout === 'src-text,src-actions' && p.chips === 0 && /^[^·]+ · [^·]+$/.test(p.kind) && /^(Open source ↗ \| )?Copy summary \+ citation$/.test(p.buttons) && !p.side && !p.detail));
     // jsdom has no clipboard, so copyText takes its textarea path; capture what it selects
     let copied = null;
     sw.HTMLTextAreaElement.prototype.select = function () { copied = this.value; };
@@ -5259,7 +5281,7 @@ const frontDoorTests = async () => {
     const plainCopy = copyOf(plain);
     ok('Copy summary + citation on a paper without a summary copies its key finding, its takeaways and its citation',
        !!plainCopy && plainCopy.startsWith(plain.querySelector('.src-finding').textContent.trim()) && plainCopy.includes('\n- ') && /\n\nSource: .+ \(\d{4}\)\. .+ https?:\/\//s.test(plainCopy), plainCopy);
-    ok('an open row does not say the date twice: the facts line holds no Published, the byline above it has the date',
+    ok('an open row does not say the date twice: the kind line holds no Published, the byline above it has the date',
        [...pilot, facts(plain)].every(p => !p.published) && /\b(19|20)\d\d$/.test(plain.querySelector('.src-meta').textContent.trim()));
     const find = async q => { box.value = q; fire(box, 'input'); await wait(300); return [...sd.querySelectorAll('#cardsGrid .src-row')].map(r => r.dataset.entryId); };
     const hits = await find(pilot[0].lede.toLowerCase().slice(0, 40));
