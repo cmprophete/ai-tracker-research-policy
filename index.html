@@ -7,24 +7,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Tracker: Research and Policy</title>
+<title>Compass for the AI Economy</title>
 <meta name="description" content="A curated research database and synthesis on AI, automation, and the economy: peer-reviewed studies, policy reports, and investigative journalism on labor markets, equity, worker power, and policy responses.">
 <meta name="author" content="Economic Security Project">
 <meta name="theme-color" content="#2c3254">
 <link rel="canonical" href="https://cmprophete.github.io/ai-tracker-research-policy/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AI Tracker: Research and Policy">
-<meta property="og:title" content="AI Tracker: Research and Policy">
+<meta property="og:site_name" content="Compass for the AI Economy">
+<meta property="og:title" content="Compass for the AI Economy">
 <meta property="og:description" content="A curated research database and synthesis on AI, automation, and the economy: peer-reviewed studies, policy reports, and investigative journalism on labor markets, equity, worker power, and policy responses.">
 <meta property="og:url" content="https://cmprophete.github.io/ai-tracker-research-policy/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="AI Tracker: Research and Policy">
+<meta name="twitter:title" content="Compass for the AI Economy">
 <meta name="twitter:description" content="A curated research database and synthesis on AI, automation, and the economy: peer-reviewed studies, policy reports, and investigative journalism on labor markets, equity, worker power, and policy responses.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  "name": "AI Tracker: Research and Policy",
+  "name": "Compass for the AI Economy",
   "url": "https://cmprophete.github.io/ai-tracker-research-policy/",
   "description": "A curated research database and synthesis on AI, automation, and the economy: peer-reviewed studies, policy reports, and investigative journalism on labor markets, equity, worker power, and policy responses.",
   "author": { "@type": "Organization", "name": "Economic Security Project" }
@@ -87,6 +87,10 @@
     --beige:       #f4f2e4;  /* Beige — anchor */
     --light-beige: #fffdf2;  /* Light Beige — card surface */
     --source-band: color-mix(in srgb, var(--navy) 8%, var(--light-beige));  /* a source's header band: the Fact Bank's and the Papers rows' */
+    --band-deep:   color-mix(in srgb, var(--navy) 7%, var(--beige));  /* the Papers masthead band: a step darker than --band, as the mockup's #ece9d8 */
+    --band:        color-mix(in srgb, var(--navy) 4%, var(--beige));  /* a front-door band: one step darker than the page, so the cards on it read as cards */
+    --navy-deep:   color-mix(in srgb, var(--navy) 88%, #000);  /* Warm Navy pressed: the hover fill of a featured Landscape tile, which is already navy */
+    --white:       #ffffff;  /* pure white, only for a link pressed on a Warm Navy panel */
     --green:       #70ad8f;  /* Soft Green — C3 accent */
     --green-hover: #84cca8;
     --purple:      #472b51;  /* Deep Purple — secondary */
@@ -169,6 +173,7 @@
        Green survives as deliberate accents that reference --green directly:
        the header active-tab underline, the Policy Map Economic Security
        swatch, and the (green-by-design) Fact Bank tab. */
+    --muted-on-navy: #b9bcd4;   /* the grey for small labels on a Warm Navy panel (the Government card): 6.6:1 on --navy, where --muted is dark on light and would vanish there */
     --accent:   var(--navy);
     --tooltip-bg: #2c3254;
     --tooltip-fg: #f4f2e4;
@@ -195,6 +200,8 @@
        and display type still use the pure tokens. */
     --gold-deep:   #c99a3f;  /* Warm Gold, darkened */
     --green-deep:  #4a8a70;  /* Soft Green, darkened */
+    --green-ink:   #3f7a62;  /* Soft Green, darkened once more, for text under 14px: 4.6:1 or better on the card surfaces, where --green-deep is 3.7:1 to 4.0:1 */
+    --green-ink-strong: #1f4d3a;  /* the darkest Soft Green, for the Facts button's word on its green tint: 8.0:1 there, where --green-ink is 4.2:1 */
     --red-deep:    #b0503a;  /* Warm Red, darkened — caution semantics only */
 
     /* Category ramp. ESP series order, navy-led: Warm Navy, Soft Green,
@@ -247,7 +254,7 @@
   .site-header {
     background: var(--navy); color: var(--beige);
     border-top: none; border-bottom: none;
-    padding: 24px 32px 22px;
+    padding: 22px 32px 22px;
     position: relative; flex-shrink: 0;
   }
   .site-header::before { display: none; }
@@ -261,6 +268,8 @@
 
   .header-brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
   .header-brand img { height: 42px; width: auto; flex-shrink: 0; }
+  /* The Economic Security Project's logomark, left of the title. */
+  .header-brand .header-logo { height: 48px; width: auto; }
   .header-text { min-width: 0; }
 
   .site-header h1 {
@@ -275,25 +284,8 @@
   .site-header h1 a:hover {
     color: var(--green-hover);
   }
-  /* Site-wide prototype warning. The whole tracker is in development, so the
-     badge rides with the title rather than repeating on each dashboard. */
-  .header-proto-tag {
-    display: inline-block; vertical-align: middle;
-    margin-left: 12px; transform: translateY(-2px);
-    font-family: var(--grot); font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; font-size: 10.5px; line-height: 1;
-    color: var(--gold); border: 1.5px solid var(--gold);
-    border-radius: var(--r-tag); padding: 4px 8px;
-    white-space: nowrap;
-  }
-  .header-proto-note {
-    font-family: var(--grot); font-size: 12px; letter-spacing: 0.02em;
-    color: var(--gold); margin-top: 2px;
-  }
-  @media (max-width: 560px) {
-    .header-proto-tag { margin-left: 8px; font-size: 9.5px; padding: 3px 6px; }
-    .header-proto-note { font-size: 11px; }
-  }
+  /* Site-wide prototype note, under the title: the whole tracker is in development, so it is said once here rather than on each dashboard. */
+  .header-subtitle { font-family: var(--grot); font-size: 13px; letter-spacing: 0.02em; color: var(--divider); }
   .header-nav {
     display: flex; align-items: center; gap: 6px;
     flex-shrink: 0; flex-wrap: wrap;
@@ -310,15 +302,15 @@
      so the tabs sit above their label. (It was flat for a day on 2026-11-11 and went back to groups at the owner's
      request; Legislation left Policy for a group of its own on 2026-11-12, also at the owner's request, and the group has been called Government action since that evening.)
 
-     Each group carries its own accent via --group-accent, set per group below: Soft Green (the C3 accent) for
-     Research, Warm Pink for Policy, Warm Gold for Government action. All three clear 4.5:1 on the navy band (4.8, 7.8 and
-     7.5), and they stay graphic elements (rules, underlines, 10px labels) rather than body copy, so the 75/15/10
-     balance holds because the band itself is navy. A new group needs a line of its own here: without one it takes
+     Each group carries its accent via --group-accent, set per group below. It is Soft Green (the C3 accent) for all three
+     since 2026-12-15, when the owner asked for fewer colours (it was green, Warm Pink and Warm Gold, one for each group).
+     Green clears 4.5:1 on the navy band (4.8), and it stays a graphic element (a rule, an underline, a 10px label) rather
+     than body copy, so the 75/15/10 balance holds because the band itself is navy. A new group needs a line of its own here: without one it takes
      the green default of the first rule, and a test checks that every group has one. */
   .tab-group { display: flex; flex-direction: column; --group-accent: var(--green); }
   .tab-group[data-group="research"]    { --group-accent: var(--green); }
-  .tab-group[data-group="policy"]      { --group-accent: var(--pink);  }
-  .tab-group[data-group="government"]  { --group-accent: var(--gold);  }
+  .tab-group[data-group="policy"]      { --group-accent: var(--green); }
+  .tab-group[data-group="government"]  { --group-accent: var(--green); }
   .tab-group-btns { display: flex; align-items: flex-end; }
   .tab-group-label {
     margin-top: 3px; padding-top: 4px;
@@ -475,11 +467,24 @@
   .cards-view #papersArea { display: block; max-width: var(--content-max); margin: 0; width: 100%; }
   .cards-view .cards-area { padding-top: 0; }
   #papersArea .cards-grid { margin-top: 16px; }
+  /* The Papers masthead is a tinted band (the owner's mockup, 2026-12-15): the heading and standfirst on a step darker than the page, running full width and down behind the top half of the filter card, so the card reads as laid across the band's edge. The band is a clipped ::before on the two blocks (clip-path, not overflow, so no sideways scrollbar and the sticky bars are untouched); the card's own cream surface sits above it. The hairline under the standfirst goes, because the band closes the masthead here. */
+  .cards-view .header-tab-desc, .cards-view #papersArea { isolation: isolate; }
+  .cards-view .header-tab-desc::before, .cards-view #papersArea::before {
+    content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; background: var(--band-deep); box-shadow: 0 0 0 100vmax var(--band-deep);
+    clip-path: inset(0 -100vmax); pointer-events: none;
+  }
+  .cards-view .header-tab-desc::before { bottom: 0; }
+  .cards-view #papersArea { position: relative; }
+  .cards-view #papersArea::before { height: calc(var(--bar-toolbar-h, 56px) + 8px); }
+  .cards-view .header-tab-desc-text { border-bottom: 0; padding-bottom: 20px; }
+  .cards-view .header-tab-desc { padding-bottom: 0; }
   /* The Fact Bank's card surface: light beige, a 1px divider border, the card radius. The left rule is an inset
      shadow rather than a border, so the border stays the same all round and the rule moves nothing. */
   .src-row {
     background: var(--light-beige); border: 1px solid var(--divider); border-radius: var(--r-card);
     transition: background 0.15s, box-shadow 0.15s;
+    /* The list is a one-column grid (.cards-grid, 1fr), and a 1fr column will not shrink below the widest row's minimum width. A row's date block, its 40px of right padding and its Facts button, which does not wrap, add up to about 390px, so at 360px and 320px the column and the page ran wider than the screen and the Facts button and the arrow were cut off (WCAG 1.4.10, found in Chrome 2026-12-15; jsdom has no layout, so tests/interactions.js pins the rule). With min-width: 0 the row can be as narrow as the screen. */
+    min-width: 0;
   }
   .src-row:hover { background: #fdfaef; box-shadow: inset 3px 0 0 var(--green); }
   .src-row.open { box-shadow: inset 3px 0 0 var(--green); }
@@ -503,7 +508,19 @@
   }
   .src-toggle .ui-chevron { margin-top: 5px; }
   .src-row.open .src-toggle .ui-chevron { transform: rotate(0deg); }
-  .src-main { display: block; min-width: 0; }
+  .src-main { display: block; min-width: 0; flex: 1; }
+  /* The date block at the left of a Papers row (the month over the year), and the chevron at the right end of the header: both are the owner's mockup of 2026-12-15. The date is a picture of the one said in the
+     byline (.src-when), which is visually hidden but still read. The header stays one flex row; the chevron is placed at the row's right edge so the Facts button sits beside it. */
+  .src-date { flex: none; width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; margin: 0 4px 0 0; padding-right: 12px; border-right: 1px solid var(--divider); align-self: stretch; }
+  /* The month is 10.5px text, so it takes --green-ink: --green-deep was 3.99:1 on a row and 3.72:1 on the hover tint, under the 4.5:1 that small text needs (WCAG 1.4.3). */
+  .src-date-m { font-family: var(--grot); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green-ink); line-height: 1.2; }
+  .src-date-y { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--headline); line-height: 1.2; }
+  .src-when { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .src-head { position: relative; padding-right: 40px; }
+  .src-toggle .ui-chevron { position: absolute; right: 16px; top: calc(50% - 5px); margin: 0; }
+  .src-facts { margin-right: 8px; }
+  #papersArea .src-head { background: transparent; }
+  #papersArea .src-row:not(.open):hover .src-head { background: color-mix(in srgb, var(--navy) 4%, var(--light-beige)); }
   /* The type is the Fact Bank's, value for value, so the two tabs read as one. The title is its source band's title
      (Public Sans bold, 15.5px). It was semibold, a step lighter than the Fact Bank's, and before that Haas Grotesk at
      600, a face that ships in Roman only, so the 600 never rendered and the heading looked light. The byline is its
@@ -527,6 +544,9 @@
     transition: background 0.15s, color 0.15s;
   }
   .src-facts:hover { background: var(--navy); color: var(--beige); }
+  /* On the Papers list the facts button wears the one green accent (the owner, 2026-12-15): a soft green fill and a deep green word, navy when pressed. The Fact Bank's own View Summary button keeps its outline. */
+  #papersArea .src-facts { background: color-mix(in srgb, var(--green) 20%, var(--light-beige)); border-color: color-mix(in srgb, var(--green-deep) 55%, transparent); color: var(--green-ink-strong); }
+  #papersArea .src-facts:hover { background: var(--navy); border-color: var(--navy); color: var(--beige); }
   .src-facts[hidden], .src-body[hidden] { display: none; }
   /* The open row, top to bottom: the paper's facts in one line, then its text across the whole row, then the
      four citation buttons. The left padding lines the body up with the title, past the chevron. (The text was
@@ -760,9 +780,18 @@
   footer {
     background: var(--navy); color: var(--divider);
     border-top: none; padding: 20px 32px;
-    text-align: center; font-size: 12.5px;
+    font-size: 12.5px;
     flex-shrink: 0;
   }
+  /* The full ESP logo (the beige one, for the navy band) closes every page at the footer's right, the text at its left, in the page's own column (the owner, 2026-12-15). */
+  .footer-in { max-width: var(--layout-max); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+  .footer-text p { margin: 0; }
+  .footer-text p + p { margin-top: 6px; }
+  footer .about-credit { color: var(--divider); font-size: 12.5px; }
+  footer .fd-contact a { color: var(--beige); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  footer .fd-contact a:hover { text-decoration-thickness: 2px; }
+  .footer-logo { height: 56px; width: auto; display: block; }
+  @media (max-width: 560px) { .footer-in { justify-content: center; text-align: center; } .footer-logo { height: 48px; } }
 
   @media (max-width: 900px) {
     /* Matches .cards-area's 28px → 16px step below, so the masthead and
@@ -776,7 +805,10 @@
        full-height row of its own. */
     .header-inner { flex-wrap: wrap; justify-content: center; gap: 12px; }
     .header-text { flex-basis: 100%; text-align: center; }
-    .site-header { padding: 20px 20px 18px; }
+    .site-header { padding: 18px 20px 18px; }
+    .header-brand .header-logo { height: 40px; width: auto; }
+    /* On a phone the logo has a row of its own above the title, so neither is squeezed. */
+    .header-brand { flex-direction: column; gap: 10px; }
 
     /* Policy filterbar — horizontal scroll instead of wrapping */
 
@@ -819,7 +851,7 @@
     color: var(--text); opacity: 0.55; pointer-events: none;
   }
   /* The edge of a search box or a dropdown is --field-border, not the --divider of a card or a table rule: a control's edge has to be seen (WCAG 1.4.11, 3:1; it was 1.43:1 on the page, from the accessibility audit
-     of 2026-12-09, and the owner chose the colour from a sketch). The Papers, Fact Bank and Government action bars all get it from here, and the Compare and Links pickers too, as they are .controls blocks. */
+     of 2026-12-09, and the owner chose the colour from a sketch). The Papers, Fact Bank and Government action bars all get it from here, and the Compare picker too, as it is a .controls block. */
   .controls input[type="search"] {
     width: 100%; background: var(--light-beige); border: 1px solid var(--field-border);
     color: var(--text); border-radius: var(--r-ctl); padding: 8px 12px 8px 34px;
@@ -856,6 +888,10 @@
   #papersArea .bar-chips .pill-row, #factBankArea .bar-chips .pill-row { margin: 0 0 8px; }
   #papersArea .bar-search, #factBankArea .bar-search { position: sticky; top: calc(var(--bar-toolbar-h, 0px) + var(--bar-chips-h, 0px)); z-index: 100; padding: 8px 0 10px; border-bottom: 1px solid var(--divider); }
   /* The toolbar is the filters, which wrap among themselves in .bar-toolbar-main, and the Reset button, which stays at the top right at every width (on a phone it goes under them, as wide as the row). */
+  /* The Papers bar is a card (the owner's mockup, 2026-12-15): the toolbar and the search bar share one cream surface and one outline, the toolbar's top corners and the search bar's bottom corners rounded. They
+     are still two sticky blocks, so they stack as before. */
+  #papersArea .bar-toolbar { background: var(--light-beige); border: 1px solid var(--divider); border-bottom: 0; border-radius: var(--r-card) var(--r-card) 0 0; padding: 14px 16px 6px; }
+  #papersArea .bar-search { background: var(--light-beige); border: 1px solid var(--divider); border-top: 0; border-radius: 0 0 var(--r-card) var(--r-card); padding: 4px 16px 12px; }
   .bar-toolbar-row { display: flex; align-items: flex-start; gap: 10px 14px; }
   .bar-toolbar-main { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; flex: 1 1 0; min-width: 0; }
   .bar-toolbar-row .reset-btn { margin-left: auto; }
@@ -1151,26 +1187,28 @@
      These are the page's own part styles. How the parts are laid out, as bands with a tile for each tab, and the tiles themselves are in frontdoor.css, which comes after this file. */
   .about-section { --group-accent: var(--navy); padding: 0 0 44px; }
   .about-section[data-group="research"], .about-mark[data-group="research"] { --group-accent: var(--green); }
-  .about-section[data-group="policy"],   .about-mark[data-group="policy"]   { --group-accent: var(--pink); }
-  .about-section[data-group="government"] { --group-accent: var(--gold); }
+  .about-section[data-group="policy"],   .about-mark[data-group="policy"]   { --group-accent: var(--green); }
+  .about-section[data-group="government"] { --group-accent: var(--green); }
   .about-section[data-group] { border-top: 3px solid var(--group-accent); padding-top: 18px; }
   .about-section.about-closing { border-top: 1px solid var(--border); padding: 22px 0 0; }
-  /* A part's heading: its number in a navy circle (as the old numbered list had it) and its name in title case, at 20px bold,
+  /* A part's heading: an icon in navy (it was a numbered circle until 2026-12-15) and its name in title case, at 20px bold,
      the size of the Policy modal's title and the largest bold the app sets in Public Sans. It is the one About style no
      tab uses, set larger at the owner's request so the heading stays above the 17px lead sentence beneath it. The
-     numbers are a CSS counter, so the heading's own text stays "Research" and "Policy". */
+     icon is CSS, so the heading's own text stays "Research" and "Policy". */
   .about-section-label {
     display: flex; align-items: center; gap: 11px;
     font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3;
     letter-spacing: -0.01em; color: var(--headline); margin: 0 0 14px;
   }
   .about-section-label::before {
-    counter-increment: about-part; content: counter(about-part);
-    flex: none; width: 24px; height: 24px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--navy); color: var(--light-beige);
-    font-family: var(--grot); font-size: 12px; font-weight: 600; letter-spacing: 0;
+    content: ''; flex: none; width: 26px; height: 26px;
+    background: var(--navy);
+    -webkit-mask: var(--part-icon) center / contain no-repeat; mask: var(--part-icon) center / contain no-repeat;
   }
+  /* One icon per part, drawn as a mask so it takes the heading's navy and needs no image file (the page is one self-contained document). */
+  .about-section[data-group="research"] { --part-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E"); }
+  .about-section[data-group="policy"] { --part-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h6'/%3E%3C/svg%3E"); }
+  .about-section[data-group="government"] { --part-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18'/%3E%3C/svg%3E"); }
   .about-section-text {
     font-size: 15px; line-height: 1.7; color: var(--text);
     font-family: var(--sans); text-wrap: pretty;
@@ -1201,9 +1239,9 @@
      that follow from it. The spans only mark the sentences, they do not lay them out. */
   .q-lead { font-weight: 700; color: var(--headline); }
   .about-note {
-    border-left: 3px solid var(--purple);
-    background: rgba(0,0,0,0.02);
-    padding: 14px 16px; margin-top: 18px;
+    background: color-mix(in srgb, var(--light-beige) 70%, transparent);
+    border-radius: 14px;
+    padding: 14px 18px; margin-top: 18px;
     font-size: 13px; line-height: 1.7; color: var(--muted);
     font-family: var(--sans);
   }
@@ -1557,7 +1595,7 @@
      header wash, a colored dot, and each card's left stripe. Label text
      stays --headline for ADA contrast. */
   .pol-cat-rows {
-    width: 100%; padding: 32px 28px 60px;
+    width: 100%; padding: 16px 28px 60px;   /* 16px above the first area, close under the Compare / All bar as the Brief's first band is under its switcher */
     display: flex; flex-direction: column; gap: 28px;
   }
   .pol-cat-row {
@@ -1567,6 +1605,7 @@
     background: var(--surface);
   }
   .pol-cat-row-head {
+    position: relative;
     padding: 14px 20px 12px;
     border-bottom: 1px solid var(--border);
     background: color-mix(in srgb, var(--cat-color, transparent) 6%, transparent);
@@ -1590,12 +1629,6 @@
     font-size: 12px; color: var(--muted); line-height: 1.5;
     margin-top: 5px; font-family: 'Public Sans', sans-serif;
   }
-  .pol-cat-row-count {
-    display: inline-block; margin-top: 7px;
-    font-family: 'Haas Grotesk', 'Helvetica Neue', Arial, sans-serif;
-    font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--muted); font-variant-numeric: tabular-nums;
-  }
   /* Cards flow left→right and wrap; auto-fill columns of equal width keep
      the alphabetical reading order clean across and down the row. */
   .pol-cat-row-cards {
@@ -1615,6 +1648,26 @@
     padding: 11px 12px 11px 13px; cursor: pointer;
     transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
   }
+  /* One accent (the owner, 2026-12-15): the four areas were purple, green, navy and gold, set inline as --cat-color. In this grid the area colour is no longer shown, so the rows and
+     their tiles are navy; it stays on the Compare view (.pol-cmp-*), where the colour is what tells one area from another. The inline value is overridden
+     with !important because it is a style attribute. */
+  .pol-cat-row { --cat-color: var(--navy) !important; }
+  /* The area's mark is an icon in navy, 26px, as on the Brief and About headings (it was a 10px green dot until 2026-12-15); a mask, so it needs no image file. */
+  .pol-cat-row-title { align-items: center; gap: 11px; }
+  .pol-cat-row-title::before { width: 26px; height: 26px; border-radius: 0; transform: none; background: var(--navy); -webkit-mask: var(--area-icon) center / contain no-repeat; mask: var(--area-icon) center / contain no-repeat; }
+  .pol-cat-row[data-cat="economic-security"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 8 0 0 1 18 0z'/%3E%3Cpath d='M12 12v6a2 2 0 0 1-4 0M12 4V3'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="labor-worker-rights"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Cpath d='M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6'/%3E%3Ccircle cx='17' cy='9' r='2.6'/%3E%3Cpath d='M16 14.2c.3-.1.7-.2 1-.2 2.8 0 4 2 4 5'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="ai-governance"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M8 20h8M5 7h14'/%3E%3Cpath d='M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="mitigating-harms"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"); }
+  /* A featured tile is filled navy and runs across two columns, so the featured policies are the first thing the eye lands on. */
+  .pol-cat-card:has(.pol-cat-card-flag) { background: var(--navy); border-color: var(--navy); grid-column: span 2; }
+  .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-title { color: var(--light-beige); }
+  .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-flag { color: var(--beige); }
+  .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-flag::before { background: var(--green); border-color: var(--green); }
+  .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-arrow { color: var(--beige); opacity: 0.7; }
+  .pol-cat-card:has(.pol-cat-card-flag):hover, .pol-cat-card:has(.pol-cat-card-flag):focus-visible { background: var(--navy-deep); border-left-color: var(--navy); }
+  .pol-cat-card:has(.pol-cat-card-flag):hover .pol-cat-card-arrow, .pol-cat-card:has(.pol-cat-card-flag):focus-visible .pol-cat-card-arrow { color: var(--beige); opacity: 1; }
+  @media (max-width: 560px) { .pol-cat-card:has(.pol-cat-card-flag) { grid-column: auto; } }
   /* Keyboard parity with hover, as on the header tabs. */
   .pol-cat-card:hover, .pol-cat-card:focus-visible {
     background: color-mix(in srgb, var(--cat-color, transparent) 8%, var(--surface));
@@ -1660,7 +1713,26 @@
     .pol-cat-card:hover .pol-cat-card-arrow, .pol-cat-card:focus-visible .pol-cat-card-arrow { transform: rotate(-90deg); }
   }
 
-  /* ── Policy Map / Links sub-view toggle ──────────────────────
+  /* No pills (the owner's mockup, 2026-12-15). An area is a rule across the top, its title and one line, and its policy count as a large serif numeral at the right with the fold link beside it; the
+     tiles are open rows with a hairline over each; the Compare / All switch is a row of text tabs. Later than the rules above on purpose, so that these win at equal specificity. */
+  /* Shaded boxes, not rules (the owner, 2026-12-15): an area is a shaded band and a policy a tile in it, as on the Brief and the About page (.ag-section and .ag-tile in agenda.css, .fd-band and .fd-tile in
+     frontdoor.css), with no line across the top of an area and no hairline over a tile. */
+  /* Inverted against the Brief, so the two pages are told apart (the owner, 2026-12-15): the Brief has shaded bands with white tiles; here an area is a white band with a hairline outline and its policies are shaded tiles. */
+  .pol-cat-row { border: 1px solid var(--field-border); border-radius: 20px; background: var(--surface); padding: 28px 28px 30px; overflow: visible; }
+  .pol-cat-row-head { background: transparent; border-bottom: 0; padding: 0 0 18px; }
+  .pol-cat-row-desc { font-size: 14px; max-width: 640px; }
+  .pol-cat-row-cards { padding: 0; gap: 16px; }
+  .pol-cat-card { background: var(--band); border: 1px solid transparent; border-radius: var(--r-card); padding: 16px 18px; box-shadow: none; }
+  .pol-cat-card:hover, .pol-cat-card:focus-visible { background: var(--band); box-shadow: none; border-color: var(--navy); }
+  .pol-cat-card:hover .pol-cat-card-title { text-decoration: underline; text-decoration-color: var(--green-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .pol-cat-card:has(.pol-cat-card-flag) { border: 1px solid var(--navy); padding: 18px 22px; }
+  .pol-cat-card:has(.pol-cat-card-flag):hover, .pol-cat-card:has(.pol-cat-card-flag):focus-visible { background: var(--navy-deep); border-color: var(--navy-deep); }
+  .pol-cat-card:has(.pol-cat-card-flag):hover .pol-cat-card-title { text-decoration-color: transparent; }
+  .pol-cat-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 700px) {
+    .pol-cat-row-desc { padding-right: 0; }
+  }
+  /* ── Landscape view switch (Compare, All) ──────────────────────
      Deliberately its own class. It once shared `.lens-toggle` (the
      research lens control, since removed), and the site hid every
      `.lens-toggle` inside `.policy-view`, which hid this one too. */
@@ -1678,11 +1750,15 @@
   }
   .pol-subview-btn.active { background: var(--navy); color: #fff; }
   .pol-subview-btn:hover:not(.active) { color: var(--text); background: color-mix(in srgb, var(--navy) 7%, transparent); }
+  /* The Landscape's Compare / All switch is a pill, the same as Government action's section switch (the owner, 2026-12-15); it was a row of text tabs for a day. */
+  /* The Landscape's Compare and All are pills like the Brief's pathway switcher (.ag-switch-pill in agenda.css; the owner, 2026-12-15): separate outlined pills, 13px, the view showing in a light tint. Only the Landscape's: its switch sits in a .pol-subview-bar, and Government action's keeps the capsule above. */
+  .pol-subview-bar .pol-subview-toggle { background: none; border: 0; border-radius: 0; padding: 0; gap: 8px; }
+  .pol-subview-bar .pol-subview-btn { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 16px; border: 1px solid var(--navy); border-radius: 8px; background: transparent; color: var(--navy); font-size: 13px; font-weight: 600; line-height: 1.25; letter-spacing: 0; }
+  .pol-subview-bar .pol-subview-btn.active, .pol-subview-bar .pol-subview-btn:hover { background: color-mix(in srgb, var(--navy) 12%, var(--surface)); color: var(--navy); }
   /* The switch and, beside it on the same row, the controls of the view showing (the owner, 2026-11-24: "Start from should be in line with the views", the same for Compare's menus, then "make sure the rest of the buttons are
      in line with the row across compare and link views", then "the policy selections should be before" the buttons). A slot is the shared filter bar's block (.controls, for its menu, label and pill styles) with the bar look
-     turned off: it does not stick of its own, and has no rule or padding. Each of the two views has a slot, and only the one of the view showing is shown; All has none. In a slot the MENUS come first and the PILLS after them,
-     each a unit of its own. On a wide enough window everything is one line, the switch, the menus and the pills: the pills keep their size and end the row, the menus take what they leave (the same room on both views, the
-     basis below is the same for Links' one menu and Compare's two, so the pills end the row at the same place on both). Where that does not fit (under about 1125px) the pills drop together to a line of their own under the menus.
+     turned off: it does not stick of its own, and has no rule or padding. Compare has a slot (the Links view had one too, until 2026-12-15), shown only while Compare is showing; All has none. In a slot the MENUS come first and the PILLS after them,
+     each a unit of its own. On a wide enough window everything is one line, the switch, the menus and the pills: the pills keep their size and end the row, the menus take what they leave. Where that does not fit (under about 1125px) the pills drop together to a line of their own under the menus.
      Under about 780px the slot itself goes under the switch, and on a phone the pills wrap in two lines. The switch is level with the first line of the slot, whose height the pills' own minimum matches. */
   .pol-subview-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; margin: 20px 28px 0; }
   .pol-subview-bar .pol-subview-toggle { margin: 0; flex: none; }
@@ -1693,88 +1769,17 @@
   .pol-subview-pick .ctl-pair select { flex: 1 1 auto; width: 100%; }
   .pol-subview-slot .pol-subview-pills { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; flex: 0 1 auto; min-width: 0; min-height: 32px; }   /* one unit; the switch is 32px tall */
   .pol-subview-slot .kw-pill { flex: none; }
-  /* Compare's row stays under the top of the window while its long rows are read, as its two menus did when they were a bar of their own (the switch goes with them, the menus being on its row). The other two views are short.
+  /* Compare's row stays under the top of the window while its long rows are read, as its two menus did when they were a bar of their own (the switch goes with them, the menus being on its row). All is short.
      The row keeps the switch where it was (the margin and the padding add up to the 20px above it everywhere), and takes the shared bar's own background and rule so that what scrolls under it is covered. The script
      measures its height into --pol-bar-h, which the ring's scroll margin clears when a click on a sample brings the new pair to the top. Under 780px it does not stick (see the Compare rules below). */
-  .pol-subview-bar.is-pinned { position: sticky; top: 0; z-index: 100; margin-top: 10px; padding: 10px 0; background: var(--beige); border-bottom: 1px solid var(--divider); }
-  /* ── Landscape: the Links view (src/js/30-policy-links.js) ──────────────────────────────────────────────────────────────────
-     One policy in the middle, what works well with it on the left and what competes with it on the right, joined to it by lines (solid for works well with, dashed for competes with), and under them every
-     neighbour again with the authors' reasons. A neighbour's outline says the same, solid or dashed, so the two kinds differ by shape and never by colour alone; the area is the dot before a title, which leaves
-     the outline free for that one job. Type and surfaces are the other views': the shared filter bar's menu and pills (filterbar.css), Compare's policy name (20px bold, as the All view's area titles are) for the policy in the middle,
-     the Map's policy tile (a bold title over its area) for a neighbour, the dialog's own label (15.5px bold, as Compare's row labels are) over each column and over the list of reasons, and the notes size (13px) for the reasons. The grey (--muted) is not used for anything that
-     is read: it was 4.3:1 on the beige (4.8:1 since it was darkened on 2026-12-09, but nothing here was moved onto it). Where the three columns do not fit (a stage under 720px wide, set by the script, which also stops drawing the lines) they stack in the same reading order. */
-  .pol-links-wrap { padding: 12px 28px 50px; }
-  .pol-links { display: flex; flex-direction: column; gap: 14px; }
-  /* The path under the switch is the shared filter bar's block too, with the bar look turned off: it does not stick. */
-  .pol-links .controls.pol-links-trail { position: static; border-bottom: none; padding: 0; }
-  /* A step of the path carries a whole title, which can run past a phone's width: it wraps instead of being clipped (the shared pill never wraps). */
-  .pol-links .controls .kw-pill { white-space: normal; text-align: left; line-height: 1.35; max-width: 100%; }
-  .pol-links-sep { font-family: var(--grot); font-size: 12px; color: var(--text); }
-  .pol-links-here { font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--headline); line-height: 1.3; }
-  .pol-links-empty { padding: 48px 0; text-align: center; color: var(--text); font-size: 14px; }
-  .pol-links-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 44px; align-items: center; scroll-margin-top: 12px; }   /* a move brings the stage to the top of the window, with a little room above it */
-  .pol-links-stage.is-stacked { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  /* The lines lie under the tiles (they come first in the markup and the tiles have a background) and never take a click. */
-  .pol-links-lines { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
-  .pol-links-stage.is-stacked .pol-links-lines { display: none; }
-  .pol-links-line { fill: none; stroke: var(--navy); stroke-width: 1.5; stroke-opacity: 0.7; }
-  .pol-links-line--rival { stroke-dasharray: 6 5; }
-  .pol-links-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .pol-links-none { margin: 0; font-size: 13px; color: var(--text); }
-  /* A neighbour: the Map's policy tile, in an outline that is solid for a policy that works well with the one in the middle and dashed for one that competes with it. */
-  .pol-links-tile {
-    display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; cursor: pointer;
-    font-family: var(--sans); color: var(--text);
-    background: var(--surface); border: 1.5px solid var(--navy); border-radius: var(--r-card); padding: 8px 12px;
-    transition: background 0.15s;
-  }
-  .pol-links-tile--rival { border-style: dashed; }
-  .pol-links-tile:hover { background: color-mix(in srgb, var(--cat-color, transparent) 8%, var(--surface)); }
-  .pol-links-tile:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
-  .pol-links-tile-title { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; font-weight: 700; color: var(--headline); line-height: 1.3; }
-  .pol-links-tile-title::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); flex-shrink: 0; margin-top: 0.38em; }
-  .pol-links-tile-area { padding-left: 17px; font-size: 13px; line-height: 1.6; color: var(--text); }
-  /* The policy in the middle: navy, as the active pill of the switch is, so it is the one thing on the stage that is filled (white on the navy is 12.4:1; the beige area line 10.9:1), with a top rule in its area's colour
-     and a ring round the dot, because the navy area (Labor and Worker Rights) would otherwise vanish into the card. The button that opens its dialog is the shared one, light on the dark card: its hover (which fills
-     it navy, as everywhere) would lose it, so here it goes white instead, and its focus ring (navy) is white. */
-  .pol-links-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 14px 12px; background: var(--navy); border: 1px solid var(--navy); border-top: 3px solid var(--cat-color, var(--navy)); border-radius: var(--r-card); }
-  .pol-links-card:focus { outline: none; }
-  .pol-links-card:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }   /* the site's own ring, on the beige round the card */
-  .pol-links-name { margin: 0; font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #fff; line-height: 1.2; }   /* Compare's .pol-cmp-name, white on the navy */
-  .pol-links-area { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--beige); }
-  .pol-links-area::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); box-shadow: 0 0 0 1.5px var(--beige); flex-shrink: 0; }
-  .pol-links-card .pol-action-btn { margin-top: 4px; }
-  .pol-links-card .pol-action-btn:hover { background: #fff; color: var(--navy); }
-  .pol-links-card .pol-action-btn:focus-visible { outline-color: #fff; }
-  /* The reasons: one rounded card of rows, a policy's name (a button that moves there) and how it is linked, then the authors' words. A rival's row has the dashed rule. */
-  .pol-links-why { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
-  .pol-links-rowlabel { padding: 16px 18px 10px; }
-  .pol-links-row { padding: 12px 18px 13px; border-top: 1px solid var(--border); }
-  .pol-links-row--rival { border-left: 3px dashed var(--navy); padding-left: 15px; }
-  .pol-links-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 14px; line-height: 1.3; }
-  .pol-links-go { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--headline); text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .pol-links-go:hover { color: var(--navy); }
-  .pol-links-kind { font-size: 13px; color: var(--text); }
-  .pol-links-text { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--text); }
-  .pol-links-text + .pol-links-text { margin-top: 6px; }
-  .pol-links-nolinks { padding: 14px 18px; }
-  @media (max-width: 700px) {
-    .pol-links-rowlabel { padding: 14px 14px 8px; }
-    .pol-links-row { padding: 12px 14px; }
-    .pol-links-row--rival { padding-left: 11px; }
-    .pol-links-go { padding: 6px 0; }
-    /* Touch targets are 44px, where the shared pill, select and button are about 27 to 35px. */
-    .pol-links .controls .kw-pill, .pol-subview-slot select, .pol-subview-slot .kw-pill, .pol-links .pol-action-btn, .pol-links-tile { min-height: 44px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .pol-links-tile { transition: none; } }
-
+  .pol-subview-bar.is-pinned { position: sticky; top: 0; z-index: 100; margin-top: 10px; padding: 10px 0; background: var(--beige); }
   /* ── Landscape: the Compare view (src/js/30-policy-compare.js) ──────────────────────────────────────────────────────────────
      Two policies set side by side under a ring with a picture. The comparison under it is ROWS, one section each with the two policies' cells next to each other (on a phone
      the two cells of a row stack), so the same section of both sits together: in two long columns they did not line up, and on a phone the second began four screens
      below the first (the owner, 2026-11-23: "address this"). Type is the site's: the card-title style (15.5px bold) for the names in the ring and the row labels (the dialog's
      own label), the area-title style (20px bold) over each policy, the dialog's own text and list classes for the card text, and the notes size (13px) for the authors' reasons and
      for the smallest text: nothing here is under 12px, and the grey (--muted) is used only where it is 4.5:1 or better (it was 4.3:1 on the beige boxes). The two menus and the
-     pills beside them (Add, Back, Copy Draft, Copy link, Print, Randomize, Refresh, in alphabetical order, as on the Links view) are the shared filter bar's (filterbar.css), and are on the row of the switch above this
+     pills beside them (Add, Back, Copy Draft, Copy link, Print, Randomize, Refresh, in alphabetical order) are the shared filter bar's (filterbar.css), and are on the row of the switch above this
      view (the slot rules above), which stays under the top of the window while the cards below are read. */
   .pol-cmp { padding: 12px 28px 50px; display: flex; flex-direction: column; gap: 14px; }
   .pol-cmp-empty { padding: 48px 0; text-align: center; color: var(--text); font-size: 14px; }
@@ -1821,13 +1826,13 @@
   .pol-cmp-lead { font-weight: 700; color: var(--headline); }
   .pol-cmp-note { display: block; margin-top: 6px; font-size: 13px; }
   /* The comparison: one rounded card of rows. A row is a label across the top and the two policies' cells under it, A on the left and B on the right (one under the other on a phone). */
-  .pol-cmp-cols { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
-  .pol-cmp-row { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
-  .pol-cmp-row:first-child { border-top: none; }
-  .pol-cmp-rowlabel { grid-column: 1 / -1; padding: 16px 18px 0; }
-  .pol-cmp-cell { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 18px 16px; }
-  .pol-cmp-cell[data-side="b"] { border-left: 1px solid var(--border); }
-  .pol-cmp-row-head .pol-cmp-cell { gap: 12px; padding: 16px 18px; border-top: 3px solid var(--cat-color, var(--border)); }
+  /* Shaded boxes, not lines (the owner, 2026-12-15, as on the Brief and the Landscape's All view): each row of the comparison is a shaded band with its label across the top, and the two policies' cells are tiles in it,
+     with no rule between rows and none between the cells. */
+  .pol-cmp-cols { display: flex; flex-direction: column; gap: 20px; }
+  .pol-cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px 28px 28px; background: var(--surface); border: 1px solid var(--field-border); border-radius: 20px; }
+  .pol-cmp-rowlabel { grid-column: 1 / -1; padding: 0; }
+  .pol-cmp-cell { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px 18px 18px; background: var(--band); border-radius: var(--r-card); }
+  .pol-cmp-row-head .pol-cmp-cell { gap: 12px; padding: 16px 18px; }
   .pol-cmp-name { font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--headline); line-height: 1.2; }
   .pol-cmp-area { display: flex; align-items: center; gap: 8px; margin-top: -8px; font-size: 13px; color: var(--text); }
   .pol-cmp-area::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); flex-shrink: 0; }
@@ -1870,17 +1875,15 @@
     .pol-subview-bar.is-pinned { margin-top: 16px; padding: 0 0 10px; }
     /* The two cells of a row are one under the other, A then B, each saying whose it is. */
     .pol-cmp-row { grid-template-columns: 1fr; }
-    .pol-cmp-rowlabel { padding: 14px 14px 0; }
-    .pol-cmp-cell { padding: 10px 14px 14px; }
-    .pol-cmp-cell[data-side="b"] { border-left: none; border-top: 1px dashed var(--border); }
-    .pol-cmp-row-head .pol-cmp-cell { padding: 14px; }
-    .pol-cmp-row-head .pol-cmp-cell[data-side="b"] { border-top: 3px solid var(--cat-color, var(--border)); }
+    .pol-cmp-row { padding: 18px 14px 18px; gap: 12px; }
+    .pol-cmp-cell { padding: 14px; }
     /* A long summary (the script marks it is-long) is its first seven lines on a phone, fading out, with a button that opens it: about 1,000px each otherwise, before the first thing to compare. The text is only clipped, never
        cut or changed (7 lines is 7 x 1.7em of the dialog's 14px text); a keyboard focus that lands inside it opens it (the script). Above a phone's width none of this applies. */
     .pol-cmp-fold.is-long:not(.is-open) .pol-modal-text { max-height: 11.9em; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent); }
     .pol-cmp-fold.is-long .pol-cmp-fold-btn { display: inline-block; }
-    /* Touch targets are 44px, where the shared pill, select and button are about 27 to 35px. */
-    .pol-cmp .pol-action-btn { min-height: 44px; }   /* the menus and pills of the view are on the switch's row, and have theirs above (.pol-subview-slot) */
+    /* Touch targets are 44px, where the shared pill, select and button are about 27 to 35px. The menus and pills of the view are on the switch's row, in the slot (.pol-subview-slot). */
+    .pol-cmp .pol-action-btn { min-height: 44px; }
+    .pol-subview-slot select, .pol-subview-slot .kw-pill { min-height: 44px; }
     /* On a phone each menu has a line of its own, the whole width (two side by side were 108px each, too narrow to read a title in). */
     .pol-subview-pick .ctl-pair { flex-basis: 100%; max-width: none; }
   }
@@ -1889,7 +1892,6 @@
   @media (max-width: 700px) {
     .pol-subview-toggle { margin: 16px 16px 0; }
     .pol-subview-bar { margin: 16px 16px 0; }
-    .pol-links-wrap { padding: 16px 16px 40px; }
 
     /* Policy Map: tighten row padding; auto-fill collapses cards to 1-up */
     .pol-cat-rows { padding: 18px 16px 40px; gap: 18px; }
@@ -1932,23 +1934,21 @@
   #aboutArea {
     --fd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --fd-track: color-mix(in srgb, var(--navy) 9%, var(--surface));   /* the groove a bar runs in */
-    --fd-lift: 0 14px 32px -14px rgba(44, 50, 84, 0.28);              /* a tile under the pointer: the one new shadow */
     padding-bottom: 16px;   /* with the 40px of .cards-area: 56px between the credit and the footer */
   }
-  .fd-tile[data-group="research"] { --part: var(--green); }
-  .fd-tile[data-group="policy"] { --part: var(--pink); }
-  .fd-tile[data-group="government"] { --part: var(--gold); }
+  /* The tiles have no tint of their own colour any more (a green, a pink and a gold corner, one for each part, until 2026-12-15): the page has one accent. */
 
   /* ── the opening: the lede, then the one paragraph, at the lede's measure ── */
   .fd-hero { padding-top: var(--masthead-top); }
   .fd-hero .about-lede { margin: 0 0 12px; }
   .fd-hero .about-section-text { max-width: var(--lede-measure); margin: 0; }
 
-  /* ── the bands. The part's own rule and numbered heading come from .about-section[data-group] and .about-section-label (policy.css); the numbers are a CSS
-        counter, which .fd-bands starts, so the heading's own text stays "Research" and "Policy". ── */
-  .fd-bands { counter-reset: about-part; margin-top: 36px; }
-  .fd-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-bottom: 36px; }
-  .fd-band + .fd-band { margin-top: 4px; }
+  /* ── the bands. The part's own rule and icon heading come from .about-section[data-group] and .about-section-label (policy.css); the icon is CSS, so the heading's own text stays "Research" and "Policy". ── */
+  .fd-bands { margin-top: 36px; }
+  /* A band is a panel, one step darker than the page, whose own top rule is gone (the green, pink and gold rules went with the three colours). */
+  .fd-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 28px 28px 30px; background: var(--band); border-radius: 20px; }
+  .about-section.fd-band[data-group] { border-top: none; padding-top: 28px; }
+  .fd-band + .fd-band { margin-top: 20px; }
   .fd-bands + .about-closing { margin-top: 8px; }
   .fd-text .about-section-text { max-width: 680px; }
   .fd-note { margin: 0; }
@@ -2005,11 +2005,16 @@
   .fd-tile {
     position: relative; display: flex; flex-direction: column; gap: 6px; padding: 19px 21px 21px; border-radius: var(--r-card);
     border: 1px solid var(--field-border);   /* the site's field-border colour: 3:1 against the page and the tile's own surface (WCAG 1.4.11); the pixel it takes comes off the padding */
-    background: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--part, var(--navy)) 13%, transparent) 0%, transparent 70%), var(--surface);
+    background: var(--surface);
     box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05);
-    transition: transform 0.22s var(--fd-ease), box-shadow 0.22s var(--fd-ease);
+    transition: border-color 0.15s;
   }
-  @media (hover: hover) { .fd-tile:hover { transform: translateY(-2px); box-shadow: var(--fd-lift); } }
+  /* A tile under the pointer says so without moving or glowing: its edge goes to navy and its title is underlined, as a link's is. The tiles used to arrive one after another, each fading up, and to lift
+     with a shadow on hover; both went on 2026-12-15 (the site review: the same motion on every card is the mark of a template), so a tile is simply there. */
+  @media (hover: hover) {
+    .fd-tile:hover { border-color: var(--navy); }
+    .fd-tile:hover .fd-tile-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  }
   .fd-tile-title { margin: 2px 0 0; padding-right: 30px; font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: var(--headline); }
   /* The whole tile is the link: the link's ::after covers the tile. The pills, the map and the paper entries sit above it (below) so each can be pressed. */
   .fd-tile-link { color: inherit; text-decoration: none; }
@@ -2022,12 +2027,6 @@
   .fd-go { position: absolute; top: 18px; right: 18px; color: var(--navy); opacity: 0.6; pointer-events: none; transition: transform 0.2s var(--fd-ease), opacity 0.2s; }
   .fd-tile:hover .fd-go, .fd-tile:focus-within .fd-go { opacity: 1; transform: translateX(3px); }
   .fd-tile .about-link, .fd-tile .fd-map-block, .fd-tile .fd-list li { position: relative; z-index: 1; }
-
-  /* the tiles arrive one after another (only while nobody has asked for less motion) */
-  @media (prefers-reduced-motion: no-preference) {
-    .fd-tile { animation: fd-rise 0.5s var(--fd-ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
-    @keyframes fd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  }
 
   /* ── what is inside a tile ── */
   .fd-ask { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--text); }
@@ -2090,6 +2089,7 @@
   /* The contact line under the credit at the foot of the page: the address is one inline link, set like the links in the team's own sentences (.about-section-text a), and the
      line is the credit's own type. */
   .fd-contact { margin-top: 6px; }
+  /* The closing: the credit and the contact line on the left, the full Economic Security Project logo (assets/esp-logo-beige.png, saved at 3x the size it is shown so a phone's screen stays sharp) at the right. */
   .fd-contact a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .fd-contact a:hover { text-decoration-thickness: 2px; }
 
@@ -2107,16 +2107,17 @@
      means the same thing on the front door and in the tab. */
   #legislationArea, #aboutArea {
     --leg-none: color-mix(in srgb, var(--navy) 7%, var(--light-beige));
-    --leg-b1: color-mix(in srgb, var(--green) 32%, var(--light-beige));
-    --leg-b2: color-mix(in srgb, var(--green) 62%, var(--light-beige));
-    --leg-b3: color-mix(in srgb, var(--green-deep) 65%, var(--navy));
+    /* Navy and its tints, not green (the owner, 2026-12-15: one accent, and the map in navy). The stats bar's five stages run from this ramp to the navy of Enacted. */
+    --leg-b1: color-mix(in srgb, var(--navy) 22%, var(--light-beige));
+    --leg-b2: color-mix(in srgb, var(--navy) 55%, var(--light-beige));
+    --leg-b3: color-mix(in srgb, var(--navy) 82%, var(--light-beige));
     /* The map's own two middle shades and its outline, chosen by the owner from a sketch on 2026-12-09 (WCAG 1.4.11). The map used to share --leg-b1 and --leg-b2 with the stats bar: the three palest shades were only
        1.16:1 and 1.32:1 apart, and the outline round a state with no bills was 1.39:1 (the shade of such a state is 1.03:1 against the page, so it all but vanished). The steps are now 1.66:1, 1.60:1 and 1.96:1 apart, and
        the outline is the slate of the search boxes, 3.08:1 on the no-bills shade. The stats bar keeps --leg-b1 and --leg-b2 on purpose: its five stages (introduced, committee, one chamber, both chambers, enacted) have to
        keep getting darker one after the other, and the map's b1 is darker than the committee green, which would put "introduced" below "committee". #9bc5ad is 70% green on the light beige and #62a083 is the green with
        38% of the deep green mixed in, so both stay in the palette; they are written out as hex so the tests read the colour the page draws. The darkest shade, --leg-b3, is the same for both. */
-    --leg-map-b1: #9bc5ad;
-    --leg-map-b2: #62a083;
+    --leg-map-b1: #b3b8d0;   /* 22% navy-ish, 1.57:1 from the next shade; written as hex because the tests read the colour the page draws */
+    --leg-map-b2: #8a91b8;   /* 4.5:1 for the headline letters on it and 2.9:1 for the light beige outline: the one shade that cannot move (see above) */
     --leg-edge: var(--field-border);
   }
   #legislationArea { padding-bottom: 72px; }
@@ -2157,6 +2158,11 @@
   #legislationArea #legTopicsBar .pill-row { margin: 0 0 8px; }
   #legislationArea #legFilters { position: sticky; top: calc(var(--leg-toolbar-h, 0px) + var(--leg-topics-h, 0px)); z-index: 100; padding: 8px 0 10px; border-bottom: 1px solid var(--divider); }
   @media (max-width: 640px), (max-height: 760px) { #legislationArea #legSticky, #legislationArea #legTopicsBar, #legislationArea #legFilters { position: static; } }
+  /* The three bars are one card (the owner's mockup, 2026-12-15): a cream surface with one outline, the toolbar's top corners and the search bar's bottom corners rounded, and the Topics chips in a single row that scrolls
+     sideways instead of wrapping to four. They are still three sticky blocks, so they stack as before (--leg-toolbar-h, --leg-topics-h). */
+  #legislationArea #legSticky { background: var(--light-beige); border: 1px solid var(--divider); border-bottom: 0; border-radius: var(--r-card) var(--r-card) 0 0; padding: 14px 16px 6px; }
+  #legislationArea #legTopicsBar { background: var(--light-beige); border: solid var(--divider); border-width: 0 1px; padding: 2px 16px 0; }
+  #legislationArea #legFilters { background: var(--light-beige); border: 1px solid var(--divider); border-top: 0; border-radius: 0 0 var(--r-card) var(--r-card); padding: 4px 16px 12px; }
 
   .leg-stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; margin-top: 18px; }
   .leg-map-wrap { min-width: 0; }
@@ -2219,6 +2225,9 @@
   .leg-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 2px 0; font-size: 13px; line-height: 1.4; color: var(--text); }
   .leg-legend-item { display: inline-flex; align-items: center; gap: 7px; }
   .leg-muted-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* The label of this checkbox is the longest in any bar ("Include bills that only lightly mention AI", with its count), and the bars' checkboxes do not wrap (.ctl-check in filterbar.css), so at 320px (400% zoom)
+     it ran 11px past the screen and the page scrolled sideways (WCAG 1.4.10, found in the site review of 2026-12-15). It may wrap, and its count stays beside it. The id beats .controls .ctl-check, so the short labels elsewhere keep theirs. */
+  #legPassingWrap { white-space: normal; max-width: 100%; }
   .leg-swatch { width: 14px; height: 14px; flex: none; border-radius: var(--r-tag); border: 1px solid color-mix(in srgb, var(--navy) 25%, transparent); background: var(--leg-none); }
   .leg-swatch.fill-b1, .leg-tile.fill-b1 { background: var(--leg-map-b1); }
   .leg-swatch.fill-b2, .leg-tile.fill-b2 { background: var(--leg-map-b2); }
@@ -2244,6 +2253,22 @@
   .leg-panel p { font-size: 14px; line-height: 1.6; color: var(--text); margin: 0; }
   .leg-panel p + p { margin-top: 8px; }
   .leg-panel .leg-muted { color: var(--muted); }
+  /* The card is a navy panel with light type (the owner, 2026-12-15), so the total reads first. Everything in it that took a dark colour on the pale card takes a light one here, and the stats bar's
+     stages run from a pale tint of the beige up to the beige itself (Enacted), so they still get lighter one after the other against the navy. */
+  .leg-panel { background: var(--navy); border-color: var(--navy); color: var(--beige); }
+  .leg-panel-title, .leg-card-total { color: var(--light-beige); }
+  .leg-panel .leg-label { color: var(--muted-on-navy); }
+  .leg-panel p, .leg-panel .leg-stats-key { color: var(--beige); }
+  .leg-panel .leg-muted { color: var(--muted-on-navy); }
+  .leg-panel .leg-block + .leg-block { border-top-color: rgba(244, 242, 228, 0.22); }
+  .leg-panel .leg-more-link, .leg-panel a { color: var(--light-beige); }
+  .leg-panel .leg-more-link:hover { color: var(--white); }
+  .leg-panel .leg-stats [data-stage] { background: color-mix(in srgb, var(--beige) 60%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="introduced"] { background: color-mix(in srgb, var(--beige) 32%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="committee"] { background: color-mix(in srgb, var(--beige) 46%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="one-chamber"] { background: color-mix(in srgb, var(--beige) 62%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="both-chambers"] { background: color-mix(in srgb, var(--beige) 80%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="enacted"] { background: var(--beige); }
 
   .leg-section { margin-top: 38px; }
   /* A table's block ends with a divider under its page numbers: the table, the note under it, the page numbers, then the line (the owner, 2026-11-18: each blurb below its table and above the divider, and the page numbers above it
@@ -2302,7 +2327,7 @@
   .leg-stats-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
   .leg-stats [data-stage] { background: var(--leg-b2); }
   .leg-stats [data-stage="introduced"] { background: var(--leg-b1); }
-  .leg-stats [data-stage="committee"] { background: color-mix(in srgb, var(--green) 47%, var(--light-beige)); }
+  .leg-stats [data-stage="committee"] { background: color-mix(in srgb, var(--navy) 38%, var(--light-beige)); }
   .leg-stats [data-stage="one-chamber"] { background: var(--leg-b2); }
   .leg-stats [data-stage="both-chambers"] { background: var(--leg-b3); }
   .leg-stats [data-stage="enacted"] { background: var(--navy); }
@@ -2316,7 +2341,8 @@
   .leg-more-link { font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
   .leg-more-link:hover { color: var(--headline); text-decoration-thickness: 2px; }
   /* The blocks of key cases and enforcement actions in the card (enfCardBlock, src/js/55-enforcement.js) are a count and a link, with no titles (the owner, 2026-11-18); the link is a .leg-more-link, which the card's click handler reads for the list it is for (data-kind). */
-  .leg-table-wrap { overflow-x: auto; background: var(--light-beige); border: 1px solid var(--border); border-radius: var(--r-card); }
+  /* position: relative makes this box the containing block of the table's visually hidden words (the Source link's " for <title>", which is .sr-only, and that is position: absolute). Without it those words are placed against the page, outside this scrolling box, so the box cannot clip or scroll them, and they pushed the page to 1192px wide on a 345px screen: the Government tab scrolled sideways at 360px and 768px (WCAG 1.4.10, found in Chrome 2026-12-15; jsdom has no layout, so tests/interactions.js pins the rule). The same cause and the same fix as .dinner in the Fact Bank. */
+  .leg-table-wrap { position: relative; overflow-x: auto; background: var(--light-beige); border: 1px solid var(--border); border-radius: var(--r-card); }
   /* After a page change the table takes focus (so a keyboard reader starts at its first row); it is not a tab stop. */
   #legBillsTable:focus { outline: none; }
   /* A title scrolled to (the pager, the card's link) would land under the sticky bar, so its margin is the bar's live height (--leg-bar-h, set by legSyncBarHeight) and a little more. */
@@ -2404,66 +2430,73 @@
      Drawn by src/js/35-agenda.js. The tab shows/hides itself in policy.css (#agendaArea); everything here is scoped to it.
      Type is the site's, not its own: the section heading is About's (20px bold Public Sans, the largest bold the app sets in it),
      the body is About's 15px, the closed idea's title is the body size in bold and its opening line and the sources are the 13px of
-     a note, labels are the 11px uppercase grotesk of a row count. The serif belongs to the masthead's lede alone. Each pathway
-     wears the colour of the Landscape area it is (--cat-color, set inline from CAT_COLOR_VARS), as a rule, a dot and a left stripe,
-     never as text: the lighter hues fail contrast as small text on Beige. */
+     a note, labels are the 11px uppercase grotesk of a row count. The serif belongs to the masthead's lede alone.
+     Since 2026-12-15 (the owner's mockup) the page is the About page's own pattern: a pathway is a shaded band (.fd-band's values) and an idea is a tile in it (.fd-tile's), stacked.
+     The values are copied, not shared, because .fd-band also lays itself out in two columns from 1100px, which a pathway must not. --cat-color is still set inline from CAT_COLOR_VARS and is read by
+     .ag-flash alone; nothing here is coloured by it. */
   #agendaRoot { max-width: var(--content-max); }
   .ag-kicker {
     font-family: var(--grot); font-weight: 600; font-size: 11px; line-height: 1.3;
     letter-spacing: 0.06em; text-transform: uppercase; color: var(--headline);
   }
   .ag-dot { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); }
-  .ag-num {
-    flex: none; width: 24px; height: 24px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--navy); color: var(--light-beige);
-    font-family: var(--grot); font-size: 12px; font-weight: 600; letter-spacing: 0;
-  }
 
-  #agendaArea .ag-body { padding: 24px 0 60px; }
-  .ag-body > .ag-section:first-child { margin-top: 0; }   /* the first pathway sits right under the masthead, whose hairline closes it */
+  #agendaArea .ag-body { padding: 0 0 60px; }
 
-  /* Sections: the pathways carry their colour as a rule above (About's part rule); the others a plain hairline. */
-  .ag-section { max-width: 760px; margin-top: 40px; padding: 18px 0 0; border-top: 1px solid var(--border); scroll-margin-top: 14px; }
-  .ag-pathway { border-top: 3px solid var(--cat-color, var(--navy)); }
-  .ag-h {
-    display: flex; align-items: center; gap: 11px; margin: 0 0 14px;
-    font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline);
-  }
+  /* The sticky pathway switcher (35-agenda.js agSwitchHTML): a row of pills under the top bar that stays while the page scrolls; the pathway being read is filled navy (aria-current, set by agSpy). Pills are the
+     site's control shape (see .ag-explore); the row scrolls sideways on a phone instead of wrapping into a tall bar. */
+  .ag-switch { position: sticky; top: var(--ag-switch-top, 0px); z-index: 90; display: flex; gap: 8px; margin: 0 0 12px; padding: 8px 0; background: var(--bg, var(--beige)); overflow-x: auto; scrollbar-width: none; }
+  .ag-switch::-webkit-scrollbar { display: none; }
+  .ag-switch-pill { flex: 1 1 0; min-width: 190px; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 5px 13px 5px 10px; border: 1px solid var(--navy); border-radius: 8px; background: transparent; color: var(--navy); font-family: var(--sans); font-size: 13px; font-weight: 600; line-height: 1.25; text-decoration: none; white-space: normal; text-wrap: balance; cursor: pointer; }
+  .ag-switch-ico { display: block; width: 18px; height: 18px; flex: none; }
+  .ag-switch-pill:hover, .ag-switch-pill[aria-current="true"] { background: color-mix(in srgb, var(--navy) 12%, var(--surface)); }   /* the active pill is a light tint, not solid navy, so it does not outweigh the page */
+  .ag-switch-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ag-section { scroll-margin-top: 80px; }
+  /* A pathway is a band, as on the About page: the same shade, radius and padding (.fd-band in frontdoor.css). Its mark and its title sit on one row; the ideas follow as tiles. */
+  .ag-section { max-width: none; margin-top: 20px; padding: 28px 28px 30px; background: var(--band); border-radius: 20px; scroll-margin-top: 14px; }
+  .ag-body > .ag-section:first-child { margin-top: 0; }
+  .ag-pw-head { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 11px; align-items: center; margin-bottom: 22px; }
+  .ag-glyph { display: block; flex: none; width: 26px; height: 26px; color: var(--navy); }
+  .ag-pathway { --cat-color: var(--navy) !important; }   /* one accent (the owner, 2026-12-15): the inline colour of the Landscape area is overridden, because it is a style attribute */
+  .ag-gf { fill: color-mix(in srgb, var(--navy) 16%, var(--surface)); }
+  .ag-h { display: flex; align-items: center; gap: 11px; margin: 0; max-width: 680px; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); text-wrap: balance; }
+  .ag-section:not(.ag-pathway) > .ag-h { margin-bottom: 16px; }
   .ag-p { font-family: var(--sans); font-size: 15px; line-height: 1.7; color: var(--text); text-wrap: pretty; }
   .ag-p + .ag-p { margin-top: 12px; }
-  .ag-p strong, .ag-li-text strong { font-weight: 700; color: var(--headline); }
+  .ag-p strong { font-weight: 700; color: var(--headline); }
+  .ag-leadin { font-weight: 700; color: var(--headline); }   /* the idea's own first sentence, set heavier; the same 15px */
 
-  /* An idea: the Landscape tile's look as an accordion row. Closed it shows the title and the brief's own first sentence. */
-  .ag-ideas { display: flex; flex-direction: column; gap: 10px; }
-  .ag-idea {
-    background: var(--surface); border: 1px solid var(--border);
-    border-left: 3px solid color-mix(in srgb, var(--cat-color, var(--border)) 45%, var(--border));
-    border-radius: var(--r-card); scroll-margin-top: 14px;
-    transition: border-color 0.15s, box-shadow 0.15s;
+  /* An idea is a tile, as on the About page (.fd-tile): the surface colour, the field-border outline, the card radius, a hairline shadow; hover turns the edge navy and nothing moves. The tiles are stacked. */
+  .ag-ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ag-tile { display: flex; flex-direction: column; padding: 19px 21px 21px; background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05); scroll-margin-top: 14px; transition: border-color 0.15s; }
+  @media (hover: hover) { .ag-tile:hover { border-color: var(--navy); } }
+  .ag-tile-title { margin: 0 0 12px; max-width: 70ch; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); }
+  .ag-tile .ag-p { max-width: 70ch; }
+  /* The pill to the Landscape: a link in the shape of a button, navy outline, filled navy under the pointer. */
+  .ag-explore {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 16px; padding: 9px 20px;
+    background: var(--surface); color: var(--headline); border: 1.5px solid var(--navy); border-radius: 999px;
+    font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.3; text-decoration: none; transition: background 0.15s, color 0.15s;
   }
-  .ag-idea:hover { box-shadow: 0 2px 10px rgba(44,50,84,0.07); }
-  .ag-idea.is-open { border-left-color: var(--cat-color, var(--accent)); }
+  .ag-explore:hover { background: var(--navy); color: var(--surface); }
+
+  /* The Sources row, the one accordion left: a tile in its own band. Closed it shows its title and a line; open, the list. */
+  .ag-idea { background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05); scroll-margin-top: 14px; }
+  .ag-idea:hover .ag-idea-title { text-decoration: underline; text-decoration-color: var(--green-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .ag-sources-card { --cat-color: var(--navy); }
   .ag-idea-h { margin: 0; font: inherit; }
   .ag-idea-btn {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
-    padding: 12px 14px 12px 13px; background: none; border: 0; border-radius: var(--r-card);
+    padding: 16px 16px 18px 21px; background: none; border: 0; border-radius: var(--r-card);
     color: inherit; font: inherit; text-align: left; cursor: pointer;
   }
-  .ag-idea-btn:hover { background: color-mix(in srgb, var(--cat-color, transparent) 7%, transparent); }
   .ag-idea-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .ag-idea-title { font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--headline); }
   .ag-idea-lede { font-family: var(--sans); font-size: 13px; line-height: 1.55; color: var(--muted); }
-  .ag-idea.is-open .ag-idea-lede { display: none; }          /* open, the same sentence opens the text below */
+  .ag-idea.is-open .ag-idea-lede { display: none; }
   .ag-chev { margin-top: 5px; color: var(--muted); }
   .ag-idea.is-open .ag-chev { transform: rotate(180deg); }
-  .ag-idea-body { padding: 14px 16px 16px; border-top: 1px solid var(--border); }
-
-  /* The four emerging ideas under the first idea: items of a list, each a stripe of the pathway's colour. */
-  .ag-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 14px 0 4px; padding: 0; }
-  .ag-li { padding: 11px 14px 12px; background: color-mix(in srgb, var(--cat-color, transparent) 5%, var(--surface)); border-left: 3px solid var(--cat-color, var(--border)); border-radius: var(--r-ctl); }
-  .ag-li-text { font-family: var(--sans); font-size: 15px; line-height: 1.7; color: var(--text); }
+  .ag-idea-body { padding: 2px 21px 20px; }
 
   /* A footnote number: small, raised, and a real button. It is as large as a number in running text can be; the drawer below does the reading. */
   .ag-ref {
@@ -2484,18 +2517,6 @@
   .ag-source-all { display: inline-block; margin-top: 8px; font-family: var(--grot); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
   #agendaArea button.about-link { cursor: pointer; }          /* the About page's small button, on a <button> */
 
-  /* On the Landscape: ours, not the brief's. The Landscape tile's colour dot and the About page's small button. */
-  .ag-related { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-  .ag-li .ag-related { margin-top: 10px; padding-top: 10px; }
-  .ag-pols { display: flex; flex-wrap: wrap; gap: 6px; }
-  .ag-pol {
-    display: inline-flex; align-items: center; gap: 6px; text-align: left;
-    background: var(--light-beige); border: 1px solid var(--navy); border-radius: var(--r-ctl); color: var(--navy);
-    padding: 3px 10px; font-family: var(--grot); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-  .ag-pol:hover { background: var(--navy); color: var(--beige); }
-
   /* The sources list, inside its accordion row. */
   .ag-notes { list-style: none; margin: 0; padding: 0; }
   .ag-note { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
@@ -2513,13 +2534,17 @@
 
   /* A passage the reader was sent to is marked for a moment (the script removes the class). */
   .ag-flash { background: color-mix(in srgb, var(--cat-color, var(--gold)) 20%, transparent); border-radius: 4px; }
-  @media (prefers-reduced-motion: no-preference) { .ag-p, .ag-li-text { transition: background 0.6s ease; } }
-  @media (prefers-reduced-motion: reduce) { .ag-idea, .ag-pol { transition: none; } }
+  @media (prefers-reduced-motion: no-preference) { .ag-p, .ag-tile { transition: background 0.6s ease, border-color 0.15s; } }
+  @media (prefers-reduced-motion: reduce) { .ag-tile, .ag-explore { transition: none; } }
 
-  /* Phone: an open idea and its list items take tighter padding. */
+  /* Phone: the band and the tiles take tighter padding. */
   @media (max-width: 700px) {
-    .ag-idea-body { padding: 12px 13px 14px; }
-    .ag-li { padding: 10px 12px 11px; }
+    .ag-section { padding: 20px 14px 22px; border-radius: 16px; }
+    .ag-pw-head { grid-template-columns: 26px minmax(0, 1fr); }
+    .ag-glyph { width: 26px; height: 26px; }
+    .ag-tile { padding: 18px 16px; }
+    .ag-idea-btn { padding-left: 16px; }
+    .ag-idea-body { padding: 12px 16px 14px; }
   }
   /* ── FOCUS STYLES (Fix 1) ────────────────────────────────── */
   :focus-visible {
@@ -2586,11 +2611,14 @@
      ═══════════════════════════════════════════════════════════ -->
 
 <header class="site-header">
+  <!-- The prototype warning is a strip across the top of the band (it used to sit under the title). -->
   <div class="header-inner">
     <div class="header-brand">
+      <!-- The Economic Security Project's full logo (assets/esp-logo-beige.png, the beige version, for a dark band), beside the site title. -->
+      <img class="header-logo" src="assets/esp-logo-beige.png" width="114" height="48" alt="Economic Security Project">
       <div class="header-text">
-        <h1><a href="#about" id="homeTitleLink">AI Tracker: Research and Policy</a><span class="header-proto-tag" title="Work in progress — please do not cite or share these figures">Prototype</span></h1>
-        <div class="header-proto-note">Work in progress &mdash; please do not cite or share these figures.</div>
+        <h1><a href="#about" id="homeTitleLink">Compass for the AI Economy</a></h1>
+        <div class="header-subtitle">Note that this is a prototype draft and not for citation.</div>
       </div>
     </div>
     <nav class="header-nav" aria-label="Primary">
@@ -2722,14 +2750,45 @@
       </div>
       <div id="aboutArea">
         <div class="fd-hero">
-          <p class="about-lede">Welcome to our AI dashboard.</p>
+          <p class="about-lede">Compass for the AI Economy tracks research, policy ideas and government action on AI.</p>
           <p class="about-section-text">The AI transition is one of the most challenging transformations of our times. We don&rsquo;t know <span class="about-mark" data-group="research">what this technology will become</span>, or <span class="about-mark" data-group="policy">what policy should do in response</span>. We&rsquo;re learning here alongside everyone else, but we think what we&rsquo;ve built can contribute to a better AI transition.</p>
         </div>
         <div class="fd-bands">
+          <section class="fd-band about-section" data-group="government" aria-labelledby="fd-h-government">
+            <div class="fd-text">
+              <h2 class="about-section-label" id="fd-h-government">Government action</h2>
+              <p class="about-section-text about-question"><span class="q-lead">Governments are already acting.</span> <span class="q-ask">What are Congress and the states actually putting on the table, and where does each bill stand?</span> <span class="q-ask">What has been enforced under the laws we already have, and what have the courts said?</span></p>
+              <div class="fd-more">
+                <div class="fd-more-bar">
+                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-government">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="fd-more-body" id="fd-more-government">
+                  <p class="about-section-text">On the map, point at a state to see what is happening there, from where its bills stand, introduced to enacted, to the cases and enforcement actions listed for it, then follow the links in its card to the full lists, which you can search by view (legislation, enforcement and cases) and filter by topic (and, for bills, by status).</p>
+                </div>
+              </div>
+            </div>
+            <ul class="fd-tiles" role="list" aria-label="Tabs in Government action">
+              <li class="fd-tile fd-wide" data-group="government">
+                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#legislation">Enforcement and Legislation</a></h3>
+                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="fd-tile-body">
+                  <p class="fd-ask">What is government doing about AI?</p>
+                  <div class="fd-map-block" data-fd="map"></div>
+                  <ul class="fd-sections">
+                    <li><a class="about-link" href="#legislation">Legislation <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="legislation"></span></li>
+                    <li><a class="about-link" href="#orders">Executive orders <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="orders"></span></li>
+                    <li><a class="about-link" href="#enforcement">Enforcement and cases <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="cases"></span></li>
+                    <li><a class="about-link" href="#all">All <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap">Everything together</span></li>
+                  </ul>
+                </div>
+              </li>
+            </ul>
+            <p class="about-note fd-note"><strong>How this section is built.</strong> Federal bills, listed when its title names AI or is a close relative of it, come from GovInfo&rsquo;s bill-status data. Congressional Research Service provides summaries for federal bills where it has written one. State bills and their summaries come from Open States, which follows each legislature&rsquo;s record. Enforcement and case entries are chosen by the team and brief descriptions are pulled from the agency&rsquo;s or court&rsquo;s page.</p>
+          </section>
           <section class="fd-band about-section" data-group="research" aria-labelledby="fd-h-research">
             <div class="fd-text">
               <h2 class="about-section-label" id="fd-h-research">Research</h2>
-              <p class="about-section-text about-question"><span class="q-lead">It&rsquo;s unclear how the technology itself will take shape.</span> <span class="q-ask">Will it be a normal technology, as Arvind Narayanan and Sayash Kapoor <a href="https://knightcolumbia.org/content/ai-as-normal-technology" target="_blank" rel="noopener">argue</a>, or is it more like electricity, where the whole economy eventually reorganizes around it?</span></p>
+              <p class="about-section-text about-question"><span class="q-lead">Yet it&rsquo;s unclear how the technology itself will take shape.</span> <span class="q-ask">Will it be a normal technology, as Arvind Narayanan and Sayash Kapoor <a href="https://knightcolumbia.org/content/ai-as-normal-technology" target="_blank" rel="noopener">argue</a>, or is it more like electricity, where the whole economy eventually reorganizes around it?</span></p>
               <div class="fd-more">
                 <div class="fd-more-bar">
                   <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-research">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2740,7 +2799,7 @@
               </div>
             </div>
             <ul class="fd-tiles" role="list" aria-label="Tabs in Research">
-              <li class="fd-tile" data-group="research" style="--i:0">
+              <li class="fd-tile" data-group="research">
                 <h3 class="fd-tile-title"><a class="fd-tile-link" href="#fact-bank">Fact Bank</a></h3>
                 <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <div class="fd-tile-body">
@@ -2752,7 +2811,7 @@
                   </div>
                 </div>
               </li>
-              <li class="fd-tile" data-group="research" style="--i:1">
+              <li class="fd-tile" data-group="research">
                 <h3 class="fd-tile-title"><a class="fd-tile-link" href="#papers">Papers</a></h3>
                 <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <div class="fd-tile-body">
@@ -2782,7 +2841,7 @@
               </div>
             </div>
             <ul class="fd-tiles" role="list" aria-label="Tabs in Policy">
-              <li class="fd-tile" data-group="policy" style="--i:2">
+              <li class="fd-tile" data-group="policy">
                 <h3 class="fd-tile-title"><a class="fd-tile-link" href="#brief">Brief</a></h3>
                 <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <div class="fd-tile-body">
@@ -2794,7 +2853,7 @@
                   </div>
                 </div>
               </li>
-              <li class="fd-tile" data-group="policy" style="--i:3">
+              <li class="fd-tile" data-group="policy">
                 <h3 class="fd-tile-title"><a class="fd-tile-link" href="#policy">Landscape</a></h3>
                 <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <div class="fd-tile-body">
@@ -2809,41 +2868,6 @@
             </ul>
             <p class="about-note fd-note"><strong>How this section is built.</strong> Every policy card is written by someone from our team, and we aim to review the policies every quarter.</p>
           </section>
-          <section class="fd-band about-section" data-group="government" aria-labelledby="fd-h-government">
-            <div class="fd-text">
-              <h2 class="about-section-label" id="fd-h-government">Government action</h2>
-              <p class="about-section-text about-question"><span class="q-lead">Meanwhile, governments are already acting.</span> <span class="q-ask">What are Congress and the states actually putting on the table, and where does each bill stand?</span> <span class="q-ask">What has been enforced under the laws we already have, and what have the courts said?</span></p>
-              <div class="fd-more">
-                <div class="fd-more-bar">
-                  <button type="button" class="about-link fd-more-btn" aria-expanded="false" aria-controls="fd-more-government">Read more <svg class="fd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.2 6 8l4-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                </div>
-                <div class="fd-more-body" id="fd-more-government">
-                  <p class="about-section-text">On the map, point at a state to see what is happening there, from where its bills stand, introduced to enacted, to the cases and enforcement actions listed for it, then follow the links in its card to the full lists, which you can search by view (legislation, enforcement and cases) and filter by topic (and, for bills, by status).</p>
-                </div>
-              </div>
-            </div>
-            <ul class="fd-tiles" role="list" aria-label="Tabs in Government action">
-              <li class="fd-tile fd-wide" data-group="government" style="--i:4">
-                <h3 class="fd-tile-title"><a class="fd-tile-link" href="#legislation">Enforcement and Legislation</a></h3>
-                <svg class="fd-go" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <div class="fd-tile-body">
-                  <p class="fd-ask">What is government doing about AI?</p>
-                  <div class="fd-map-block" data-fd="map"></div>
-                  <ul class="fd-sections">
-                    <li><a class="about-link" href="#legislation">Legislation <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="legislation"></span></li>
-                    <li><a class="about-link" href="#orders">Executive orders <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="orders"></span></li>
-                    <li><a class="about-link" href="#enforcement">Enforcement and cases <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap" data-line="cases"></span></li>
-                    <li><a class="about-link" href="#all">All <span class="fd-arrow" aria-hidden="true">&rarr;</span></a> <span class="fd-cap">Everything together</span></li>
-                  </ul>
-                </div>
-              </li>
-            </ul>
-            <p class="about-note fd-note"><strong>How this section is built.</strong> Federal bills, listed when its title names AI or is a close relative of it, come from GovInfo&rsquo;s bill-status data. Congressional Research Service provides summaries for federal bills where it has written one. State bills and their summaries come from Open States, which follows each legislature&rsquo;s record. Enforcement and case entries are chosen by the team and brief descriptions are pulled from the agency&rsquo;s or court&rsquo;s page.</p>
-          </section>
-        </div>
-        <div class="about-section about-closing">
-          <p class="about-credit">Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete.</p>
-          <p class="about-credit fd-contact">Questions or corrections? Email <a href="mailto:ideasteam@economicsecurityproject.org">ideasteam@economicsecurityproject.org</a>.</p>
         </div>
       </div>
 
@@ -3061,8 +3085,13 @@
 </main><!-- /app-layout -->
 
 <footer>
-  AI Tracker: Research and Policy ·
-  Economic Security Project
+  <div class="footer-in">
+    <div class="footer-text">
+      <p class="about-credit">Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete.</p>
+      <p class="about-credit fd-contact">Questions or corrections? Email <a href="mailto:ideasteam@economicsecurityproject.org">ideasteam@economicsecurityproject.org</a>.</p>
+    </div>
+    <img class="footer-logo" src="assets/esp-logo-beige.png" width="135" height="57" alt="Economic Security Project">
+  </div>
 </footer>
 
 
@@ -3159,8 +3188,8 @@
   }
 
   // The cards the Sheet's `policy map` tab marks archived (data/policy-map.js, generated by tools/policy_map.py; see docs/policy-doc-sync.md)
-  // are left out of the page altogether. The Landscape, its counts, the Links view and the dialogs all read POLICY_DATA, so taking them
-  // out here is enough: a card that points at one (pairsWith) simply has no link to it (the Links and Compare views skip an id they do not know), and a
+  // are left out of the page altogether. The Landscape, its counts, the Compare view and the dialogs all read POLICY_DATA, so taking them
+  // out here is enough: a card that points at one (pairsWith) simply has no link to it (the Compare view skips an id it does not know), and a
   // {{pol:}} token that names one degrades to plain text. An id that is not a card is ignored.
   if (typeof POLICY_MAP !== 'undefined' && POLICY_MAP && Array.isArray(POLICY_MAP.archived)) {
     for (let i = POLICY_DATA.length - 1; i >= 0; i--) if (POLICY_MAP.archived.indexOf(POLICY_DATA[i].id) >= 0) POLICY_DATA.splice(i, 1);
@@ -3379,6 +3408,9 @@
 
   function buildSourceRow(entry) {
     const when = new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+    // The date block at the left of the row (the owner's mockup, 2026-12-15): the month over the year. It is a picture of the date (aria-hidden); the date is still said in the byline, whose
+    // .src-when is visually hidden on the Papers list, so the sort tests and a screen reader read it there as before.
+    const monthShort = new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' });
     const row  = document.createElement('article');
     row.className = 'src-row';
     row.dataset.entryId = entry.id;
@@ -3388,11 +3420,12 @@
     row.innerHTML = `
       <div class="src-head">
         <h3 class="src-h"><button class="src-toggle" type="button" aria-expanded="false" aria-controls="srcBody-${entry.id}">
-          <span class="ui-chevron sm right" aria-hidden="true"></span>
+          <span class="src-date" aria-hidden="true"><span class="src-date-m">${monthShort}</span><span class="src-date-y">${entry.date.slice(0, 4)}</span></span>
           <span class="src-main">
             <span class="src-title">${entry.title}</span>
-            <span class="src-meta">${sourceByline(entry)} · ${when}</span>
+            <span class="src-meta">${sourceByline(entry)}<span class="src-when"> · ${when}</span></span>
           </span>
+          <span class="ui-chevron sm right" aria-hidden="true"></span>
         </button></h3>
         <a class="src-facts" href="#fact-bank/${entry.id}" hidden></a>
       </div>
@@ -3517,7 +3550,7 @@
 
   /* ── Policy Map ─────────────────────────────────────────────── */
   let polLevelFilter = 'all';
-  let polViewMode    = 'all';   // the Landscape's view: 'all', 'links' or 'compare' (buildPolicyView in 20-cite-export.js)
+  let polViewMode    = 'all';   // the Landscape's view: 'all' or 'compare' (buildPolicyView in 20-cite-export.js)
   let polShowView    = null;    // the switch's own function, set by buildPolicyView once it has drawn the switch: the router calls it to put the Landscape on a view for an address (#compare/<a>/<b>, 40-router.js). Null until then, and for good while the cards are hidden (policyCardsHidden)
 
   // APA-style citation: Author. (Year). Title. Organization.
@@ -3681,7 +3714,7 @@
     // The Map's area, not the phase and fine category the draft used to open with (dropped 2026-11-17, with the same two
     // labels under the dialog's title).
     if (area) md.push(`**Area:** ${area.label}`, '');
-    md.push(`*Draft prepared from AI Tracker: Research and Policy (${appURL('policy/' + p.id)})${p.docUpdated ? `. Last updated ${fmtD(p.docUpdated)}` : ''}.*`);
+    md.push(`*Draft prepared from Compass for the AI Economy (${appURL('policy/' + p.id)})${p.docUpdated ? `. Last updated ${fmtD(p.docUpdated)}` : ''}.*`);
     const section = (label, body) => { if (body) { md.push('', `## ${label}`, '', plain(body)); } };
     const listSection = (label, arr) => {
       if (Array.isArray(arr) && arr.length) {
@@ -3703,7 +3736,7 @@
     return md.join('\n');
   }
 
-  // Merged-category identity colors: the Map's rows, and the dots and stripes of the Compare and Links views (polCmpAreaColor).
+  // Merged-category identity colors: the Map's rows, and the dots and stripes of the Compare view (polCmpAreaColor).
   // Keys track MERGED_POLICY_CATEGORIES in tracker-data.js; a key that falls
   // out of sync degrades to var(--muted) grey rather than throwing, so it is
   // easy to miss. Gold is reserved for Mitigating Harms because that row
@@ -3719,8 +3752,8 @@
     const area = document.getElementById('policyArea');
 
     // Policy cards temporarily hidden (see policyCardsHidden in 00-state.js).
-    // Show a short notice instead of the All/Links/Compare content; flip the flag to
-    // restore. Placed at the single render entry so all three views are covered.
+    // Show a short notice instead of the All/Compare content; flip the flag to
+    // restore. Placed at the single render entry so both views are covered.
     if (policyCardsHidden) {
       if (area) area.innerHTML = '<p class="pol-hidden-note" style="padding:2.5rem 0;opacity:.75;">The policy cards are being updated and are temporarily unavailable.</p>';
       return;
@@ -3730,22 +3763,21 @@
     // .header-tab-desc, fed from TAB_DESCS.policy.
     if (!area.hasChildNodes()) {
 
-      // Links / Compare / All view switch, in that order since 2026-11-24 (the owner: "order the views like Links Compare All"); the Landscape still opens on All, the last of the three, and #policy is All.
+      // Compare / All view switch. The Landscape opens on All, the last of the two, and #policy is All. A third view, Links, stood first (the owner's order of 2026-11-24 was "Links Compare All") until 2026-12-15, when she
+      // asked for it to be removed (docs/adr/0012-links-view-removed.md).
       // All is the four area rows with every policy, a policy the team features carrying a "Featured" label on its tile
-      // (marked in the `featured` column of the Sheet's policy map tab, which reaches the page as data/policy-map.js); Links follows the links from one policy to the next: what works well with it on the
-      // left, what competes with it on the right (30-policy-links.js); Compare sets two policies side by side with a fight graphic and samples of what works well with each and what competes with it
-      // (30-policy-compare.js). The first view was called Map until 2026-11-19. There was a Featured view of its own for part of that day (the featured policies
+      // (marked in the `featured` column of the Sheet's policy map tab, which reaches the page as data/policy-map.js); Compare sets two policies side by side with a fight graphic and samples of what works well with each
+      // and what competes with it (30-policy-compare.js). The first view was called Map until 2026-11-19. There was a Featured view of its own for part of that day (the featured policies
       // alone, in the same rows); the owner replaced it the same day with the label, so a featured policy is seen where it sits among the others.
       const subToggle = document.createElement('div');
       subToggle.className = 'pol-subview-toggle';
       subToggle.setAttribute('role', 'group');
       subToggle.setAttribute('aria-label', 'Landscape view');
       subToggle.innerHTML = `
-        <button class="pol-subview-btn" id="polSubviewLinks" type="button" aria-pressed="false">Links</button>
         <button class="pol-subview-btn" id="polSubviewCompare" type="button" aria-pressed="false">Compare</button>
         <button class="pol-subview-btn active" id="polSubviewAll" type="button" aria-pressed="true">All</button>`;
-      // The switch and, beside it on the same row, the controls of the view showing (the owner, 2026-11-24: "Start from should be in line with the views", then the same for Compare's two menus). Each of Links and Compare has a
-      // room of its own for them (30-policy-links.js, 30-policy-compare.js), and only the room of the view that is showing is shown; All has none.
+      // The switch and, beside it on the same row, the controls of the view showing (the owner, 2026-11-24: "Start from should be in line with the views", then the same for Compare's two menus; the Links view's one menu was there too until 2026-12-15). Compare has a
+      // room of its own for them (30-policy-compare.js), shown only while Compare is showing; All has none.
       const subBar = document.createElement('div');
       subBar.className = 'pol-subview-bar';
       const makeSlot = (id, label) => {
@@ -3757,9 +3789,8 @@
         slot.hidden = true;
         return slot;
       };
-      const linksSlot = makeSlot('polLinksSlot', 'Choose a policy to start from'), compareSlot = makeSlot('polCmpSlot', 'Choose two policies to compare');
+      const compareSlot = makeSlot('polCmpSlot', 'Choose two policies to compare');
       subBar.appendChild(subToggle);
-      subBar.appendChild(linksSlot);
       subBar.appendChild(compareSlot);
       area.appendChild(subBar);
       // Compare's row is pinned under the top of the window (policy.css), so its live height is kept in --pol-bar-h for what is scrolled to the top to clear (the ring's scroll margin). offsetHeight is in the page's own
@@ -3780,7 +3811,7 @@
       // its own ESP-palette color (contrast-tuned across the set). Color
       // rides the header rule and each card's left stripe; label text stays
       // dark (--headline) for ADA contrast on the light background.
-      // (CAT_COLOR_VARS is now hoisted above buildPolicyView(), shared with Links.)
+      // (CAT_COLOR_VARS is now hoisted above buildPolicyView(), shared with Compare and the Brief.)
 
       // Reverse lookup: mergedCatId → array of original catIds
       const mergedToOriginal = {};
@@ -3799,7 +3830,7 @@
 
         policyAreasInOrder().forEach(([mcId, mcLabel]) => {
           const origCats = mergedToOriginal[mcId] || [];
-          // Alphabetical by title within the category.
+          // Alphabetical by title within the category (featured ones too: they were first for a few hours on 2026-12-15, and the owner took that back).
           const catPolicies = POLICY_DATA
             .filter(p => origCats.includes(p.category))
             .sort((a, b) => a.title.localeCompare(b.title));
@@ -3815,8 +3846,7 @@
           // The area's name is a heading (an h3 under the tab's h2), so a screen-reader user can move from area to area by heading; it was a plain div (the accessibility audit, 2026-12-09). policy.css keeps its look.
           head.innerHTML = `
             <h3 class="pol-cat-row-title">${mcLabel}</h3>
-            <div class="pol-cat-row-desc">${MERGED_CAT_DESCS[mcId] || ''}</div>
-            <div class="pol-cat-row-count">${catPolicies.length} polic${catPolicies.length===1?'y':'ies'}</div>`;
+            <div class="pol-cat-row-desc">${MERGED_CAT_DESCS[mcId] || ''}</div>`;
           row.appendChild(head);
 
           const cards = document.createElement('div');
@@ -3837,6 +3867,7 @@
             cards.appendChild(card);
           });
 
+          // Every area is open, with its policies listed under it: the policy count and the Show / Hide toggle were taken out at the owner's request, 2026-12-15.
           row.appendChild(cards);
           catRows.appendChild(row);
         });
@@ -3845,25 +3876,17 @@
 
       area.appendChild(catRows);
 
-      // Links sub-view — built lazily on first activation (see below).
-      const linksArea = document.createElement('div');
-      linksArea.className = 'pol-links-wrap';
-      linksArea.id = 'polLinksArea';
-      linksArea.style.display = 'none';
-      area.appendChild(linksArea);
-
-      // Compare view — built lazily on first activation too (renderPolicyCompare, 30-policy-compare.js).
+      // Compare view — built lazily on first activation (renderPolicyCompare, 30-policy-compare.js).
       const compareArea = document.createElement('div');
       compareArea.className = 'pol-cmp';
       compareArea.id = 'polCompareArea';
       compareArea.style.display = 'none';
       area.appendChild(compareArea);
 
-      // The view switch. polViewMode (10-policy-map.js) is the view showing: 'all', 'links' or 'compare'. The rows are drawn once and shown or hidden; Links
-      // and Compare build their own content the first time they are opened.
+      // The view switch. polViewMode (10-policy-map.js) is the view showing: 'all' or 'compare'. The rows are drawn once and shown or hidden; Compare
+      // builds its own content the first time it is opened.
       const viewButtons = {
         all: document.getElementById('polSubviewAll'),
-        links: document.getElementById('polSubviewLinks'),
         compare: document.getElementById('polSubviewCompare'),
       };
       const showView = mode => {
@@ -3874,20 +3897,14 @@
           btn.setAttribute('aria-pressed', m === mode ? 'true' : 'false');
         });
         catRows.style.display = mode === 'all' ? '' : 'none';
-        linksArea.style.display = mode === 'links' ? '' : 'none';
         compareArea.style.display = mode === 'compare' ? '' : 'none';
-        linksSlot.hidden = mode !== 'links';
         compareSlot.hidden = mode !== 'compare';
-        subBar.classList.toggle('is-pinned', mode === 'compare');   // Compare's row stays under the top of the window while its long rows are read (policy.css); the other two are short
-        if (mode === 'links') {
-          if (!linksArea.dataset.built) { linksArea.dataset.built = '1'; renderPolicyLinks(linksArea, linksSlot); }
-          else { polLinksLayout(); polLinksSyncBack(); }   // the lines are measured from where the tiles are, and the area was hidden while it last changed size; the Back pill follows the step the page is on now
-        }
+        subBar.classList.toggle('is-pinned', mode === 'compare');   // Compare's row stays under the top of the window while its long rows are read (policy.css); All is short
         if (mode === 'compare') {
           if (!compareArea.dataset.built) { compareArea.dataset.built = '1'; renderPolicyCompare(compareArea, compareSlot); }
-          else polCmpSyncBack();   // the step the page is on may have been made by the other view since (a move on Links), and then there is no earlier pair to go back to
+          else polCmpSyncBack();   // the Back pill follows the step the page is on now, which may not be the one the view was last drawn on
         }
-        // The address says what is on screen: Compare has one for the pair showing (#compare/<a>/<b>), All and Links are the tab's own (#policy). It is rewritten, not added to the history (setHash), and is left alone while the
+        // The address says what is on screen: Compare has one for the pair showing (#compare/<a>/<b>), All is the tab's own (#policy). It is rewritten, not added to the history (setHash), and is left alone while the
         // router is applying an address (it is that address, and the router writes the final one itself).
         setHash(currentRoute());
       };
@@ -3945,7 +3962,7 @@
     // links in its own text. A "How it interacts" section (the card's pairsWith and
     // competesWith as lists of cross-links, with their why text) sat between
     // Strengths/Risks and this one until the same day; the two fields stay in the
-    // data, because pairsWith and competesWith fill the Links view's two columns.
+    // data, because pairsWith and competesWith fill the Compare view's samples (and, until 2026-12-15, the Links view's two columns).
     const landscapeHTML = p.landscape ? `
       <div class="pol-modal-section">
         <div class="pol-modal-label">Precedents & landscape</div>
@@ -4019,14 +4036,14 @@
   })();
 
   /* ── Landscape: the Compare view ──────────────────────────────────────────────────────────────────────────────────
-     The Landscape's second view, between Links and All (2026-11-19, the owner: "a main view comparing policies with sample
+     The Landscape's other view, beside All (2026-11-19, the owner: "a main view comparing policies with sample
      complementary policies and sample conflicting policies" and "a fun graphic of the two policies fighting each other"). Two policies are
      set side by side: chosen in two menus, by clicking a sample under either one, or at random with the Randomize button. A ring above them says, with a picture and in words, whether the two are recorded as competing (competesWith), recorded as
      working well together (pairsWith) or neither, and the comparison under it sets the two out in the dialog's own words, with up to three of the
      policies each works well with and up to three that compete with it.
 
      Nothing here is made up. Complementary is each card's pairsWith, conflicting its competesWith, and every reason shown is the author's own
-     `why`, as written. A link written on one card only is read as a link between the two (the Links view reads it through this same index), so a policy's samples
+     `why`, as written. A link written on one card only is read as a link between the two, so a policy's samples
      are its own entries first, in the order they were written, then the policies that name it. There are no scores and no winner: the gloves
      picture "these two compete", they do not rank, and the reason for a competing pair says so; a pair that works well together is two hands shaking. Most pairs of policies have no recorded link at all
      (6 of the 435 pairs of 30 compete, 29 work well together, on 2026-11-19), and the view says so rather than staging a contest.
@@ -4049,14 +4066,14 @@
      * 2026-11-25, the owner: VS for policies that compete and + for policies that work well together (the handshake of 11-24 and the gloves are gone: marks only, the burst alone); the "Read the full
        policy" button under each policy is gone; and the blurb on why they compete (or work well together) is inside the Policy A and Policy B box, under both policies.
      * Back goes to the pair before, whichever way the pair was changed (a menu, a sample, Randomize): a sample replaces the other side and brings the new pair to the top, and there was no way back from that.
-     * 2026-11-24, the owner: the pills are in alphabetical order, Back, Copy Draft, Copy link, Print, Randomize, Refresh (the same order on the Links view, which has them all).
+     * 2026-11-24, the owner: the pills are in alphabetical order, Back, Copy Draft, Copy link, Print, Randomize, Refresh.
      * 2026-11-24, the owner: the row of the six competing pairs (a pill each) and the row that stepped through the 29 pairs that work well together (Previous, Pair 3 of 29, Next) were removed, and a Randomize
        button put beside Back and Copy link: it picks two different policies at random, every pair as likely as any other, so most picks have no recorded link and say so. A recorded pair is still one click away:
        a sample under either policy makes it the other side. Later the same day, a Refresh button beside it (the owner: "both Randomize and Refresh buttons on the Links view and the Compare view"), which takes the view
        back to the pair it opens on: the owner's word, read as "start over", since Randomize already is "show me another".
      * 2026-11-24, the owner: the two menus and the pills moved from a bar inside the view onto the row of the Landscape's switch (a slot beside it, 20-cite-export.js), "inline with the views", and then "the rest of the buttons ... in
-       line with the row across compare and link views", then "the policy selections should be before" the buttons: the menus come first and the pills after them, ending the row at the same place as on the Links row
-       (docs/adr/0010-landscape-switch-row-holds-view-controls.md).
+       line with the row across compare and link views", then "the policy selections should be before" the buttons: the menus come first and the pills after them, ending the row at the same place as the Links view's did,
+       until it was removed on 2026-12-15 (docs/adr/0010-landscape-switch-row-holds-view-controls.md, docs/adr/0012-links-view-removed.md).
        Copy Draft and Print (32-policy-draft.js) were added to the pills at her word, and take both policies, A then B. The row stays under the top of a wide window while the long rows are read (policy.css, .is-pinned).
      * A sample's name for a screen reader is "Compare A with B", with the author's reason as its description, not the whole paragraph read out as a name.
      * 2026-11-24, her "Yes, try it" to folding the long summaries on a phone (about 1,000px each there): a summary of more than 600 characters (29 of the 32 cards) is shown as its first seven
@@ -4308,7 +4325,7 @@
     // The two menus come first and the pills after them, the whole row on the switch's line where it fits (the owner, 2026-11-24: "the policy selections should be before" the buttons, after "make sure the rest of the buttons
     // are in line with the row across compare and link views"). The menus and the pills are the shared filter bar's (filterbar.css). The pills are in alphabetical order (the owner, 2026-11-24), Copy Draft and Print
     // (32-policy-draft.js) among them: Back, Copy Draft, Copy link, Print, Randomize, Refresh. They are one unit (.pol-subview-pills), and so are the two menus (.pol-subview-pick), so that where there is no room for all of it on
-    // the switch's line the pills drop together to a line of their own, under the menus. Where it does fit the menus take what the pills leave, so the pills end the row at the same place as on the Links row.
+    // the switch's line the pills drop together to a line of their own, under the menus. Where it does fit the menus take what the pills leave, so the pills end the row at the same place whatever the menus say.
     slot.innerHTML = `<div class="pol-subview-pick"><span class="ctl-pair"><label class="ctl-label" for="polCmpA">Policy A</label><select id="polCmpA">${opts}</select></span>`
       + `<span class="ctl-pair"><label class="ctl-label" for="polCmpB">Policy B</label><select id="polCmpB">${opts}</select></span></div>`
       + '<span class="pol-subview-pills"><button class="kw-pill" type="button" id="polCmpBack" disabled>Back</button>' + polDraftPill('copy', 'Cmp', 'Copy both policies as one Markdown primer draft')
@@ -4365,258 +4382,12 @@
     polCmpDraw();
     polCmpSyncBack();
   }
-  /* ── Landscape: the Links view ─────────────────────────────────────────────────────────────────────────────────────────────
-     The Landscape's second view, between All and Compare. Until 2026-11-24 it was a force-directed graph of every policy (a hand-rolled SVG layout, docs/adr/0002), and for one day before that a set of cards
-     of linked policies. The owner asked on 2026-11-24 for other ways to show how the policies link to one another, was shown four sketches (a board of tiles with lines between the linked ones, the four areas and
-     the links between them, this view, and every link as a row of words) and chose this one, in her own words: it "starts from one policy and lets you browse outward: compatible neighbours on the left,
-     competing ones on the right, with reasons below. Click any neighbour to move to it." docs/adr/0008-policy-links-view-follow-the-links.md has the reasoning.
-
-     One policy is in the middle. The policies that work well with it (pairsWith) are on the left and the policies that compete with it (competesWith) are on the right, each joined to it by a line, solid for
-     works well with and dashed for competes with, and the outline of a neighbour says the same (solid or dashed), so the two differ by shape and never by colour alone. Under them every neighbour comes again with the
-     authors' reasons in full. Clicking a neighbour, in a column or in the list, moves to it. The path above remembers where you have been: each earlier step is a pill that goes back to it, and stepping to the policy
-     you came from is a step back, not a loop. The menu starts a new path from any policy. The view opens on the policy with the most links (ties by title), worked out from the cards, so no policy is named in the
-     code and nobody has chosen which one is shown first. Where the three columns do not fit (a phone) they stack, in the same reading order, and the lines are not drawn.
-
-     Nothing here is made up. The links are read exactly as the Compare view reads them (polCmpIndex, 30-policy-compare.js: a link written on one card counts for both, and an id that is no policy, or one that
-     is archived, is nowhere), so the two views never disagree about what is linked. Every reason is the authors' own `why`, as written: one paragraph for each author when the two wrote different reasons. The
-     words are Compare's too (Works well with, Competes with, No recorded partners). A pair that two cards record as both partners and rivals is shown in both columns, because that is what the cards say; a test
-     fails if the data authors both, since it should be one or the other.
-
-     2026-11-24, the owner's "Yes, add it" to giving each policy its own address, as Compare has: the policy in the middle is the address, #links/<policy-id> (a policy's id is lower-case letters, digits and hyphens, so nothing
-     is escaped), a link opens the Links view on it (40-router.js), and each move the reader makes (a neighbour, a name in the list, a step of the path, the menu) adds ONE step to the browser's history, so Back and
-     Forward walk the path. The step remembers the whole path in history.state (an address alone, a link or a typed one, has no path to remember and starts one at its policy), which is also why a reload keeps it. A
-     Copy link pill on the menu's row copies the address, because inside the website's embed the page's own address is not the one in the address bar (docs/adr/0009-links-policy-addresses.md). A Back pill beside it
-     (the owner, 2026-11-24: "add a back button to the links view") is the browser's Back limited to the moves, as Compare's is: on only when the step the page is on was made by a move, naming the policy that move
-     left (the step remembers it, as Compare's remembers its pair); it undoes the last move whatever made it, which the path's pills (earlier steps of one walk) do not: a Randomize or a menu choice starts a new path.
-
-     Also among the pills, as on Compare's (the owner, 2026-11-24: "both Randomize and Refresh buttons on the Links view and the Compare view"): Randomize, a policy at random as the start of a new path, and Refresh, back
-     to the policy the view opens on, the one with the most links, with a new path. Refresh is the owner's word, read as "start over", since Randomize is "show me another".
-
-     The menu and the pills are not in the view but on the row of the Landscape's switch, in a slot beside it (20-cite-export.js; the owner, 2026-11-24: "Start from should be in line with the views"), the menu first and the pills
-     after it, the pills ending the row at the same place as on Compare's (docs/adr/0010-landscape-switch-row-holds-view-controls.md). The pills are in alphabetical order, the owner's rule: Back, Copy Draft, Copy link, Print,
-     Randomize, Refresh. Copy Draft and Print (32-policy-draft.js) take the policy in the middle. */
-  let polLinksTrail = [];                 // the policies visited, oldest first; the last is the one in the middle
-  const POL_LINKS_KEEP = 12;              // steps the path remembers
-  const POL_LINKS_SHOW = 5;               // steps of it the page shows (the latest)
-  const POL_LINKS_STACK_AT = 720;         // below this width of the stage the columns stack: the middle one is then under 230px, which is as narrow as a policy's name (20px) runs without breaking in five lines
-
-  // The policy with the most neighbours (partners and rivals, each counted once), ties by title: where the view opens.
-  function polLinksStart() {
-    const idx = polCmpIndex(), reach = p => new Set([...idx.partners(p.id, 'pair'), ...idx.partners(p.id, 'riv')]).size;
-    return POLICY_DATA.slice().sort((a, b) => reach(b) - reach(a) || a.title.localeCompare(b.title))[0].id;
-  }
-
-  // A neighbour as a tile: its title over its area, the area's colour as the dot before the title. A button, because it moves the view.
-  function polLinksTile(id, kind) {
-    const q = polCmpPolicy(id), area = policyAreaOf(q);
-    return `<button type="button" class="pol-links-tile pol-links-tile--${kind}" data-go="${escapeHTML(id)}" style="--cat-color:${polCmpAreaColor(q)}" aria-label="${escapeHTML(area ? q.title + ', ' + area.label : q.title)}">`
-      + `<span class="pol-links-tile-title">${escapeHTML(q.title)}</span>${area ? `<span class="pol-links-tile-area">${escapeHTML(area.label)}</span>` : ''}</button>`;
-  }
-
-  // Everything that depends on the policy in the middle, drawn from polLinksTrail. `moved` is a click on a neighbour or on a step of the path (not the menu: a keyboard user arrowing through the menu must keep
-  // it): the focus goes to the card, which the click had just taken it from, and the stage is brought into view if a click far down the page had left it behind.
-  function polLinksDraw(moved) {
-    const idx = polCmpIndex(), id = polLinksTrail[polLinksTrail.length - 1], p = polCmpPolicy(id), area = policyAreaOf(p);
-    const partners = idx.partners(id, 'pair'), rivals = idx.partners(id, 'riv'), titleOf = q => polCmpPolicy(q).title;
-    const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    document.getElementById('polLinksPick').value = id;
-
-    // The path: the latest steps, each earlier one a pill that goes back to it, the policy in the middle plain. When older steps are not shown the row begins with an ellipsis.
-    const shown = polLinksTrail.slice(-POL_LINKS_SHOW), first = polLinksTrail.length - shown.length;
-    document.getElementById('polLinksPath').innerHTML = '<span class="ctl-label kw-label">Path</span>' + (first ? '<span class="pol-links-sep" aria-hidden="true">&hellip; &rsaquo;</span>' : '')
-      + shown.map((q, k) => k === shown.length - 1
-        ? `<span class="pol-links-here" aria-current="step">${escapeHTML(titleOf(q))}</span>`
-        : `<button class="kw-pill" type="button" data-step="${first + k}">${escapeHTML(titleOf(q))}</button><span class="pol-links-sep" aria-hidden="true">&rsaquo;</span>`).join('');
-
-    // The two columns. A column with nothing in it says so, in Compare's words. Their labels and "Why they are linked" are level 3, as the policy's name in the middle is: they were level 4, so the outline went h2, h4
-    // (the left column comes first in the page), h3 and skipped a level (the accessibility audit, 2026-12-09).
-    const column = (kind, label, ids, none) => `<div class="pol-modal-label pol-links-hd" role="heading" aria-level="3">${label} &middot; ${ids.length}</div>`
-      + (ids.length ? ids.map(q => polLinksTile(q, kind)).join('') : `<p class="pol-links-none">${none}</p>`);
-    const left = document.getElementById('polLinksPartners'), right = document.getElementById('polLinksRivals');
-    left.setAttribute('aria-label', 'Works well with ' + p.title);
-    left.innerHTML = column('partner', 'Works well with', partners, 'No recorded partners.');
-    right.setAttribute('aria-label', 'Competes with ' + p.title);
-    right.innerHTML = column('rival', 'Competes with', rivals, 'No recorded competing policies.');
-
-    // The policy in the middle: its name and area, and the button that opens its dialog (the one way from here to the card's own words).
-    document.getElementById('polLinksMid').innerHTML = `<div class="pol-links-card" id="polLinksCard" tabindex="-1" style="--cat-color:${polCmpAreaColor(p)}"><h3 class="pol-links-name">${escapeHTML(p.title)}</h3>`
-      + `${area ? `<div class="pol-links-area">${escapeHTML(area.label)}</div>` : ''}<button type="button" class="pol-action-btn" data-open="${escapeHTML(id)}">Read the full policy</button></div>`;
-
-    // Why each neighbour is linked: the authors' reasons as written, a paragraph for each author (the same sentence once when both wrote it). The name is a button that moves there, as the tile is.
-    const row = (q, kind) => `<div class="pol-links-row pol-links-row--${kind === 'pair' ? 'partner' : 'rival'}" style="--cat-color:${polCmpAreaColor(polCmpPolicy(q))}">`
-      + `<div class="pol-links-row-name"><button type="button" class="pol-links-go" data-go="${escapeHTML(q)}">${escapeHTML(titleOf(q))}</button><span class="pol-links-kind">${kind === 'pair' ? 'works well with' : 'competes with'} this policy</span></div>`
-      + idx.whys(id, q, kind).map(w => `<p class="pol-links-text">${escapeHTML(w)}</p>`).join('') + '</div>';
-    const rows = partners.map(q => row(q, 'pair')).concat(rivals.map(q => row(q, 'riv')));
-    document.getElementById('polLinksWhy').innerHTML = rows.length
-      ? '<div class="pol-modal-label pol-links-rowlabel" role="heading" aria-level="3">Why they are linked</div>' + rows.join('')
-      : '<p class="pol-links-none pol-links-nolinks">No links are recorded for this policy.</p>';
-
-    // What a screen reader is told when the middle changes (the stage itself is not a live region: it is rewritten whole).
-    document.getElementById('polLinksStatus').textContent = moved ? `Showing ${p.title}. It works well with ${count(partners.length, 'policy', 'policies')} and competes with ${rivals.length}.` : '';
-
-    polLinksLayout();
-    if (moved) {
-      const card = document.getElementById('polLinksCard');
-      if (card && typeof card.focus === 'function') card.focus({ preventScroll: true });
-      polLinksReveal(document.getElementById('polLinksStage'));
-    }
-  }
-
-  // A step to a policy: onto the path, or off it when it is the policy the path came from (a step back, not a loop). `how` is 'start' for a new path from the menu.
-  function polLinksGo(id, how) {
-    if (!POLICY_DATA.some(p => p.id === id)) return;
-    const was = polLinksTrail.join('|'), here = polLinksTrail[polLinksTrail.length - 1], before = polLinksTrail[polLinksTrail.length - 2];
-    if (how === 'start') polLinksTrail = [id];
-    else if (id === before) polLinksTrail.pop();
-    else if (id !== here) polLinksTrail.push(id);
-    if (polLinksTrail.length > POL_LINKS_KEEP) polLinksTrail.shift();
-    if (polLinksTrail.join('|') !== was) polLinksCommit(how !== 'start', here);
-  }
-
-  // Every move the reader makes (a neighbour, a name in the list, a step of the path, the menu) comes through here once the path has been changed: the view is drawn, and the browser gets ONE step for it, at the policy's
-  // address, remembering the path, so that Back and Forward bring the path back with the policy.
-  function polLinksCommit(moved, before) {
-    polLinksDraw(moved);
-    // A browser that refuses the step (Safari limits how often a page may add one) must not break the view: it is drawn all the same, and only the address and Back are lost.
-    // When the policy is the same (the path shortened to it: Refresh while it is already in the middle, an earlier step that is the same policy), the address does not change: the step is rewritten, not added, because Back
-    // between two steps with one address fires no hashchange and would leave the view unchanged.
-    // The step remembers the path and the policy before it (`before`), for the Back pill; a rewritten step keeps the one it already had.
-    const target = '#' + polLinksRoute(), same = location.hash === target, old = history.state && history.state.polLinks;
-    const state = { polLinks: { trail: polLinksTrail.slice(), prev: same ? (old ? old.prev : null) : (before || null) } };
-    try { if (same) history.replaceState(state, '', target); else history.pushState(state, '', target); } catch (e) { /* no step: the view is still drawn */ }
-    polLinksSyncBack();
-  }
-
-  // The policy the browser's Back would go to: the one the step the page is on was made from. A step made by a move remembers it (polLinksCommit); the first step (a link, a reload, the view just opened) has none, and
-  // neither does one whose policy has since been archived, which is not gone back to from here.
-  function polLinksPrev() {
-    const s = history.state, prev = s && s.polLinks && s.polLinks.prev;
-    return typeof prev === 'string' && POLICY_DATA.some(p => p.id === prev) ? prev : null;
-  }
-  // The Back pill follows the step the page is on, so it is set after anything that changes the step (a move, an address) and not by the drawing of a policy, which happens before the step is made.
-  function polLinksSyncBack() {
-    const back = document.getElementById('polLinksBack'), prev = polLinksPrev();
-    if (!back) return;
-    back.disabled = !prev;
-    back.title = prev ? `Back to ${polCmpPolicy(prev).title}` : 'There is no earlier policy to go back to';
-  }
-  // The Back pill is the browser's Back, so the policies have one timeline; it is on only when polLinksPrev has a policy to go back to.
-  function polLinksBack() { if (polLinksPrev()) history.back(); }
-
-  // Randomize (the owner, 2026-11-24): a policy at random, other than the one in the middle, as the start of a new path (it is not a step along the links, so the path is not carried on). Every policy is as likely as any other.
-  function polLinksRandomize() {
-    const ids = POLICY_DATA.map(p => p.id), here = polLinksTrail[polLinksTrail.length - 1];
-    if (ids.length < 2) return;
-    let id;
-    do { id = ids[Math.floor(Math.random() * ids.length)]; } while (id === here);
-    polLinksGo(id, 'start');
-  }
-  // Refresh (the owner, 2026-11-24): back to where the view opens, the policy with the most links, with a new path; nothing happens when it is already there with no path behind it.
-  function polLinksRefresh() { polLinksGo(polLinksStart(), 'start'); }
-
-  // The address of the policy in the middle: #links/<policy-id>. Before the view has been built, with no policy chosen yet, it is #links.
-  function polLinksRoute() { return polLinksTrail.length ? 'links/' + polLinksTrail[polLinksTrail.length - 1] : 'links'; }
-
-  // The policy from an address (the router, 40-router.js: a link that was shared, a reload, or the browser's Back and Forward between the steps the reader's moves made). It has to be a policy on the page, or nothing changes and
-  // false comes back. The path comes from the step the page is on (history.state), when that step remembers a path that ends at this policy and every policy in it is still on the page; otherwise (a link, a typed address)
-  // the path starts at the policy. It draws if the view has been built, and never writes the address or adds a step, because the address is where the policy came from; the first build of the view takes the path as it is left here.
-  function polLinksSet(id) {
-    const live = x => typeof x === 'string' && POLICY_DATA.some(p => p.id === x);
-    if (!live(id)) return false;
-    const s = history.state, kept = s && s.polLinks && s.polLinks.trail;
-    polLinksTrail = Array.isArray(kept) && kept.length > 0 && kept.length <= POL_LINKS_KEEP && kept.every(live) && kept[kept.length - 1] === id ? kept.slice() : [id];
-    if (document.getElementById('polLinksStage')) { polLinksDraw(false); polLinksSyncBack(); }
-    return true;
-  }
-
-  // The lines, measured from where the tiles are: from each tile on the left to the card, and from the card to each tile on the right. Wide enough, the columns sit side by side and the lines are drawn;
-  // narrower, they stack and nothing is drawn, so the outline of a tile (solid or dashed) and the heading over its column are what say which is which. This runs when the middle changes, when the area is
-  // shown again (it is hidden while another view is on, and a hidden area measures nothing) and when the stage changes size.
-  function polLinksLayout() {
-    const stage = document.getElementById('polLinksStage'), svg = document.getElementById('polLinksLines'), card = document.getElementById('polLinksCard');
-    if (!stage || !svg || !card) return;
-    const W = stage.clientWidth, stacked = W < POL_LINKS_STACK_AT;
-    stage.classList.toggle('is-stacked', stacked);
-    if (stacked) { svg.innerHTML = ''; return; }
-    // A rect is in zoomed pixels (the page is zoomed, tokens.css) and the SVG is drawn in the stage's own, hence the division by the body zoom, as syncBarStack (00-state.js) does.
-    const zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
-    const base = stage.getBoundingClientRect(), c = card.getBoundingClientRect(), n = v => (v / zoom).toFixed(1);
-    const cl = c.left - base.left, cr = c.right - base.left, cy = c.top - base.top + c.height / 2;
-    svg.setAttribute('width', W);
-    svg.setAttribute('height', stage.clientHeight);
-    svg.innerHTML = [...stage.querySelectorAll('.pol-links-tile')].map(t => {
-      const b = t.getBoundingClientRect(), ty = b.top - base.top + b.height / 2;
-      if (t.classList.contains('pol-links-tile--rival')) {
-        const tx = b.left - base.left, m = (cr + tx) / 2;
-        return `<path class="pol-links-line pol-links-line--rival" d="M${n(cr)} ${n(cy)} C${n(m)} ${n(cy)} ${n(m)} ${n(ty)} ${n(tx)} ${n(ty)}"/>`;
-      }
-      const tx = b.right - base.left, m = (tx + cl) / 2;
-      return `<path class="pol-links-line pol-links-line--partner" d="M${n(tx)} ${n(ty)} C${n(m)} ${n(ty)} ${n(m)} ${n(cy)} ${n(cl)} ${n(cy)}"/>`;
-    }).join('');
-  }
-
-  // After a move, bring the stage into view if a click far down the page (a name in the list of reasons) left it above the window. Nothing moves when it is already near the top; scroll-margin-top
-  // (policy.css) leaves a little room above it, and a reader whose device asks for less motion gets no smooth scrolling.
-  function polLinksReveal(stage) {
-    if (!stage || typeof stage.scrollIntoView !== 'function') return;
-    const top = stage.getBoundingClientRect().top;
-    if (top >= 0 && top < window.innerHeight / 2) return;
-    const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-  }
-
-  // `slot` is the room beside the Landscape's switch (20-cite-export.js): the menu is on the switch's row, in line with the views, and not in the view under it (the owner, 2026-11-24).
-  function renderPolicyLinks(container, slot) {
-    container.innerHTML = '';
-    slot.innerHTML = '';
-    if (!POLICY_DATA.length) { container.innerHTML = '<p class="pol-links-empty">There are no policies to show.</p>'; return; }
-    if (!polLinksTrail.length) polLinksTrail = [polLinksStart()];   // an address may have named the policy already (polLinksSet)
-    // The menu and its label are the shared filter bar's, as Compare's are (filterbar.css); the path under the switch is the same bar's pills.
-    // The menu comes first and the pills after it, the whole row on the switch's line where it fits (the owner, 2026-11-24: "the policy selections should be before" the buttons, after "make sure the rest of the buttons are in
-    // line with the row across compare and link views"); the pills are in alphabetical order (the owner, 2026-11-24), Copy Draft and Print (32-policy-draft.js) among them: Back, Copy Draft, Copy link, Print, Randomize, Refresh.
-    slot.innerHTML = `<div class="pol-subview-pick"><span class="ctl-pair"><label class="ctl-label" for="polLinksPick">Start from</label><select id="polLinksPick">${polCmpOptions()}</select></span></div>`
-      + '<span class="pol-subview-pills"><button class="kw-pill" type="button" id="polLinksBack" disabled>Back</button>' + polDraftPill('copy', 'Links', 'Copy this policy as a Markdown primer draft')
-      + '<button class="kw-pill" type="button" id="polLinksCopy" title="Copy a link to this policy">Copy link</button>' + polDraftPill('print', 'Links', 'Print this policy, or save it as a PDF')
-      + '<button class="kw-pill" type="button" id="polLinksRandom" title="Go to a policy chosen at random">Randomize</button><button class="kw-pill" type="button" id="polLinksRefresh" title="Back to the policy this view opens on">Refresh</button></span>';
-    container.innerHTML = `
-      <div class="pol-links">
-        <div class="controls pol-links-trail"><div class="pill-row" id="polLinksPath" role="group" aria-label="Where you have been"></div></div>
-        <div class="pol-links-stage" id="polLinksStage">
-          <svg class="pol-links-lines" id="polLinksLines" aria-hidden="true" focusable="false"></svg>
-          <div class="pol-links-col" id="polLinksPartners" role="group"></div>
-          <div class="pol-links-mid" id="polLinksMid"></div>
-          <div class="pol-links-col" id="polLinksRivals" role="group"></div>
-        </div>
-        <div class="pol-links-why" id="polLinksWhy"></div>
-        <p class="sr-only" id="polLinksStatus" role="status"></p>
-      </div>`;
-    document.getElementById('polLinksPick').addEventListener('change', e => polLinksGo(e.target.value, 'start'));
-    document.getElementById('polLinksBack').addEventListener('click', polLinksBack);
-    document.getElementById('polLinksRandom').addEventListener('click', polLinksRandomize);
-    document.getElementById('polLinksRefresh').addEventListener('click', polLinksRefresh);
-    // The link is built from the page's own location (appURL, 20-cite-export.js), as the policy dialog's and Compare's Copy link are: inside the website's embed that is the dashboard's own address, which opens it on this policy.
-    document.getElementById('polLinksCopy').addEventListener('click', e => copyText(appURL(polLinksRoute()), e.currentTarget));
-    polDraftWire('Links', () => [polLinksTrail[polLinksTrail.length - 1]]);   // Copy Draft and Print take the policy in the middle
-    container.addEventListener('click', e => {
-      const hit = sel => (e.target.closest ? e.target.closest(sel) : null);
-      const open = hit('[data-open]');
-      if (open) { openPolModalById(open.dataset.open); return; }
-      const step = hit('[data-step]');
-      if (step) { const here = polLinksTrail[polLinksTrail.length - 1]; polLinksTrail = polLinksTrail.slice(0, +step.dataset.step + 1); polLinksCommit(true, here); return; }
-      const go = hit('[data-go]');
-      if (go) polLinksGo(go.dataset.go);
-    });
-    if (typeof ResizeObserver === 'function') new ResizeObserver(polLinksLayout).observe(document.getElementById('polLinksStage'));
-    window.addEventListener('resize', polLinksLayout);
-    polLinksDraw(false);
-    polLinksSyncBack();
-  }
   /* ── Landscape: Copy Draft and Print ──────────────────────────────────────────────────────────────────────────────────────────
-     Two buttons on the row of the Links view and of the Compare view (the owner, 2026-11-24: 'Add "Add", "Copy Draft", and "Print" buttons', on Links and Compare). They act on what is on screen: on Links the policy in the
-     middle, on Compare the two being compared, Policy A and then Policy B (once, when both menus say the same policy).
+     Two buttons on the row of the Compare view (the owner, 2026-11-24: 'Add "Add", "Copy Draft", and "Print" buttons', on Links and Compare; the Links view was removed on 2026-12-15). They act on what is on screen:
+     the two policies being compared, Policy A and then Policy B (once, when both menus say the same policy).
 
-     * Copy Draft copies them as one Markdown document: each policy as the dialog's own "Copy as draft" writes it (policyToMarkdown, 20-cite-export.js), a horizontal rule between two. On Links, with one policy, it
-       is exactly what that button copies.
+     * Copy Draft copies them as one Markdown document: each policy as the dialog's own "Copy as draft" writes it (policyToMarkdown, 20-cite-export.js), a horizontal rule between two. With one policy (both menus
+       saying the same), it is exactly what that button copies.
      * Print prints them, or saves them as a PDF: each policy from a page of its own, in the dialog's own words and type (the dialog's Print prints the one policy that is open; this prints the one or two on screen).
 
      An Add button, which put the policy on screen into a draft kept in the page, shared by the two views and counted beside the buttons, was built first, and the owner took it out again the same day ("remove the add button"). What is
@@ -4626,7 +4397,7 @@
      print sheet is hidden on the screen and shown only for printing (policy.css), when everything else on the page is hidden, as the dialog's Print does for the dialog. */
   const polDraftLive = id => typeof id === 'string' && POLICY_DATA.some(p => p.id === id);
 
-  // The two buttons, for a view to put in its own alphabetical place among its pills (Back, Copy Draft, Copy link, Print, Randomize, Refresh); `view` is the view's id prefix (polLinksCopyDraft, polCmpPrint) and
+  // The two buttons, for a view to put in its own alphabetical place among its pills (Back, Copy Draft, Copy link, Print, Randomize, Refresh); `view` is the view's id prefix (polCmpCopyDraft, polCmpPrint) and
   // `title` says what the button does there.
   function polDraftPill(kind, view, title) {
     return kind === 'copy'
@@ -4683,24 +4454,23 @@
   /* ── AGENDA: Becky Chao's brief ───────────────────────────────────────────────────────────────────────────────────
      The Brief tab (its view key and every internal name still say agenda; it was called Agenda until 2026-11-19) is an excerpt of "Ideas for Shared Economic Prosperity in the AI Transition" (Becky Chao, April 2026), drawn from
      data/agenda-data.js. That file's header says what in it is the brief's (the text and the sources, character for character,
-     less the cut it names) and what is ours (the short pathway names, the opening line an idea shows while closed, the "On the Landscape"
-     pointers). This script changes no word of it: text goes through escapeHTML and the three marks of the data's tiny markup
+     less the cut it names) and what is ours (the short pathway names, the opening line of an idea, the pointers). This script changes no word of it: text goes through escapeHTML and the three marks of the data's tiny markup
      (**bold**, *italic*, [^n] for footnote mark n) and nothing else, and the tests compare what the page shows with the data.
 
-     What a reader can do here, and why each is on the page:
-       - Open an idea. The brief is long, so each idea is an accordion row that shows its title and its own first sentence
-         while closed. There is no expand-all control (the owner had it taken out, 2026-11-19), so, as in any accordion, closed
-         text is out of reach of the browser's find-in-page until it is opened.
-       - Be sent to a part of it: every section has an address (#brief/<id>: a pathway, an idea or
-         sources), so one can be linked to or opened in a new tab; the router opens the idea if it is one and scrolls there, and a
-         plain click on an in-page link (a source drawer's "All sources") scrolls and rewrites the address bar in place
-         (replaceState), as the rest of the app does, instead of piling up history. There is no nav of them: with the ideas
-         closed the page is short, and the other reading page (About) has none. A bar of jump pills was built here on 2026-11-19
-         and taken out the same day, when the owner asked whether a nav was needed at all.
+     What the page is (the owner's mockup, 2026-12-15, read in from prototypes/brief-redesign.html), and why:
+       - Each pathway is a shaded band (the About page's .fd-band look) with a mark of its own beside its title, and each idea in it is a
+         tile (the About page's .fd-tile look), stacked. A tile shows the idea's title and the first paragraph of the brief's text for it,
+         whole, with its opening sentence (the data's `lede`) set a little heavier. The rest of an idea's text is not on the page: the owner chose
+         that on 2026-12-15 ("just use the argument"), to be shown to the brief's author first. There are no accordions for ideas any more, and no
+         overview row, no open-all link and no "On the Landscape" pointers; the pill under each idea, "Explore the Policy Landscape", is a plain
+         link to the Landscape (#policy), so that the policies are the Landscape's to show and are not set beside the brief's words as ours.
+       - Be sent to a part of it: every section has an address (#brief/<id>: a pathway, an idea or sources), so one can be linked to or opened
+         in a new tab; the router scrolls there, and focuses and marks an idea. A plain click on an in-page link (a source drawer's "All sources")
+         scrolls and rewrites the address bar in place (replaceState), as the rest of the app does, instead of piling up history.
        - See a source without leaving the sentence: a footnote number is a button that opens that note in a drawer right under
          its paragraph (not a floating tooltip, which cannot be reached by keyboard or tapped reliably on a phone). One drawer is
-         open at a time; Escape closes it. The Sources list at the end holds all of them, each with a link back to its passage.
-       - Open a policy card from the Landscape that covers the same ground (the dialog opens over this page).
+         open at a time; Escape closes it. The Sources list at the end (the one accordion left) holds all of them, each with a link back to its passage;
+         a note that cites a passage that is not shown has no link back (its number is not in the page).
 
      Drawn once, on first open (setView calls buildAgenda); every name here starts ag or agenda because the whole app shares one
      scope. The router's #brief/<id> route calls agendaGo; the masthead's standfirst is agendaMasthead (TAB_DESCS.agenda). */
@@ -4722,17 +4492,13 @@
   function agendaMasthead() {
     const a = agData();
     if (!a) return 'Coming soon.';
-    const when = agWhen(a);
-    return `Pulled from ${a.author}\u2019s${when ? ' ' + when : ''} brief, ${a.title}, below are ${spellNumber(a.pathways.length)} pathways, from modernizing the social contract to mitigating AI\u2019s role in exacerbating the affordability crisis. `
-      + 'Open an idea to read it, and any footnote number to see its source.';
+    return `${a.title} details ${spellNumber(a.pathways.length)} pathways, from modernizing the social contract to mitigating AI\u2019s role in exacerbating the affordability crisis.`;
   }
   function agendaMastheadHTML() {
     const a = agData();
     if (!a) return 'Coming soon.';
-    const when = agWhen(a);
     const title = a.url ? `<a href="${escapeHTML(a.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(a.title)}</a>` : escapeHTML(a.title);
-    return `Pulled from ${escapeHTML(a.author)}&rsquo;s${when ? ' ' + escapeHTML(when) : ''} brief, ${title}, below are ${spellNumber(a.pathways.length)} pathways, from modernizing the social contract to mitigating AI&rsquo;s role in exacerbating the affordability crisis. `
-      + 'Open an idea to read it, and any footnote number to see its source.';
+    return `${title} details ${spellNumber(a.pathways.length)} pathways, from modernizing the social contract to mitigating AI&rsquo;s role in exacerbating the affordability crisis.`;
   }
 
   // ── the data's markup → HTML ───────────────────────────────────────────────
@@ -4755,52 +4521,66 @@
   // Each pathway wears the colour of the Landscape area it is: the Landscape's four rows are these four pathways, in this order (see the note on .pol-cat-rows).
   const agColor = areaId => (typeof CAT_COLOR_VARS !== 'undefined' && CAT_COLOR_VARS[areaId]) || 'var(--muted)';
 
-  // "On the Landscape": the policy cards that cover the same ground, as buttons that open the card. A card that is gone (archived, renamed) is left out, and a row with none is not drawn.
-  function agRelatedHTML(ids) {
-    const cards = (ids || []).map(id => POLICY_DATA.find(p => p.id === id)).filter(Boolean);
-    if (!cards.length) return '';
-    return '<div class="ag-related"><span class="ag-kicker">On the Landscape</span><span class="ag-pols">'
-      + cards.map(p => {
-        const area = policyAreaOf(p);
-        return `<button type="button" class="ag-pol" data-pol="${escapeHTML(p.id)}" style="--cat-color:${area ? agColor(area.id) : 'var(--muted)'}"><span class="ag-dot" aria-hidden="true"></span>${escapeHTML(p.title)}</button>`;
-      }).join('')
-      + '</span></div>';
+  // One mark per pathway (ours, not the brief's; the owner's mockup, 2026-12-15): a navy line on a 64 grid with a light tint, in the order of the pathways' ids. Decorative, so hidden from screen readers.
+  const agSvg = inner => `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">${inner}</svg>`;
+  const AG_GLYPH = {
+    'social-contract': agSvg('<path class="ag-gf" d="M8 33a24 22 0 0 1 48 0q-4-5-8-0.500-4-5-8 0-4-5-8 0-4-5-8 0-4-5-8 0.500z"/><path d="M32 12V8M32 33v17a5 5 0 0 1-10 0"/>'),
+    workers: agSvg('<circle class="ag-gf" cx="23" cy="22" r="7"/><path d="M9 52c0-9 6-15 14-15s14 6 14 15"/><circle class="ag-gf" cx="43" cy="25" r="6"/><path d="M38 38c1.6-.7 3.3-1 5-1 8 0 13 5.5 13 14.500"/>'),
+    markets: agSvg('<path d="M32 10v40M20 54h24M12 20h40"/><path d="M12 20L5 36M12 20l7 16M52 20l-7 16M52 20l7 16"/><path class="ag-gf" d="M5 36a7 7 0 0 0 14 0zM45 36a7 7 0 0 0 14 0z"/>'),
+    affordability: agSvg('<path class="ag-gf" d="M15 27L32 14l17 13v27H15z"/><path d="M9 30L32 11l23 19"/><path d="M27 54V40h10v14"/>')
+  };
+  // An idea shows its first block, which is a paragraph in all eight. When it opens with the idea's `lede` (it does: the lede is its first sentence, character for character, the data's tests check that), that sentence is wrapped
+  // so that it can be set heavier; the words and their order are the brief's, split in two spans and nothing else. The rest of the idea's blocks (more paragraphs, the first idea's four emerging ideas) are not drawn: see the header.
+  function agFirstHTML(idea) {
+    const b = idea.blocks[0];
+    if (!b || !b.p) return '';
+    if (idea.lede && b.p.startsWith(idea.lede)) return `<p class="ag-p"><span class="ag-leadin">${agInline(idea.lede)}</span>${agInline(b.p.slice(idea.lede.length))}</p>`;
+    return `<p class="ag-p">${agInline(b.p)}</p>`;
   }
-  function agBlocksHTML(blocks) {
-    return blocks.map(b => {
-      if (b.p) return `<p class="ag-p">${agInline(b.p)}</p>`;
-      if (b.list) {
-        return '<ul class="ag-list">' + b.list.map(it =>
-          `<li class="ag-li"><p class="ag-li-text"><strong class="ag-lead">${escapeHTML(it.lead)}</strong> ${agInline(it.text)}</p>${agRelatedHTML(it.related)}</li>`).join('') + '</ul>';
-      }
-      return '';
-    }).join('');
-  }
+  // The idea is a tile (tabindex -1 so that a link to it can put focus there). Its pill goes to the Landscape and says which idea it was pressed under, in its name, so that eight identical links are told apart.
   function agIdeaHTML(idea) {
     const id = escapeHTML(idea.id);
-    return `<article class="ag-idea" id="ag-${id}" data-ag="${id}" data-ag-kind="idea">`
-      + `<h3 class="ag-idea-h"><button type="button" class="ag-idea-btn" aria-expanded="false" aria-controls="ag-${id}-body">`
-      + `<span class="ag-idea-text"><span class="ag-idea-title">${escapeHTML(idea.title)}</span><span class="ag-idea-lede">${escapeHTML(idea.lede)}</span></span>`
-      + '<span class="ui-chevron ag-chev" aria-hidden="true"></span></button></h3>'
-      + `<div class="ag-idea-body" id="ag-${id}-body" hidden>${agBlocksHTML(idea.blocks)}${agRelatedHTML(idea.related)}</div></article>`;
+    return `<article class="ag-tile" id="ag-${id}" data-ag="${id}" data-ag-kind="idea" tabindex="-1" aria-labelledby="ag-${id}-h">`
+      + `<h3 class="ag-tile-title" id="ag-${id}-h">${escapeHTML(idea.title)}</h3>${agFirstHTML(idea)}`
+      + `<a class="ag-explore" href="#policy" aria-label="Explore the Policy Landscape: ${escapeHTML(idea.title)}">Explore the Policy Landscape <span aria-hidden="true">&rarr;</span></a></article>`;
   }
-  function agPathwayHTML(p, k) {
+  function agPathwayHTML(p) {
     const id = escapeHTML(p.id);
     return `<section class="ag-section ag-pathway" id="ag-${id}" data-ag="${id}" style="--cat-color:${agColor(p.area)}" aria-labelledby="ag-${id}-h">`
-      + `<h2 class="ag-h" id="ag-${id}-h"><span class="ag-num" aria-hidden="true">${k + 1}</span><span>${escapeHTML(p.title)}</span></h2>`
+      + `<div class="ag-pw-head"><span class="ag-glyph" aria-hidden="true">${AG_GLYPH[p.id] || ''}</span><h2 class="ag-h" id="ag-${id}-h"><span>${escapeHTML(p.title)}</span></h2></div>`
       + `<div class="ag-ideas">${p.ideas.map(agIdeaHTML).join('')}</div></section>`;
   }
   // The Sources list is one more accordion row, so the end of a long page does not open on 57 paragraphs of citations.
   function agSourcesHTML(a) {
     const nums = Object.keys(a.notes).map(Number).sort((x, y) => x - y);
+    // A note's "See in the text" is drawn only if the passage that cites it is on the page (a tile shows its first paragraph only).
+    const shown = new Set(); a.pathways.forEach(p => p.ideas.forEach(i => { const b = i.blocks[0]; if (b && b.p) (b.p.match(/\[\^(\d+)\]/g) || []).forEach(m => shown.add(+m.slice(2, -1))); }));
     const items = nums.map(n => `<li class="ag-note" id="ag-note-${n}"><span class="ag-note-n" aria-hidden="true">${n}</span><div class="ag-note-main">`
-      + `<div class="ag-note-text">${agNote(a.notes[n])}</div><button type="button" class="ag-back" data-note="${n}" aria-label="See source ${n} in the text">See in the text</button></div></li>`).join('');
+      + `<div class="ag-note-text">${agNote(a.notes[n])}</div>${shown.has(n) ? `<button type="button" class="ag-back" data-note="${n}" aria-label="See source ${n} in the text">See in the text</button>` : ''}</div></li>`).join('');
     return '<section class="ag-section" id="ag-sources" data-ag="sources" aria-labelledby="ag-sources-h"><h2 class="ag-h" id="ag-sources-h">Sources</h2>'
       + '<article class="ag-idea ag-sources-card" id="ag-sources-card" data-ag-kind="sources">'
       + '<h3 class="ag-idea-h"><button type="button" class="ag-idea-btn" aria-expanded="false" aria-controls="ag-sources-body">'
       + `<span class="ag-idea-text"><span class="ag-idea-title">All ${nums.length} sources</span><span class="ag-idea-lede">Every footnote in the brief, in order. Each one links back to the passage that cites it.</span></span>`
       + '<span class="ui-chevron ag-chev" aria-hidden="true"></span></button></h3>'
       + `<div class="ag-idea-body" id="ag-sources-body" hidden><ol class="ag-notes" role="list">${items}</ol></div></article></section>`;
+  }
+  // The sticky pathway switcher: one pill per pathway (its icon and short label), each a link to #brief/<id> that agClick sends through agendaGo. It stays under the top bar while the page scrolls,
+  // and agSpy marks the pathway being read with aria-current, so the reader always knows where they are and can jump without scrolling back.
+  function agSwitchHTML(a) {
+    return '<nav class="ag-switch" id="agSwitch" aria-label="Pathways">' + a.pathways.map(p => {
+      const id = escapeHTML(p.id);
+      return `<a class="ag-switch-pill ag-go" href="#brief/${id}" data-go="${id}"><span class="ag-switch-ico" aria-hidden="true">${AG_GLYPH[p.id] || ''}</span><span>${escapeHTML(p.title)}</span></a>`;
+    }).join('') + '</nav>';
+  }
+  function agSpy() {
+    const root = document.getElementById('agendaRoot');
+    if (!root || !agBuilt) return;
+    const bar = root.querySelector('#agSwitch'), secs = [...root.querySelectorAll('.ag-pathway')];
+    if (!bar || !secs.length) return;
+    const line = bar.getBoundingClientRect().bottom + 24;
+    let cur = null;
+    secs.forEach(sec => { if (sec.getBoundingClientRect().top <= line) cur = sec.dataset.ag; });
+    bar.querySelectorAll('.ag-switch-pill').forEach(a => { if (a.dataset.go === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   }
   function buildAgenda() {
     const root = document.getElementById('agendaRoot');
@@ -4809,9 +4589,11 @@
     const a = agData();
     if (!a) return;                       // the note in the markup stays
     agBuilt = true;
-    root.innerHTML = '<div class="ag-body">' + a.pathways.map(agPathwayHTML).join('') + agSourcesHTML(a) + '</div>';
+    root.innerHTML = '<div class="ag-body">' + agSwitchHTML(a) + a.pathways.map(agPathwayHTML).join('') + agSourcesHTML(a) + '</div>';
     root.addEventListener('click', agClick);
     root.addEventListener('keydown', agKey);
+    window.addEventListener('scroll', agSpy, { passive: true });
+    agSpy();
   }
 
   // ── doing things ───────────────────────────────────────────────────────────
@@ -4865,12 +4647,10 @@
     ref.setAttribute('aria-expanded', 'true');
     ref.setAttribute('aria-controls', box.id);
   }
-  // From the Sources list back to the passage: open its idea, open the source, bring the paragraph into view and mark it for a moment.
+  // From the Sources list back to the passage: open the source, bring the paragraph into view and mark it for a moment.
   function agShowRef(n) {
     const ref = document.querySelector('#agendaRoot .ag-ref[data-note="' + n + '"]');
     if (!ref) return;
-    const art = ref.closest('.ag-idea');
-    if (art) agSetOpen(art, true);
     agCloseSources();
     agToggleSource(ref);
     const block = ref.closest('.ag-p, .ag-li-text') || ref;
@@ -4887,13 +4667,14 @@
     const root = document.getElementById('agendaRoot');
     const el = agBuilt && root.querySelector('[data-ag="' + id + '"]');
     if (!el) return '';
-    if (el.dataset.agKind === 'idea') agSetOpen(el, true);
     if (id === 'sources') agSetOpen(root.querySelector('#ag-sources-card'), true);
     agScrollTo(el, 'start');
+    if (el.dataset.agKind === 'idea') { el.focus({ preventScroll: true }); agFlash(el); }   // an idea is always drawn: the link scrolls to it, puts focus there and marks it for a moment
     if (!(opts && opts.quiet)) history.replaceState(null, '', '#brief/' + id);
     return id;
   }
 
+  const root0 = () => document.getElementById('agendaRoot');
   function agClick(e) {
     const t = e.target;
     const go = t.closest('.ag-go');
@@ -4913,12 +4694,10 @@
       if (ref2) ref2.focus();
       return;
     }
-    const head = t.closest('.ag-idea-btn');
+    const head = t.closest('.ag-idea-btn');          // the Sources row is the only accordion left
     if (head) { const art = head.closest('.ag-idea'); agSetOpen(art, !art.classList.contains('is-open')); return; }
-    const pol = t.closest('.ag-pol');
-    if (pol) { openPolModalById(pol.dataset.pol); return; }
     const back = t.closest('.ag-back');
-    if (back) agShowRef(+back.dataset.note);
+    if (back) { agShowRef(+back.dataset.note); return; }
   }
   function agKey(e) {
     if (e.key !== 'Escape') return;
@@ -4937,23 +4716,23 @@
                                                    (#all, #legislation, #orders and #enforcement are the four sections of the one Government action tab; #cases, the address of Cases before 2026-12-09, is an alias of #enforcement)
                                                    (#sources, #research and #changelog are retired
                                                    aliases of #papers, and #solutions of #policy)
-       #policy/<policy-id> #entry/<entry-id> #fact-bank/<paper-id> #orders/<place> #enforcement/<place> (and #cases/<place>, which lands on #enforcement/<place>) #all/topic/<topic-id> #brief/<section> #links #links/<policy-id> #compare #compare/<policy-a>/<policy-b>
+       #policy/<policy-id> #entry/<entry-id> #fact-bank/<paper-id> #orders/<place> #enforcement/<place> (and #cases/<place>, which lands on #enforcement/<place>) #all/topic/<topic-id> #brief/<section> #compare #compare/<policy-a>/<policy-b>
                                                ... parameterised (a place is federal, states (every state at once) or a state's name: #enforcement/texas; #all/topic/bias is All with that one topic chip pressed and nothing else
                                                    chosen, the link a policy card's Government action section gives (65-policy-gov.js), and an id that is no topic opens All as #all; a section of the Brief is a pathway, an idea
                                                    or sources: #brief/workers; the tab was called Agenda until 2026-11-19, and #agenda and #agenda/<section> still land on it;
                                                    the Landscape's Compare view is #compare/<policy-a>/<policy-b>, two policies' ids with A on the left, and #compare on the pair it opens with:
-                                                   two ids that are not both policies on the page open Compare on that first pair, with the address rewritten; its Links view is #links/<policy-id>, the policy
-                                                   in the middle, and #links on the policy it opens with (an id that is no policy on the page opens it there, with the address rewritten); #policy is the Landscape on All)
+                                                   two ids that are not both policies on the page open Compare on that first pair, with the address rewritten; #policy is the Landscape on All; the Landscape's
+                                                   Links view, removed on 2026-12-15, had #links and #links/<policy-id>, which still land on the Landscape on All, with the address rewritten to #policy)
      Anything else falls through to About, including the retired #tracker,
      #tracker/<tab>, #job-displacement, #adoption, #themes and #theme/<id>
      routes (Data Tracker + Job Displacement removed 2026-08).
 
      The address bar tracks navigation with replaceState (no history spam);
-     hashchange handles pasted links and back/forward. The two exceptions are a change of the pair in Compare (polCmpGo in
-     30-policy-compare.js) and a move to another policy in Links (polLinksCommit in 30-policy-links.js): each adds ONE history step, so the browser's Back and
-     Forward walk through the pairs, or the path, the reader looked at (docs/adr/0007-compare-pair-addresses-push-history.md, docs/adr/0009-links-policy-addresses.md). A Compare
-     step remembers the pair before it in history.state, which the Back pill reads, and a Links step remembers the whole path, which the address restores, so
-     setHash and the Compare and Links rewrites below keep the state of the step they rewrite instead of nulling it.
+     hashchange handles pasted links and back/forward. The one exception is a change of the pair in Compare (polCmpGo in
+     30-policy-compare.js): it adds ONE history step, so the browser's Back and Forward walk through the pairs the reader looked at
+     (docs/adr/0007-compare-pair-addresses-push-history.md; the Links view's moves did the same, as steps of a path, until it was removed on 2026-12-15: docs/adr/0009-links-policy-addresses.md,
+     docs/adr/0012-links-view-removed.md). A Compare step remembers the pair before it in history.state, which the Back pill reads, so
+     setHash and the Compare rewrite below keep the state of the step they rewrite instead of nulling it.
 
      Ordering note: this file runs before the render layer is defined and refers
      to it. That is safe because everything here is a
@@ -5021,10 +4800,8 @@
   function currentRoute() {
     // The address of Executive orders and of Enforcement and cases carries the place they are showing, which they share with Legislation (enfRoute in 55-enforcement.js).
     if (enfIsList()) return enfRoute();
-    // The Landscape on Compare carries the pair on screen (polCmpRoute in 30-policy-compare.js); its other two views are the tab's own address.
+    // The Landscape on Compare carries the pair on screen (polCmpRoute in 30-policy-compare.js); its other view, All, is the tab's own address.
     if (activeView === 'policy' && polViewMode === 'compare') return polCmpRoute();
-    // ... and on Links the policy in the middle (polLinksRoute in 30-policy-links.js).
-    if (activeView === 'policy' && polViewMode === 'links') return polLinksRoute();
     // ... and All names the one topic chosen, if exactly one is (govAllRoute in 60-legislation.js): #all/topic/bias.
     if (activeView === 'all') return govAllRoute();
     return ROUTE_FOR_VIEW[activeView] || 'about';
@@ -5090,16 +4867,12 @@
         if (location.hash !== target) history.replaceState(history.state, '', target);
         return true;
       }
-      // The Landscape on Links, on a policy: a link that was shared, a reload, or the browser's Back and Forward between the steps the reader's moves made (polLinksCommit adds them). As Compare's, but with one id: the view is
-      // built here the first time, on the policy the address names, with the path its step remembers (polLinksSet reads history.state) or a new one. An id that is no policy on the page (mistyped, stale, or archived since), or none at
-      // all (#links), leaves the policy that is on screen, which is the one with the most links on a first visit, and the address is rewritten to say so. Nothing is added to the history, and nothing from the address reaches
-      // the page but an id that was found in POLICY_DATA.
+      // The Landscape's Links view was taken out on 2026-12-15 (docs/adr/0012-links-view-removed.md). Its addresses, #links and #links/<policy-id>, are in links that were shared, so they land on the Landscape on All, and the
+      // address bar is rewritten to say so (setHash is off while a route is applied, so it is written here). Nothing from the address reaches the page.
       if (head === 'links') {
         setView('policy');
-        polLinksSet(tail);
-        if (polShowView) polShowView('links');
-        const target = '#' + currentRoute();
-        if (location.hash !== target) history.replaceState(history.state, '', target);
+        showPolicyAll();
+        history.replaceState(null, '', '#' + ROUTE_FOR_VIEW.policy);
         return true;
       }
       if (head === 'policy' && tail && POLICY_DATA.some(pl => pl.id === tail)) {
@@ -6754,7 +6527,7 @@
   const FD_LINES = {
     factBank:    { group: 'facts',  data: fdFacts,  text: f => `${fdCount(f.n, 'fact')} from ${fdCount(f.sources, 'paper')}` },
     papersCount: { group: 'static', data: fdPapers, text: p => fdCount(p.n, 'paper') },
-    brief:       { group: 'static', data: fdBrief,  text: b => `${b.author}\u2019s${b.when ? ' ' + b.when : ''} brief: ${fdCount(b.pathways.length, 'pathway')}, ${fdCount(b.ideas, 'idea')}` },
+    brief:       { group: 'static', data: fdBrief,  text: b => `Ideas for shared economic prosperity: ${fdCount(b.pathways.length, 'pathway')}, ${fdCount(b.ideas, 'idea')}` },
     landscape:   { group: 'static', data: fdAreas,  text: a => `${fdCount(a.policies, 'policy', 'policies')} in ${fdCount(a.areas, 'area')}` },
     legislation: { group: 'bills',  data: fdBills,  text: b => fdCount(b.n, 'bill') + fdSince(', read ', b.read) },
     orders:      { group: 'static', data: fdOrders, text: o => fdCount(o.n, 'executive order') + fdSince(', read through ', o.through) },
@@ -7124,7 +6897,7 @@
         return `Policy interventions grouped into ${spellNumber(c.areas)} policy areas, listed alphabetically within each. Click any policy for rationale, precedents, and supporting research.`;
       },
     },
-    about: { lede: 'Welcome to our AI dashboard.', text: 'How this tracker is structured and how to use it.' },
+    about: { lede: 'Compass for the AI Economy tracks research, policy ideas and government action on AI.', text: 'How this site is structured and how to use it.' },
     // The Brief tab (the key is still agenda; the tab was called Agenda until 2026-11-19), first in the Policy group: Becky Chao's April 2026 brief (data/agenda-data.js, drawn by 35-agenda.js). The question is the brief's own aim (its words: AI "built to benefit all Americans, not just a select few"); it
     // was "What is our policy agenda?" until 2026-11-19, when the owner asked for a question and a blurb that suit the content. The standfirst names the brief and counts its pathways from the data (agendaMasthead), so it
     // cannot go stale; it says "Coming soon." only if that file did not load.
