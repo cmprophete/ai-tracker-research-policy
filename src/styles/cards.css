@@ -146,7 +146,7 @@
   .src-para { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text); text-wrap: pretty; }
   .src-take {
     margin-top: 12px; padding: 9px 14px;
-    background: var(--beige); border-left: 3px solid var(--green); border-radius: 0 var(--r-card) var(--r-card) 0;
+    background: var(--beige); border-radius: var(--r-card);   /* no green stripe (the owner, 2026-12-16) */
   }
   .src-take .src-para { margin: 0; font-size: 13px; line-height: 1.55; }
   .src-take-label {
@@ -167,20 +167,10 @@
     content: ""; position: absolute; left: 2px; top: 0.6em;
     width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.7;
   }
-  /* The source's details (category, methodology, region) are a row of pills between the text and the two buttons (a child of .src-body, so the body's gap spaces it). They are
-     the Fact Bank's pills value for value (#factBankArea .chip in policy.css: Haas Grotesk 11px/500, the micro-tag
-     radius, 2.5px 9px of padding), and like those they carry no visible label. The category is tinted green, as a
-     fact's topic pills are; the other two are plain, as its evidence-type pill is. Each pill says what it is in a
-     tooltip and to a screen reader (see sourceDetailsHTML). The row wraps by pill, so on a phone a pill is never
-     split. The date is not here: the byline above already says it. */
-  .src-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .src-chip {
-    display: inline-flex; align-items: center;
-    font-family: var(--grot); font-size: 11px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.6;
-    border-radius: var(--r-tag); padding: 2.5px 9px;
-    background: var(--beige); border: 1px solid var(--divider); color: var(--text);
-  }
-  .src-chip-cat { background: rgba(112,173,143,0.16); border-color: rgba(112,173,143,0.55); color: var(--headline); }
+  /* The source's methodology and region are one plain line under the byline (the owner, 2026-12-16; they were three pills above the buttons). The category is not shown: the filter bar says it. */
+  .src-kind { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text); }
+  .src-draft-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--text); }
+  .src-draft-note[hidden] { display: none; }
   /* The row's two buttons, Open source and Copy summary + citation, run along the bottom of the open row in one
      line. They are the Fact Bank's buttons (.act-btn in policy.css), value for value: Haas Grotesk 12px semibold,
      4px 12px of padding, a navy fill on hover, green once copied. */
@@ -188,6 +178,15 @@
   .src-actions .cite-act { padding: 4px 12px; font-family: var(--grot); letter-spacing: 0.02em; }
   .src-actions .cite-act:hover { color: var(--beige); }
   .src-actions .cite-act.copied { background: var(--green); border-color: var(--green); color: var(--headline); }
+  /* On the Papers list "Open source" is the one button; copying is a text link and the facts link is a text link at the right end of the same line (the owner, 2026-12-16). */
+  #papersArea .src-actions { align-items: center; gap: 8px 16px; }
+  #papersArea .src-actions .cite-act--link { padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  #papersArea .src-actions .cite-act--link:hover { background: none; color: var(--navy); text-decoration-color: var(--navy); }
+  #papersArea .src-actions .cite-act--link.copied { background: none; border: 0; color: var(--green-ink-strong); }
+  #papersArea .src-actions .src-facts { margin: 0 0 0 auto; padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  #papersArea .src-actions .src-facts:hover { background: none; color: var(--navy); text-decoration-color: var(--navy); }
+  /* The summary's lede is regular weight in the headline colour at the body's size (the owner, 2026-12-16), not the 16px it was. */
+  #papersArea .src-lede { font-size: 14px; line-height: 1.6; }
   @media (max-width: 860px) {
     .src-body { padding-right: 16px; }
   }
