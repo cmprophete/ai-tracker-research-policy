@@ -44,26 +44,28 @@
      These are the page's own part styles. How the parts are laid out, as bands with a tile for each tab, and the tiles themselves are in frontdoor.css, which comes after this file. */
   .about-section { --group-accent: var(--navy); padding: 0 0 44px; }
   .about-section[data-group="research"], .about-mark[data-group="research"] { --group-accent: var(--green); }
-  .about-section[data-group="policy"],   .about-mark[data-group="policy"]   { --group-accent: var(--pink); }
-  .about-section[data-group="government"] { --group-accent: var(--gold); }
+  .about-section[data-group="policy"],   .about-mark[data-group="policy"]   { --group-accent: var(--green); }
+  .about-section[data-group="government"] { --group-accent: var(--green); }
   .about-section[data-group] { border-top: 3px solid var(--group-accent); padding-top: 18px; }
   .about-section.about-closing { border-top: 1px solid var(--border); padding: 22px 0 0; }
-  /* A part's heading: its number in a navy circle (as the old numbered list had it) and its name in title case, at 20px bold,
+  /* A part's heading: an icon in navy (it was a numbered circle until 2026-12-15) and its name in title case, at 20px bold,
      the size of the Policy modal's title and the largest bold the app sets in Public Sans. It is the one About style no
      tab uses, set larger at the owner's request so the heading stays above the 17px lead sentence beneath it. The
-     numbers are a CSS counter, so the heading's own text stays "Research" and "Policy". */
+     icon is CSS, so the heading's own text stays "Research" and "Policy". */
   .about-section-label {
     display: flex; align-items: center; gap: 11px;
     font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3;
     letter-spacing: -0.01em; color: var(--headline); margin: 0 0 14px;
   }
   .about-section-label::before {
-    counter-increment: about-part; content: counter(about-part);
-    flex: none; width: 24px; height: 24px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--navy); color: var(--light-beige);
-    font-family: var(--grot); font-size: 12px; font-weight: 600; letter-spacing: 0;
+    content: ''; flex: none; width: 26px; height: 26px;
+    background: var(--navy);
+    -webkit-mask: var(--part-icon) center / contain no-repeat; mask: var(--part-icon) center / contain no-repeat;
   }
+  /* One icon per part, drawn as a mask so it takes the heading's navy and needs no image file (the page is one self-contained document). */
+  .about-section[data-group="research"] { --part-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E"); }
+  .about-section[data-group="policy"] { --part-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h6'/%3E%3C/svg%3E"); }
+  .about-section[data-group="government"] { --part-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18'/%3E%3C/svg%3E"); }
   .about-section-text {
     font-size: 15px; line-height: 1.7; color: var(--text);
     font-family: var(--sans); text-wrap: pretty;
@@ -94,9 +96,9 @@
      that follow from it. The spans only mark the sentences, they do not lay them out. */
   .q-lead { font-weight: 700; color: var(--headline); }
   .about-note {
-    border-left: 3px solid var(--purple);
-    background: rgba(0,0,0,0.02);
-    padding: 14px 16px; margin-top: 18px;
+    background: color-mix(in srgb, var(--light-beige) 70%, transparent);
+    border-radius: 14px;
+    padding: 14px 18px; margin-top: 18px;
     font-size: 13px; line-height: 1.7; color: var(--muted);
     font-family: var(--sans);
   }
@@ -450,7 +452,7 @@
      header wash, a colored dot, and each card's left stripe. Label text
      stays --headline for ADA contrast. */
   .pol-cat-rows {
-    width: 100%; padding: 32px 28px 60px;
+    width: 100%; padding: 16px 28px 60px;   /* 16px above the first area, close under the Compare / All bar as the Brief's first band is under its switcher */
     display: flex; flex-direction: column; gap: 28px;
   }
   .pol-cat-row {
@@ -460,6 +462,7 @@
     background: var(--surface);
   }
   .pol-cat-row-head {
+    position: relative;
     padding: 14px 20px 12px;
     border-bottom: 1px solid var(--border);
     background: color-mix(in srgb, var(--cat-color, transparent) 6%, transparent);
@@ -483,12 +486,6 @@
     font-size: 12px; color: var(--muted); line-height: 1.5;
     margin-top: 5px; font-family: 'Public Sans', sans-serif;
   }
-  .pol-cat-row-count {
-    display: inline-block; margin-top: 7px;
-    font-family: 'Haas Grotesk', 'Helvetica Neue', Arial, sans-serif;
-    font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--muted); font-variant-numeric: tabular-nums;
-  }
   /* Cards flow left→right and wrap; auto-fill columns of equal width keep
      the alphabetical reading order clean across and down the row. */
   .pol-cat-row-cards {
@@ -508,6 +505,26 @@
     padding: 11px 12px 11px 13px; cursor: pointer;
     transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
   }
+  /* One accent (the owner, 2026-12-15): the four areas were purple, green, navy and gold, set inline as --cat-color. In this grid the area colour is no longer shown, so the rows and
+     their tiles are navy; it stays on the Compare view (.pol-cmp-*), where the colour is what tells one area from another. The inline value is overridden
+     with !important because it is a style attribute. */
+  .pol-cat-row { --cat-color: var(--navy) !important; }
+  /* The area's mark is an icon in navy, 26px, as on the Brief and About headings (it was a 10px green dot until 2026-12-15); a mask, so it needs no image file. */
+  .pol-cat-row-title { align-items: center; gap: 11px; }
+  .pol-cat-row-title::before { width: 26px; height: 26px; border-radius: 0; transform: none; background: var(--navy); -webkit-mask: var(--area-icon) center / contain no-repeat; mask: var(--area-icon) center / contain no-repeat; }
+  .pol-cat-row[data-cat="economic-security"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 8 0 0 1 18 0z'/%3E%3Cpath d='M12 12v6a2 2 0 0 1-4 0M12 4V3'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="labor-worker-rights"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Cpath d='M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6'/%3E%3Ccircle cx='17' cy='9' r='2.6'/%3E%3Cpath d='M16 14.2c.3-.1.7-.2 1-.2 2.8 0 4 2 4 5'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="ai-governance"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M8 20h8M5 7h14'/%3E%3Cpath d='M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); }
+  .pol-cat-row[data-cat="mitigating-harms"] { --area-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"); }
+  /* A featured tile is filled navy and runs across two columns, so the featured policies are the first thing the eye lands on. */
+  .pol-cat-card:has(.pol-cat-card-flag) { background: var(--navy); border-color: var(--navy); grid-column: span 2; }
+  .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-title { color: var(--light-beige); }
+  .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-flag { color: var(--beige); }
+  .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-flag::before { background: var(--green); border-color: var(--green); }
+  .pol-cat-card:has(.pol-cat-card-flag) .pol-cat-card-arrow { color: var(--beige); opacity: 0.7; }
+  .pol-cat-card:has(.pol-cat-card-flag):hover, .pol-cat-card:has(.pol-cat-card-flag):focus-visible { background: var(--navy-deep); border-left-color: var(--navy); }
+  .pol-cat-card:has(.pol-cat-card-flag):hover .pol-cat-card-arrow, .pol-cat-card:has(.pol-cat-card-flag):focus-visible .pol-cat-card-arrow { color: var(--beige); opacity: 1; }
+  @media (max-width: 560px) { .pol-cat-card:has(.pol-cat-card-flag) { grid-column: auto; } }
   /* Keyboard parity with hover, as on the header tabs. */
   .pol-cat-card:hover, .pol-cat-card:focus-visible {
     background: color-mix(in srgb, var(--cat-color, transparent) 8%, var(--surface));
@@ -553,7 +570,26 @@
     .pol-cat-card:hover .pol-cat-card-arrow, .pol-cat-card:focus-visible .pol-cat-card-arrow { transform: rotate(-90deg); }
   }
 
-  /* ── Policy Map / Links sub-view toggle ──────────────────────
+  /* No pills (the owner's mockup, 2026-12-15). An area is a rule across the top, its title and one line, and its policy count as a large serif numeral at the right with the fold link beside it; the
+     tiles are open rows with a hairline over each; the Compare / All switch is a row of text tabs. Later than the rules above on purpose, so that these win at equal specificity. */
+  /* Shaded boxes, not rules (the owner, 2026-12-15): an area is a shaded band and a policy a tile in it, as on the Brief and the About page (.ag-section and .ag-tile in agenda.css, .fd-band and .fd-tile in
+     frontdoor.css), with no line across the top of an area and no hairline over a tile. */
+  /* Inverted against the Brief, so the two pages are told apart (the owner, 2026-12-15): the Brief has shaded bands with white tiles; here an area is a white band with a hairline outline and its policies are shaded tiles. */
+  .pol-cat-row { border: 1px solid var(--field-border); border-radius: 20px; background: var(--surface); padding: 28px 28px 30px; overflow: visible; }
+  .pol-cat-row-head { background: transparent; border-bottom: 0; padding: 0 0 18px; }
+  .pol-cat-row-desc { font-size: 14px; max-width: 640px; }
+  .pol-cat-row-cards { padding: 0; gap: 16px; }
+  .pol-cat-card { background: var(--band); border: 1px solid transparent; border-radius: var(--r-card); padding: 16px 18px; box-shadow: none; }
+  .pol-cat-card:hover, .pol-cat-card:focus-visible { background: var(--band); box-shadow: none; border-color: var(--navy); }
+  .pol-cat-card:hover .pol-cat-card-title { text-decoration: underline; text-decoration-color: var(--green-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .pol-cat-card:has(.pol-cat-card-flag) { border: 1px solid var(--navy); padding: 18px 22px; }
+  .pol-cat-card:has(.pol-cat-card-flag):hover, .pol-cat-card:has(.pol-cat-card-flag):focus-visible { background: var(--navy-deep); border-color: var(--navy-deep); }
+  .pol-cat-card:has(.pol-cat-card-flag):hover .pol-cat-card-title { text-decoration-color: transparent; }
+  .pol-cat-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 700px) {
+    .pol-cat-row-desc { padding-right: 0; }
+  }
+  /* ── Landscape view switch (Compare, All) ──────────────────────
      Deliberately its own class. It once shared `.lens-toggle` (the
      research lens control, since removed), and the site hid every
      `.lens-toggle` inside `.policy-view`, which hid this one too. */
@@ -571,11 +607,15 @@
   }
   .pol-subview-btn.active { background: var(--navy); color: #fff; }
   .pol-subview-btn:hover:not(.active) { color: var(--text); background: color-mix(in srgb, var(--navy) 7%, transparent); }
+  /* The Landscape's Compare / All switch is a pill, the same as Government action's section switch (the owner, 2026-12-15); it was a row of text tabs for a day. */
+  /* The Landscape's Compare and All are pills like the Brief's pathway switcher (.ag-switch-pill in agenda.css; the owner, 2026-12-15): separate outlined pills, 13px, the view showing in a light tint. Only the Landscape's: its switch sits in a .pol-subview-bar, and Government action's keeps the capsule above. */
+  .pol-subview-bar .pol-subview-toggle { background: none; border: 0; border-radius: 0; padding: 0; gap: 8px; }
+  .pol-subview-bar .pol-subview-btn { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 16px; border: 1px solid var(--navy); border-radius: 8px; background: transparent; color: var(--navy); font-size: 13px; font-weight: 600; line-height: 1.25; letter-spacing: 0; }
+  .pol-subview-bar .pol-subview-btn.active, .pol-subview-bar .pol-subview-btn:hover { background: color-mix(in srgb, var(--navy) 12%, var(--surface)); color: var(--navy); }
   /* The switch and, beside it on the same row, the controls of the view showing (the owner, 2026-11-24: "Start from should be in line with the views", the same for Compare's menus, then "make sure the rest of the buttons are
      in line with the row across compare and link views", then "the policy selections should be before" the buttons). A slot is the shared filter bar's block (.controls, for its menu, label and pill styles) with the bar look
-     turned off: it does not stick of its own, and has no rule or padding. Each of the two views has a slot, and only the one of the view showing is shown; All has none. In a slot the MENUS come first and the PILLS after them,
-     each a unit of its own. On a wide enough window everything is one line, the switch, the menus and the pills: the pills keep their size and end the row, the menus take what they leave (the same room on both views, the
-     basis below is the same for Links' one menu and Compare's two, so the pills end the row at the same place on both). Where that does not fit (under about 1125px) the pills drop together to a line of their own under the menus.
+     turned off: it does not stick of its own, and has no rule or padding. Compare has a slot (the Links view had one too, until 2026-12-15), shown only while Compare is showing; All has none. In a slot the MENUS come first and the PILLS after them,
+     each a unit of its own. On a wide enough window everything is one line, the switch, the menus and the pills: the pills keep their size and end the row, the menus take what they leave. Where that does not fit (under about 1125px) the pills drop together to a line of their own under the menus.
      Under about 780px the slot itself goes under the switch, and on a phone the pills wrap in two lines. The switch is level with the first line of the slot, whose height the pills' own minimum matches. */
   .pol-subview-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 20px; margin: 20px 28px 0; }
   .pol-subview-bar .pol-subview-toggle { margin: 0; flex: none; }
@@ -586,88 +626,17 @@
   .pol-subview-pick .ctl-pair select { flex: 1 1 auto; width: 100%; }
   .pol-subview-slot .pol-subview-pills { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; flex: 0 1 auto; min-width: 0; min-height: 32px; }   /* one unit; the switch is 32px tall */
   .pol-subview-slot .kw-pill { flex: none; }
-  /* Compare's row stays under the top of the window while its long rows are read, as its two menus did when they were a bar of their own (the switch goes with them, the menus being on its row). The other two views are short.
+  /* Compare's row stays under the top of the window while its long rows are read, as its two menus did when they were a bar of their own (the switch goes with them, the menus being on its row). All is short.
      The row keeps the switch where it was (the margin and the padding add up to the 20px above it everywhere), and takes the shared bar's own background and rule so that what scrolls under it is covered. The script
      measures its height into --pol-bar-h, which the ring's scroll margin clears when a click on a sample brings the new pair to the top. Under 780px it does not stick (see the Compare rules below). */
-  .pol-subview-bar.is-pinned { position: sticky; top: 0; z-index: 100; margin-top: 10px; padding: 10px 0; background: var(--beige); border-bottom: 1px solid var(--divider); }
-  /* ── Landscape: the Links view (src/js/30-policy-links.js) ──────────────────────────────────────────────────────────────────
-     One policy in the middle, what works well with it on the left and what competes with it on the right, joined to it by lines (solid for works well with, dashed for competes with), and under them every
-     neighbour again with the authors' reasons. A neighbour's outline says the same, solid or dashed, so the two kinds differ by shape and never by colour alone; the area is the dot before a title, which leaves
-     the outline free for that one job. Type and surfaces are the other views': the shared filter bar's menu and pills (filterbar.css), Compare's policy name (20px bold, as the All view's area titles are) for the policy in the middle,
-     the Map's policy tile (a bold title over its area) for a neighbour, the dialog's own label (15.5px bold, as Compare's row labels are) over each column and over the list of reasons, and the notes size (13px) for the reasons. The grey (--muted) is not used for anything that
-     is read: it was 4.3:1 on the beige (4.8:1 since it was darkened on 2026-12-09, but nothing here was moved onto it). Where the three columns do not fit (a stage under 720px wide, set by the script, which also stops drawing the lines) they stack in the same reading order. */
-  .pol-links-wrap { padding: 12px 28px 50px; }
-  .pol-links { display: flex; flex-direction: column; gap: 14px; }
-  /* The path under the switch is the shared filter bar's block too, with the bar look turned off: it does not stick. */
-  .pol-links .controls.pol-links-trail { position: static; border-bottom: none; padding: 0; }
-  /* A step of the path carries a whole title, which can run past a phone's width: it wraps instead of being clipped (the shared pill never wraps). */
-  .pol-links .controls .kw-pill { white-space: normal; text-align: left; line-height: 1.35; max-width: 100%; }
-  .pol-links-sep { font-family: var(--grot); font-size: 12px; color: var(--text); }
-  .pol-links-here { font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--headline); line-height: 1.3; }
-  .pol-links-empty { padding: 48px 0; text-align: center; color: var(--text); font-size: 14px; }
-  .pol-links-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 44px; align-items: center; scroll-margin-top: 12px; }   /* a move brings the stage to the top of the window, with a little room above it */
-  .pol-links-stage.is-stacked { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  /* The lines lie under the tiles (they come first in the markup and the tiles have a background) and never take a click. */
-  .pol-links-lines { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
-  .pol-links-stage.is-stacked .pol-links-lines { display: none; }
-  .pol-links-line { fill: none; stroke: var(--navy); stroke-width: 1.5; stroke-opacity: 0.7; }
-  .pol-links-line--rival { stroke-dasharray: 6 5; }
-  .pol-links-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .pol-links-none { margin: 0; font-size: 13px; color: var(--text); }
-  /* A neighbour: the Map's policy tile, in an outline that is solid for a policy that works well with the one in the middle and dashed for one that competes with it. */
-  .pol-links-tile {
-    display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; cursor: pointer;
-    font-family: var(--sans); color: var(--text);
-    background: var(--surface); border: 1.5px solid var(--navy); border-radius: var(--r-card); padding: 8px 12px;
-    transition: background 0.15s;
-  }
-  .pol-links-tile--rival { border-style: dashed; }
-  .pol-links-tile:hover { background: color-mix(in srgb, var(--cat-color, transparent) 8%, var(--surface)); }
-  .pol-links-tile:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
-  .pol-links-tile-title { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; font-weight: 700; color: var(--headline); line-height: 1.3; }
-  .pol-links-tile-title::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); flex-shrink: 0; margin-top: 0.38em; }
-  .pol-links-tile-area { padding-left: 17px; font-size: 13px; line-height: 1.6; color: var(--text); }
-  /* The policy in the middle: navy, as the active pill of the switch is, so it is the one thing on the stage that is filled (white on the navy is 12.4:1; the beige area line 10.9:1), with a top rule in its area's colour
-     and a ring round the dot, because the navy area (Labor and Worker Rights) would otherwise vanish into the card. The button that opens its dialog is the shared one, light on the dark card: its hover (which fills
-     it navy, as everywhere) would lose it, so here it goes white instead, and its focus ring (navy) is white. */
-  .pol-links-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 14px 12px; background: var(--navy); border: 1px solid var(--navy); border-top: 3px solid var(--cat-color, var(--navy)); border-radius: var(--r-card); }
-  .pol-links-card:focus { outline: none; }
-  .pol-links-card:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }   /* the site's own ring, on the beige round the card */
-  .pol-links-name { margin: 0; font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #fff; line-height: 1.2; }   /* Compare's .pol-cmp-name, white on the navy */
-  .pol-links-area { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--beige); }
-  .pol-links-area::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); box-shadow: 0 0 0 1.5px var(--beige); flex-shrink: 0; }
-  .pol-links-card .pol-action-btn { margin-top: 4px; }
-  .pol-links-card .pol-action-btn:hover { background: #fff; color: var(--navy); }
-  .pol-links-card .pol-action-btn:focus-visible { outline-color: #fff; }
-  /* The reasons: one rounded card of rows, a policy's name (a button that moves there) and how it is linked, then the authors' words. A rival's row has the dashed rule. */
-  .pol-links-why { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
-  .pol-links-rowlabel { padding: 16px 18px 10px; }
-  .pol-links-row { padding: 12px 18px 13px; border-top: 1px solid var(--border); }
-  .pol-links-row--rival { border-left: 3px dashed var(--navy); padding-left: 15px; }
-  .pol-links-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 14px; line-height: 1.3; }
-  .pol-links-go { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--headline); text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .pol-links-go:hover { color: var(--navy); }
-  .pol-links-kind { font-size: 13px; color: var(--text); }
-  .pol-links-text { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--text); }
-  .pol-links-text + .pol-links-text { margin-top: 6px; }
-  .pol-links-nolinks { padding: 14px 18px; }
-  @media (max-width: 700px) {
-    .pol-links-rowlabel { padding: 14px 14px 8px; }
-    .pol-links-row { padding: 12px 14px; }
-    .pol-links-row--rival { padding-left: 11px; }
-    .pol-links-go { padding: 6px 0; }
-    /* Touch targets are 44px, where the shared pill, select and button are about 27 to 35px. */
-    .pol-links .controls .kw-pill, .pol-subview-slot select, .pol-subview-slot .kw-pill, .pol-links .pol-action-btn, .pol-links-tile { min-height: 44px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .pol-links-tile { transition: none; } }
-
+  .pol-subview-bar.is-pinned { position: sticky; top: 0; z-index: 100; margin-top: 10px; padding: 10px 0; background: var(--beige); }
   /* ── Landscape: the Compare view (src/js/30-policy-compare.js) ──────────────────────────────────────────────────────────────
      Two policies set side by side under a ring with a picture. The comparison under it is ROWS, one section each with the two policies' cells next to each other (on a phone
      the two cells of a row stack), so the same section of both sits together: in two long columns they did not line up, and on a phone the second began four screens
      below the first (the owner, 2026-11-23: "address this"). Type is the site's: the card-title style (15.5px bold) for the names in the ring and the row labels (the dialog's
      own label), the area-title style (20px bold) over each policy, the dialog's own text and list classes for the card text, and the notes size (13px) for the authors' reasons and
      for the smallest text: nothing here is under 12px, and the grey (--muted) is used only where it is 4.5:1 or better (it was 4.3:1 on the beige boxes). The two menus and the
-     pills beside them (Add, Back, Copy Draft, Copy link, Print, Randomize, Refresh, in alphabetical order, as on the Links view) are the shared filter bar's (filterbar.css), and are on the row of the switch above this
+     pills beside them (Add, Back, Copy Draft, Copy link, Print, Randomize, Refresh, in alphabetical order) are the shared filter bar's (filterbar.css), and are on the row of the switch above this
      view (the slot rules above), which stays under the top of the window while the cards below are read. */
   .pol-cmp { padding: 12px 28px 50px; display: flex; flex-direction: column; gap: 14px; }
   .pol-cmp-empty { padding: 48px 0; text-align: center; color: var(--text); font-size: 14px; }
@@ -714,13 +683,13 @@
   .pol-cmp-lead { font-weight: 700; color: var(--headline); }
   .pol-cmp-note { display: block; margin-top: 6px; font-size: 13px; }
   /* The comparison: one rounded card of rows. A row is a label across the top and the two policies' cells under it, A on the left and B on the right (one under the other on a phone). */
-  .pol-cmp-cols { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
-  .pol-cmp-row { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
-  .pol-cmp-row:first-child { border-top: none; }
-  .pol-cmp-rowlabel { grid-column: 1 / -1; padding: 16px 18px 0; }
-  .pol-cmp-cell { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px 18px 16px; }
-  .pol-cmp-cell[data-side="b"] { border-left: 1px solid var(--border); }
-  .pol-cmp-row-head .pol-cmp-cell { gap: 12px; padding: 16px 18px; border-top: 3px solid var(--cat-color, var(--border)); }
+  /* Shaded boxes, not lines (the owner, 2026-12-15, as on the Brief and the Landscape's All view): each row of the comparison is a shaded band with its label across the top, and the two policies' cells are tiles in it,
+     with no rule between rows and none between the cells. */
+  .pol-cmp-cols { display: flex; flex-direction: column; gap: 20px; }
+  .pol-cmp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px 28px 28px; background: var(--surface); border: 1px solid var(--field-border); border-radius: 20px; }
+  .pol-cmp-rowlabel { grid-column: 1 / -1; padding: 0; }
+  .pol-cmp-cell { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px 18px 18px; background: var(--band); border-radius: var(--r-card); }
+  .pol-cmp-row-head .pol-cmp-cell { gap: 12px; padding: 16px 18px; }
   .pol-cmp-name { font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--headline); line-height: 1.2; }
   .pol-cmp-area { display: flex; align-items: center; gap: 8px; margin-top: -8px; font-size: 13px; color: var(--text); }
   .pol-cmp-area::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); flex-shrink: 0; }
@@ -763,17 +732,15 @@
     .pol-subview-bar.is-pinned { margin-top: 16px; padding: 0 0 10px; }
     /* The two cells of a row are one under the other, A then B, each saying whose it is. */
     .pol-cmp-row { grid-template-columns: 1fr; }
-    .pol-cmp-rowlabel { padding: 14px 14px 0; }
-    .pol-cmp-cell { padding: 10px 14px 14px; }
-    .pol-cmp-cell[data-side="b"] { border-left: none; border-top: 1px dashed var(--border); }
-    .pol-cmp-row-head .pol-cmp-cell { padding: 14px; }
-    .pol-cmp-row-head .pol-cmp-cell[data-side="b"] { border-top: 3px solid var(--cat-color, var(--border)); }
+    .pol-cmp-row { padding: 18px 14px 18px; gap: 12px; }
+    .pol-cmp-cell { padding: 14px; }
     /* A long summary (the script marks it is-long) is its first seven lines on a phone, fading out, with a button that opens it: about 1,000px each otherwise, before the first thing to compare. The text is only clipped, never
        cut or changed (7 lines is 7 x 1.7em of the dialog's 14px text); a keyboard focus that lands inside it opens it (the script). Above a phone's width none of this applies. */
     .pol-cmp-fold.is-long:not(.is-open) .pol-modal-text { max-height: 11.9em; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent); }
     .pol-cmp-fold.is-long .pol-cmp-fold-btn { display: inline-block; }
-    /* Touch targets are 44px, where the shared pill, select and button are about 27 to 35px. */
-    .pol-cmp .pol-action-btn { min-height: 44px; }   /* the menus and pills of the view are on the switch's row, and have theirs above (.pol-subview-slot) */
+    /* Touch targets are 44px, where the shared pill, select and button are about 27 to 35px. The menus and pills of the view are on the switch's row, in the slot (.pol-subview-slot). */
+    .pol-cmp .pol-action-btn { min-height: 44px; }
+    .pol-subview-slot select, .pol-subview-slot .kw-pill { min-height: 44px; }
     /* On a phone each menu has a line of its own, the whole width (two side by side were 108px each, too narrow to read a title in). */
     .pol-subview-pick .ctl-pair { flex-basis: 100%; max-width: none; }
   }
@@ -782,7 +749,6 @@
   @media (max-width: 700px) {
     .pol-subview-toggle { margin: 16px 16px 0; }
     .pol-subview-bar { margin: 16px 16px 0; }
-    .pol-links-wrap { padding: 16px 16px 40px; }
 
     /* Policy Map: tighten row padding; auto-fill collapses cards to 1-up */
     .pol-cat-rows { padding: 18px 16px 40px; gap: 18px; }
