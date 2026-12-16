@@ -810,6 +810,10 @@
     .pol-modal { padding: 20px 16px 16px; }
   }
 
+  /* "See full summary here": a plain text link at the right of a Papers row's header, on the title's line (the owner, 2026-12-16). It sits before the chevron's 40px of padding and opens the pop-out. */
+  .src-head .src-sumlink { flex: none; align-self: flex-start; margin: 11px 0 0 8px; font-size: 13px; line-height: 1.3; color: var(--text); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  .src-head .src-sumlink:hover { color: var(--navy); text-decoration-color: var(--navy); }
+  @media (max-width: 560px) { .src-head .src-sumlink { display: none; } }
   /* ═══════════════════════════════════════════════════════════
      FILTER BAR
      The search-and-filters bar at the top of the Papers list and of the Fact Bank list and, as the same blocks, in the Government action area: one component, three uses, and ONE structure (the owner, 2026-11-18:
@@ -1135,21 +1139,40 @@
     body.pol-modal-open .pol-modal-text a[data-gov-topic]::after { content: none; }   /* an address inside this page means nothing on paper */
   }
 
-  /* Paper pop-out (72-paper-modal.js): the summary is the open Papers card's body; the facts are a plain list. Type is the page's: body 14px, the quote in the headline colour, small lines at 13px. */
-  #paperModal .pm-summary .src-actions { margin-top: 14px; }
-  #paperModal .cite-act--link, #paperModal .src-facts { padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; cursor: pointer; }
-  #paperModal .cite-act--link:hover, #paperModal .src-facts:hover { color: var(--navy); text-decoration-color: var(--navy); background: none; }
-  #paperModal .src-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-  #paperModal .src-lede { font-size: 14px; line-height: 1.6; }
-  .pm-facts { list-style: none; margin: 0; padding: 0; }
-  .pm-fact { padding: 16px 0; border-top: 1px solid var(--divider); }
-  .pm-fact:first-child { border-top: 0; padding-top: 0; }
-  .pm-quote { margin: 0 0 8px; font-size: 15px; line-height: 1.55; color: var(--headline); }
-  .pm-kind { margin: 0 0 2px; font-size: 13px; line-height: 1.45; color: var(--text); }
-  .pm-take { margin-top: 10px; padding: 10px 14px; border-radius: var(--r-card); font-size: 13px; line-height: 1.55; background: rgba(112,173,143,0.16); }
-  .pm-take.warn { background: rgba(235,170,100,0.28); }
-  .pm-take-label { display: block; margin-bottom: 2px; font-family: var(--grot); font-size: 10px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--purple); }
-  .pm-back { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--divider); }
+  /* Paper pop-out (72-paper-modal.js): laid out as the policy card's dialog is (.pol-modal-section under a .pol-modal-label), with the facts as a plain list under the last label. */
+  /* Legibility (the owner, 2026-12-16): the text runs the dialog's full width; each fact is a shaded block of its own, its quote the one thing at full size, its type and ratings in one quiet small line, and the long
+     material (methods and sourcing, the surrounding paragraph) folded into white boxes inside it until asked for. */
+  .pm-lede { margin: 0 0 10px; font-size: 15px; line-height: 1.65; color: var(--headline); }
+  .pm-facts { list-style: none; margin: 0; padding: 0; counter-reset: pmf; display: flex; flex-direction: column; gap: 14px; }
+  .pm-fact { counter-increment: pmf; padding: 16px 18px; background: var(--band); border: 1px solid var(--divider); border-radius: var(--r-card); }
+  .pm-quote { margin: 0 0 8px; font-size: 15px; line-height: 1.6; color: var(--headline); }
+  .pm-quote::before { content: counter(pmf) ". "; font-weight: 600; }   /* the quote's own type and size, so the number is not a smaller mark beside it */
+  .pm-kind { margin: 0 0 3px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+  .pm-caution { color: #8a4b0f; font-weight: 600; }
+  .pm-take { margin-top: 12px; padding: 10px 14px; border-radius: var(--r-card); font-size: 13px; line-height: 1.6; background: rgba(112,173,143,0.22); }
+  .pm-take.warn { background: rgba(235,170,100,0.34); }
+  .pm-take-label { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--headline); }
+  .pm-box { margin-top: 10px; padding: 9px 14px; background: var(--surface); border: 1px solid var(--divider); border-radius: var(--r-card); font-size: 13px; line-height: 1.6; color: var(--text); }
+  .pm-box > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--headline); }
+  .pm-box > summary::-webkit-details-marker { display: none; }
+  .pm-box > summary::after { content: "+"; font-size: 14px; font-weight: 400; letter-spacing: 0; }
+  .pm-box[open] > summary::after { content: "\2212"; }
+  .pm-box .pm-ctx-body { margin: 8px 0 0; font-size: 13px; }
+  .pm-actions { margin-top: 12px; }
+  .pm-link { padding: 4px 0; background: none; border: 0; font-family: var(--sans); font-size: 13px; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; cursor: pointer; }
+  .pm-link:hover { color: var(--navy); text-decoration-color: var(--navy); }
+  .pm-link.copied { color: var(--green-ink-strong); }
+  .pm-box .pm-ctx-body p { margin: 0 0 6px; }
+  /* The pop-out's header is the paper card's: the date block, then the title (Public Sans 15.5px bold) and the byline (13px, the name in semibold, then the organization). */
+  #paperModal .pm-headmain { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; margin-right: 12px; }
+  #paperModal .pm-headtext { min-width: 0; }
+  #paperModal .pol-modal-title { font-size: 15.5px; line-height: 1.3; letter-spacing: 0; margin: 0; color: var(--headline); }
+  #paperModal .pol-modal-meta { display: block; margin-top: 2px; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--text); }
+  #paperModal .pol-modal-meta .src-author { font-weight: 600; color: var(--headline); }
+  /* The type line at the left, the two ratings at the right of the same row, as a Fact Bank card's head has them (the owner, 2026-12-16); they stack on a narrow dialog. */
+  .pm-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; margin-bottom: 3px; }
+  .pm-meta .pm-kind { margin: 0; }
+  .pm-meta .pm-rate { margin-left: auto; text-align: right; }
   /* ── POLICY VIEW ─────────────────────────────────────── */
   .policy-view .cards-area           { padding: 0; }
   #policyArea                        { display: none; }
@@ -1446,6 +1469,8 @@
   #factBankArea .g-main, #factBankArea .fc-source-text { display: flex; align-items: center; gap: 12px; min-width: 0; }
   #factBankArea .g-text, #factBankArea .fc-source-main { min-width: 0; }
   #factBankArea .g-main .src-date, #factBankArea .fc-source-text .src-date { margin: 0 4px 0 0; }
+  #factBankArea .src-sumlink { align-self: start; justify-self: end; margin: 1px 0 0; white-space: nowrap;   /* the grid's right column, on the title's line */ font-size: 13px; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  #factBankArea .src-sumlink:hover { color: var(--navy); text-decoration-color: var(--navy); }
   #factBankArea .g-meta { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text); }
   #factBankArea .cwrap.in-group .fc-source { display: none; }
   /* A source's facts are one block under its header: no gap between them, and a hairline between one fact and the
@@ -1497,6 +1522,8 @@
   #factBankArea .fc-source-title { font-family: var(--sans); font-size: 15.5px; font-weight: 700; line-height: 1.3; color: var(--headline); }
   #factBankArea .fc-source-by { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text); }
   /* The two ratings are words on the card's head (the owner, 2026-12-16: no bars up front); the open card still draws each as a meter beside its reason. */
+  /* "Use with caution" is orange words in the ratings line, not a pill (the owner, 2026-12-16). */
+  #factBankArea .fc-caution { color: #8a4b0f; font-weight: 600; }   /* a dark orange: --gold-deep is 3.65:1 on the card, under the 4.5:1 text needs (WCAG 1.4.3); this is about 6:1 */
   #factBankArea .fc-rate { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text); }
   #factBankArea .fc-bar-note { display: none; }
   /* Rating bar: five segments from one element. --n is the rating; the gradient fills the
@@ -1528,6 +1555,9 @@
   #factBankArea .fc-actions { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
   /* "View Summary" in a card's actions is a text link beside the one button (the owner, 2026-12-16); on a source band or header it stays a button. */
   #factBankArea .fc-actions .act-link { padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  /* The footer is the Papers card's: Open source as the one button, Copy fact + citation a text link, and View Summary a text link at the right end (the owner, 2026-12-16). */
+  #factBankArea .fc-actions a.act-link { margin-left: auto; }
+  #factBankArea .fc-actions .act-link.copied { background: none; border: 0; color: var(--green-ink-strong); }
   #factBankArea .fc-actions .act-link:hover { background: none; color: var(--navy); text-decoration-color: var(--navy); }
   /* The closed card's one plain line under the bars: type, foundational mark and keywords as words. */
   #factBankArea .fc-kind { margin-top: 9px; font-size: 13px; line-height: 1.45; color: var(--text); }
@@ -1573,7 +1603,7 @@
     #factBankArea .rd-rail { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
     #factBankArea .g-head { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 11px 15px 10px; }
     #factBankArea .fc-source { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
-    #factBankArea .fc-source .act-btn { justify-self: end; }
+    #factBankArea .fc-source .src-sumlink, #factBankArea .g-head .src-sumlink { justify-self: end; }
     }
   @media (prefers-reduced-motion: reduce) {
     #factBankArea .details,
@@ -2494,7 +2524,7 @@
   .ag-glyph { display: block; flex: none; width: 26px; height: 26px; color: var(--navy); }
   .ag-pathway { --cat-color: var(--navy) !important; }   /* one accent (the owner, 2026-12-15): the inline colour of the Landscape area is overridden, because it is a style attribute */
   .ag-gf { fill: color-mix(in srgb, var(--navy) 16%, var(--surface)); }
-  .ag-h { display: flex; align-items: center; gap: 11px; margin: 0; max-width: 680px; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); text-wrap: balance; }
+  .ag-h { display: flex; align-items: center; gap: 11px; margin: 0; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); text-wrap: balance; }
   .ag-section:not(.ag-pathway) > .ag-h { margin-bottom: 16px; }
   .ag-p { font-family: var(--sans); font-size: 15px; line-height: 1.8; color: var(--text); text-wrap: pretty; }
   .ag-p + .ag-p { margin-top: 12px; }
@@ -2505,8 +2535,8 @@
   .ag-ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .ag-tile { display: flex; flex-direction: column; padding: 19px 21px 21px; background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05); scroll-margin-top: 14px; transition: border-color 0.15s; }
   @media (hover: hover) { .ag-tile:hover { border-color: var(--navy); } }
-  .ag-tile-title { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); max-width: 62ch; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); }
-  .ag-tile .ag-p { max-width: 62ch; }
+  .ag-tile-title { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); }
+  .ag-tile .ag-p { max-width: none; }   /* the text runs the full width of the shaded tile (the owner, 2026-12-16) */
   /* The pill to the Landscape: a link in the shape of a button, navy outline, filled navy under the pointer. */
   .ag-explore {
     align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 20px; padding: 9px 20px;
@@ -3145,10 +3175,14 @@
 <div class="modal-backdrop" id="paperModal" role="dialog" aria-modal="true" aria-labelledby="paperModalTitle">
   <div class="pol-modal">
     <div class="pol-modal-header">
-      <div>
-        <h2 class="pol-modal-title" id="paperModalTitle"></h2>
-        <div class="pol-modal-meta" id="paperModalMeta"></div>
+      <div class="pm-headmain">
+        <span id="paperModalDate"></span>
+        <div class="pm-headtext">
+          <h2 class="pol-modal-title" id="paperModalTitle"></h2>
+          <div class="pol-modal-meta" id="paperModalMeta"></div>
+        </div>
       </div>
+      <div class="pol-modal-actions" id="paperModalActions"></div>
       <button class="pol-modal-close" id="paperModalClose" aria-label="Close">✕</button>
     </div>
     <div class="pol-modal-body" id="paperModalBody"></div>
@@ -3479,6 +3513,7 @@
           </span>
           <span class="ui-chevron sm right" aria-hidden="true"></span>
         </button></h3>
+        <a class="src-sumlink" href="#entry/${entry.id}">See full summary here<span class="sr-only"> of ${escapeHTML(entry.title.replace(/<[^>]*>/g, ''))}</span></a>
       </div>
       <div class="src-body" id="srcBody-${entry.id}" hidden></div>`;
     paintFactsLink(row);
@@ -6815,6 +6850,16 @@
       if (go) host.addEventListener('click', () => go.click());
     });
   }
+  /* A tile's link, a section link and the map all open a tab from low down the About page. The page kept its scroll position, so the viewer landed part-way down the tab, under a different heading than the one the
+     link named (the owner, 2026-12-16: "some of the links direct the viewer to different areas and headers"). Each now opens its tab at the top. A paper in "Newest added" is left alone: it opens its own row. */
+  function fdTopOnOpen(area) {
+    area.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest('a.fd-tile-link, a.about-link[href^="#"]');
+      if (a) requestAnimationFrame(() => window.scrollTo(0, 0));
+    });
+    area.querySelectorAll('[data-fd="map"]').forEach(host => host.addEventListener('click', () => requestAnimationFrame(() => window.scrollTo(0, 0))));
+  }
   const fdIdle = fn => (typeof window.requestIdleCallback === 'function') ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200);
 
   function buildFrontDoor() {
@@ -6824,6 +6869,7 @@
     area.classList.add('fd-js');
     fdFold(area);
     fdWireMap(area);
+    fdTopOnOpen(area);
     fdDraw(area);
     // The Fact Bank's and the bills' files, once the view is drawn and the browser has a moment: what a file adds is drawn when it arrives, unless it was in the page already and drew at once.
     fdIdle(() => {
@@ -7343,13 +7389,14 @@
 
   // ── Paper pop-outs (the owner, 2026-12-16) ─────────────────────────────────────────────────────────────
   // The Fact Bank's "View Summary" and the Papers list's "See N facts from this paper" no longer take the reader to the other tab: each opens a dialog over the page they are on. The summary is the
-  // open Papers card's own body (buildSourceBody), so the two read the same; the facts are the paper's facts in the Fact Bank, strongest first. The links keep their hrefs, so a shared address
+  // open Papers card's own body (buildSourceBody), so the two read the same; the facts are the paper's facts in the Fact Bank, strongest first, under it. The links keep their hrefs, so a shared address
   // (#entry/<id>, #fact-bank/<paper id>) and a click with the keyboard modifier for a new tab still land where they always did (the router), and nothing here touches the address bar.
   const paperModal = document.getElementById('paperModal');
-  function paperModalOpen(title, metaHTML, bodyHTML) {
+  function paperModalOpen(title, metaHTML, bodyHTML, dateHTML) {
     if (!paperModal.classList.contains('open')) paperModal._lastFocus = document.activeElement;
     document.getElementById('paperModalTitle').textContent = title;
     document.getElementById('paperModalMeta').innerHTML = metaHTML;
+    document.getElementById('paperModalDate').innerHTML = dateHTML || '';
     const body = document.getElementById('paperModalBody');
     body.innerHTML = bodyHTML;
     body.scrollTop = 0;
@@ -7366,49 +7413,112 @@
     paperModal._lastFocus = null;
   }
   function paperModalMeta(entry) {
-    const when = new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
-    return `${sourceByline(entry)} · ${when}`;
+    return sourceByline(entry);   // the name, a comma, the organization, as a Papers row says it (the date is the block at the left)
   }
-  function openPaperSummary(id) {
+  function paperModalDate(entry) {
+    const m = entry.date ? new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' }) : '';
+    return entry.date ? `<span class="src-date" aria-hidden="true"><span class="src-date-m">${m}</span><span class="src-date-y">${entry.date.slice(0, 4)}</span></span>` : '';
+  }
+  // The surrounding paragraph of each fact is in its own file, loaded the first time it is wanted (the Fact Bank does the same, 80-fact-bank.js): a placeholder shows until it arrives.
+  let paperCtxState = typeof FACT_CONTEXT !== 'undefined' ? 'ready' : 'idle';
+  function paperCtx(f) {
+    if (paperCtxState === 'ready') return FACT_CONTEXT[f.id] || 'No surrounding paragraph is recorded for this fact.';
+    if (paperCtxState === 'failed') return 'The surrounding paragraph could not be loaded. Open the source to read it in place.';
+    return 'Loading the surrounding paragraph\u2026';
+  }
+  function paperCtxFill() {
+    paperModal.querySelectorAll('.pm-ctx-body').forEach(el => { const f = FACT_BANK.find(x => String(x.id) === el.dataset.fid); if (f) el.textContent = paperCtx(f); });
+  }
+  function paperCtxLoad() {
+    if (paperCtxState !== 'idle') return;
+    paperCtxState = 'loading';
+    loadPayload('data/fact-bank-context.js').then(() => { paperCtxState = 'ready'; }, () => { paperCtxState = 'failed'; }).then(paperCtxFill);
+  }
+  // The source's citation in the Fact Bank's form (author. (year). title. organization.), linked to the original.
+  function paperCite(entry) {
+    const src = (entry.source || '').trim(), parts = src.split(' \u2014 ');
+    const author = parts[0].trim(), org = parts.slice(1).join(' \u2014 ').trim();
+    const orgPart = org && org.toLowerCase() !== author.toLowerCase() ? ` ${escapeHTML(org)}.` : '';
+    const title = entry.title.replace(/<[^>]*>/g, '');
+    const text = `${escapeHTML(author)}${author.endsWith('.') ? '' : '.'} (${entry.date ? entry.date.slice(0, 4) : 'n.d.'}). <em>${escapeHTML(title)}</em>${/[.?!]$/.test(title) ? '' : '.'}${orgPart}`;
+    return entry.sourceUrl ? `<a href="${entry.sourceUrl}" target="_blank" rel="noopener noreferrer">${text}</a>` : text;
+  }
+  // One pop-out holds both (the owner, 2026-12-16: fewer clicks), laid out as a policy card's dialog is: the title and a line under it, the actions at the top right, then sections each under a small label (the
+  // summary, the paper's take note, its facts), divided by hairlines. "View Summary" and "See N facts" open the same dialog, the second scrolled to the facts.
+  function openPaper(id, toFacts) {
     const entry = RESEARCH_DATA.find(r => r.id === +id);
     if (!entry) return false;
-    const body = paperModalOpen(entry.title.replace(/<[^>]*>/g, ''), paperModalMeta(entry), `<div class="pm-summary" data-entry-id="${entry.id}">${buildSourceBody(entry)}</div>`);
-    paintFactsLink(body.querySelector('.pm-summary'));
-    return true;
-  }
-  function openPaperFacts(id) {
-    const entry = RESEARCH_DATA.find(r => r.id === +id);
-    if (!entry || typeof FACT_BANK === 'undefined') return false;
-    const facts = FACT_BANK.filter(f => +f.paperId === entry.id).sort((a, b) => b.political - a.political || b.truth - a.truth);
+    const s = entry.summary;
+    const facts = (typeof FACT_BANK === 'undefined' ? [] : FACT_BANK.filter(f => +f.paperId === entry.id)).sort((a, b) => b.political - a.political || b.truth - a.truth);
+    const takeaways = (entry.takeaways || []).map(t => `<li>${t}</li>`).join('');
+    const summaryHTML_ = s
+      ? `<div class="pol-modal-section"><div class="pol-modal-label">Summary</div><div class="pol-modal-text"><p class="pm-lede">${escapeHTML(s.lede)}</p><p>${escapeHTML(s.body)}</p></div></div>
+         ${s.note ? `<div class="pol-modal-section"><div class="pol-modal-label">Take note</div><div class="pol-modal-text">${escapeHTML(s.note)}</div></div>` : ''}`
+      : `<div class="pol-modal-section"><div class="pol-modal-label">Key finding</div><div class="pol-modal-text">${entry.keyFinding}</div></div>
+         ${takeaways ? `<div class="pol-modal-section"><div class="pol-modal-label">Takeaways</div><ul class="pol-modal-list">${takeaways}</ul></div>` : ''}`;
+    const basis = s && s.reviewed ? `<div class="pol-modal-lastreviewed">${escapeHTML(summaryBasis(s))}</div>` : '';
     const items = facts.map(f => {
       const kws = (f.keywords || []).map(k => escapeHTML(KW_LABELS[k] || k)).join(', ');
       const kind = [escapeHTML(EV_LABELS[f.evidenceType] || f.evidenceType || ''), f.foundational ? 'Foundational source' : '', kws].filter(Boolean).join(' · ');
       const caution = f.truth <= 2;
       return `<li class="pm-fact">
-        <blockquote class="pm-quote">${escapeHTML(f.fact)}</blockquote>
-        <p class="pm-kind">${kind}</p>
-        <p class="pm-kind">Political noteworthiness ${escapeHTML(f.political)} of 5 · Truth ${escapeHTML(f.truth)} of 5${caution ? ' · Use with caution' : ''}</p>
+        <div class="pol-modal-text pm-quote">${escapeHTML(f.fact)}</div>
+        <div class="pm-meta"><p class="pm-kind">${kind}</p>
+        <p class="pm-kind pm-rate">Political noteworthiness ${escapeHTML(f.political)} of 5 · ${caution ? `<span class="pm-caution">Truth ${escapeHTML(f.truth)} of 5, use with caution</span>` : `Truth ${escapeHTML(f.truth)} of 5`}</p></div>
+        <details class="pm-box pm-why"><summary>How it is rated</summary><div class="pm-ctx-body">
+          ${f.politicalWhy ? `<p><strong>Political noteworthiness ${escapeHTML(f.political)} of 5:</strong> ${escapeHTML(f.politicalWhy)}</p>` : ''}
+          ${f.truthWhy ? `<p><strong>Truth ${escapeHTML(f.truth)} of 5:</strong> ${escapeHTML(f.truthWhy)}</p>` : ''}
+        </div></details>
+        <details class="pm-box pm-methods"><summary>Methods and sourcing</summary><div class="pm-ctx-body">
+          ${f.methodNote ? `<p><strong>Method:</strong> ${escapeHTML(f.methodNote)}</p>` : ''}
+          ${f.provenance ? `<p><strong>Where it comes from:</strong> ${escapeHTML(f.provenance)}</p>` : ''}
+          ${f.foundational && f.foundationalWhy ? `<p><strong>Foundational source:</strong> ${escapeHTML(f.foundationalWhy)}</p>` : ''}
+          <p><strong>Extracted and rated by:</strong> ${escapeHTML(f.model || 'unrecorded')}${f.added ? ', ' + escapeHTML(f.added) : ''}</p>
+        </div></details>
+        <details class="pm-ctx pm-box"><summary>Surrounding paragraph</summary><p class="pm-ctx-body" data-fid="${escapeHTML(f.id)}">${escapeHTML(paperCtx(f))}</p></details>
         ${f.caveat ? `<div class="pm-take${caution ? ' warn' : ''}"><span class="pm-take-label">Take note</span>${escapeHTML(f.caveat)}${f.suggestedUse ? `<br><br><span class="pm-take-label">Suggested use</span>${escapeHTML(f.suggestedUse)}` : ''}</div>` : ''}
+        <div class="pm-actions"><button class="pm-link" type="button" data-pm-copy="${escapeHTML(f.id)}">Copy fact + citation</button></div>
       </li>`;
     }).join('');
-    paperModalOpen(entry.title.replace(/<[^>]*>/g, ''), `${paperModalMeta(entry)} · ${facts.length} ${facts.length === 1 ? 'fact' : 'facts'}`,
-      `<ul class="pm-facts">${items}</ul><div class="src-actions pm-back"><button class="cite-act cite-act--link" type="button" data-pm-summary="${entry.id}">Read the summary</button></div>`);
+    const factsHTML = facts.length ? `<div class="pol-modal-section" id="paperModalFacts" tabindex="-1"><div class="pol-modal-label">${facts.length} ${facts.length === 1 ? 'fact' : 'facts'} from this paper</div><ul class="pm-facts">${items}</ul></div>` : '';
+    // Methods and sourcing are each fact's own (the owner, 2026-12-16); the source's citation is said once, in its own section at the bottom, above the review line.
+    const citeHTML_ = `<div class="pol-modal-section"><div class="pol-modal-label">Source</div><div class="pol-modal-text">${paperCite(entry)}</div></div>`;
+    paperModal.dataset.entryId = entry.id;
+    paperModalOpen(entry.title.replace(/<[^>]*>/g, ''), paperModalMeta(entry), `${summaryHTML_}${factsHTML}${citeHTML_}${basis}`, paperModalDate(entry));
+    document.getElementById('paperModalActions').innerHTML =
+      (entry.sourceUrl ? `<a class="pol-action-btn" href="${entry.sourceUrl}" target="_blank" rel="noopener noreferrer">Open source ↗</a>` : '') +
+      `<button class="pol-action-btn" type="button" data-fmt="summary">Copy citation, facts + summary</button>`;
+    paperCtxLoad();
+    if (toFacts && facts.length) { const sec = document.getElementById('paperModalFacts'); if (sec) sec.scrollIntoView({ block: 'start' }); }
     return true;
   }
   // One delegated listener for the page. A modified click (new tab, new window) is left to the browser.
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const back = e.target.closest('[data-pm-summary]');
-    if (back) { e.preventDefault(); openPaperSummary(back.dataset.pmSummary); return; }
     const a = e.target.closest('a[href]');
     if (a) {
       const href = a.getAttribute('href') || '';
       let m;
-      if ((m = /^#entry\/(\d+)$/.exec(href)) && a.closest('#factBankArea')) { if (openPaperSummary(m[1])) e.preventDefault(); return; }
-      if ((m = /^#fact-bank\/(\d+)$/.exec(href)) && a.classList.contains('src-facts')) { if (openPaperFacts(m[1])) e.preventDefault(); return; }
+      if ((m = /^#entry\/(\d+)$/.exec(href)) && (a.closest('#factBankArea') || a.closest('#papersArea .src-head'))) { if (openPaper(m[1], false)) e.preventDefault(); return; }
+      if ((m = /^#fact-bank\/(\d+)$/.exec(href)) && a.classList.contains('src-facts')) { if (openPaper(m[1], true)) e.preventDefault(); return; }
+    }
+    const cp = e.target.closest('#paperModal [data-pm-copy]');
+    if (cp) {
+      const f = FACT_BANK.find(x => String(x.id) === cp.dataset.pmCopy), entry = RESEARCH_DATA.find(r => r.id === +paperModal.dataset.entryId);
+      const tmp = document.createElement('div'); tmp.innerHTML = paperCite(entry);
+      copyText(`"${f.fact}"\n\nSource: ${tmp.textContent.trim()}${entry.sourceUrl ? ' ' + entry.sourceUrl : ''}`, cp);
+      return;
     }
     const act = e.target.closest('#paperModal button[data-fmt]');
-    if (act) { const id = +act.closest('.pm-summary').dataset.entryId; copyText(summaryWithCitation(RESEARCH_DATA.find(r => r.id === id)), act); }
+    if (act) {
+      // The header button copies the whole pop-out's substance, in the order its label says (the owner, 2026-12-16): the citation, then every fact quoted word for word, then the summary.
+      const entry = RESEARCH_DATA.find(r => r.id === +paperModal.dataset.entryId);
+      const facts = (typeof FACT_BANK === 'undefined' ? [] : FACT_BANK.filter(f => +f.paperId === entry.id)).sort((a, b) => b.political - a.political || b.truth - a.truth);
+      const whole = summaryWithCitation(entry), at = whole.lastIndexOf('\n\nSource: ');   // summaryWithCitation ends with the citation: split it off to lead
+      const summary = whole.slice(0, at), cite = whole.slice(at + 2);
+      const list = facts.length ? 'Facts from this paper:\n\n' + facts.map((f, i) => `${i + 1}. "${f.fact}"${f.caveat ? '\n   Take note: ' + f.caveat : ''}`).join('\n\n') + '\n\n' : '';
+      copyText(cite + '\n\n' + list + 'Summary:\n\n' + summary, act);
+    }
   });
   document.getElementById('paperModalClose').addEventListener('click', closePaperModal);
   paperModal.addEventListener('click', e => { if (e.target === paperModal) closePaperModal(); });
@@ -7630,11 +7740,12 @@
     function sourceBandHTML(p, f) {
       return `<div class="fc-source"><div class="fc-source-text">${dateBlockHTML(p, f)}<div class="fc-source-main"><div class="fc-source-title">${esc(p.title)}</div><div class="fc-source-by">${bylineHTML(p, f)}</div></div></div>${summaryLinkHTML(p)}</div>`;
     }
-    /* The View Summary link of a card, of a source band and of a source header. Its name is its visible words and then the paper's title, hidden: a page holds nineteen or more of these, and a screen reader's list of
+    /* The summary link of a source band and of a source header. Its name is its visible words and then the paper's title, hidden: a page holds nineteen or more of these, and a screen reader's list of
        links showed them as the same name nineteen times (the accessibility audit, 2026-12-09; WCAG 2.4.4, since the title sits in a box beside the link, not in a sentence with it). The hidden words come after the visible
        ones, so the name still begins with what is printed on the button (2.5.3). */
-    function summaryLinkHTML(p, asLink) {
-      return `<a class="act-btn${asLink ? ' act-link' : ''}" href="#entry/${esc(p.id)}">View Summary →<span class="sr-only"> of ${esc(p.title)}</span></a>`;
+    // Now a plain text link in the source's header or band, "See full summary here" (the owner, 2026-12-16), not a button and no longer in each card's footer: the header is where the paper is named.
+    function summaryLinkHTML(p) {
+      return `<a class="src-sumlink" href="#entry/${esc(p.id)}">See full summary here<span class="sr-only"> of ${esc(p.title)}</span></a>`;
     }
     /* What the expand button says to a screen reader: its purpose, then the start of the fact, so the fifty on a page can be told apart when a reader tabs from one to the next. */
     function expandLabel(f) {
@@ -7652,7 +7763,7 @@
         <div class="fc-head-main">
           ${chipsRowHTML(f)}
         </div>
-        <p class="fc-rate">Political noteworthiness ${esc(f.political)} of 5 · Truth ${esc(f.truth)} of 5</p>
+        <p class="fc-rate">Political noteworthiness ${esc(f.political)} of 5 · ${f.truth <= 2 ? `<span class="fc-caution">Truth ${esc(f.truth)} of 5, use with caution</span>` : `Truth ${esc(f.truth)} of 5`}</p>
         <button type="button" class="expand-hint" aria-expanded="false" aria-controls="kf-d-${esc(f.id)}" aria-label="${esc(expandLabel(f))}"><span class="ui-chevron chev" aria-hidden="true"></span></button>
       </div>`;
     }
@@ -7668,7 +7779,7 @@
       if (f.foundational) parts.push(`<span class="fc-found" title="${esc(f.foundationalWhy || 'This source contains many more citable facts than the ones extracted.')}">Foundational source</span>`);
       const kws = (f.keywords || []).map(k => esc(KW_LABELS[k] || k)).join(', ');
       if (kws) parts.push(`<span class="sr-only">Keywords: </span>${kws}`);
-      const warn = (f.truth <= 2 ? '<span class="chip chip-caution">Use with caution</span>' : '') + (f.sourceAccess && f.sourceAccess !== 'full' ? `<span class="chip chip-access">Quote from ${esc(f.sourceAccess)}</span>` : '');
+      const warn = (f.sourceAccess && f.sourceAccess !== 'full' ? `<span class="chip chip-access">Quote from ${esc(f.sourceAccess)}</span>` : '');
       return `<div class="fc-kind">${parts.join(' · ')}${warn ? ` <span class="chips fc-chips">${warn}</span>` : ''}</div>`;
     }
     function methodsPanelHTML(f, opts) {
@@ -7711,8 +7822,8 @@
     }
     function actionsHTML(f, p) {
       return `<div class="fc-actions">
-          <button class="act-btn" data-copy="${esc(f.id)}">Copy fact + citation</button>
-          ${summaryLinkHTML(p, true)}
+          ${p.sourceUrl ? `<a class="act-btn" href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source ↗<span class="sr-only"> (opens in a new tab): ${esc(p.title)}</span></a>` : ''}
+          <button class="act-btn act-link" data-copy="${esc(f.id)}">Copy fact + citation</button>
         </div>`;
     }
 
@@ -7798,7 +7909,7 @@
         const p = paperMap[pid];
         h = headerByPaper[pid] = document.createElement('div');
         h.className = 'g-head';
-        h.innerHTML = `<div class="g-main">${dateBlockHTML(p, factsByPaper[pid][0])}<div class="g-text"><h3 class="g-title">${esc(p.title)}</h3><div class="g-meta">${bylineHTML(p, factsByPaper[pid][0])}</div></div></div>
+        h.innerHTML = `<div class="g-main">${dateBlockHTML(p, factsByPaper[pid][0])}<div class="g-text"><h3 class="g-title">${esc(p.title)}</h3><div class="g-meta">${bylineHTML(p, factsByPaper[pid][0])}</div></div></div>${summaryLinkHTML(p)}
 `;
         h.dataset.paperId = p.id;   // the header has no View Summary or count now (the owner, 2026-12-16); its paper is named here
       }
