@@ -73,9 +73,7 @@
        truth for the lede's size and measure — change them here and
        all six tabs move together.
 
-       Consumed by: .tab-lede (the class to reach for on anything
-       new), plus the four legacy per-tab classes kept as aliases
-       for it — .jd-lede (Census BTOS), #factBankArea .intro-title,
+       Consumed by the per-tab lede classes: .jd-lede (Census BTOS), #factBankArea .intro-title,
        .about-lede, .header-tab-desc-lede (Papers/Policy Map), and
        #jobDisplacementArea .mast h2.
 
