@@ -307,6 +307,7 @@
           </span>
           <span class="ui-chevron sm right" aria-hidden="true"></span>
         </button></h3>
+        <a class="src-sumlink" href="#entry/${entry.id}">See full summary here<span class="sr-only"> of ${escapeHTML(entry.title.replace(/<[^>]*>/g, ''))}</span></a>
       </div>
       <div class="src-body" id="srcBody-${entry.id}" hidden></div>`;
     paintFactsLink(row);
