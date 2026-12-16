@@ -61,11 +61,24 @@
   .cards-view #papersArea { display: block; max-width: var(--content-max); margin: 0; width: 100%; }
   .cards-view .cards-area { padding-top: 0; }
   #papersArea .cards-grid { margin-top: 16px; }
+  /* The Papers masthead is a tinted band (the owner's mockup, 2026-12-15): the heading and standfirst on a step darker than the page, running full width and down behind the top half of the filter card, so the card reads as laid across the band's edge. The band is a clipped ::before on the two blocks (clip-path, not overflow, so no sideways scrollbar and the sticky bars are untouched); the card's own cream surface sits above it. The hairline under the standfirst goes, because the band closes the masthead here. */
+  .cards-view .header-tab-desc, .cards-view #papersArea { isolation: isolate; }
+  .cards-view .header-tab-desc::before, .cards-view #papersArea::before {
+    content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; background: var(--band-deep); box-shadow: 0 0 0 100vmax var(--band-deep);
+    clip-path: inset(0 -100vmax); pointer-events: none;
+  }
+  .cards-view .header-tab-desc::before { bottom: 0; }
+  .cards-view #papersArea { position: relative; }
+  .cards-view #papersArea::before { height: calc(var(--bar-toolbar-h, 56px) + 8px); }
+  .cards-view .header-tab-desc-text { border-bottom: 0; padding-bottom: 20px; }
+  .cards-view .header-tab-desc { padding-bottom: 0; }
   /* The Fact Bank's card surface: light beige, a 1px divider border, the card radius. The left rule is an inset
      shadow rather than a border, so the border stays the same all round and the rule moves nothing. */
   .src-row {
     background: var(--light-beige); border: 1px solid var(--divider); border-radius: var(--r-card);
     transition: background 0.15s, box-shadow 0.15s;
+    /* The list is a one-column grid (.cards-grid, 1fr), and a 1fr column will not shrink below the widest row's minimum width. A row's date block, its 40px of right padding and its Facts button, which does not wrap, add up to about 390px, so at 360px and 320px the column and the page ran wider than the screen and the Facts button and the arrow were cut off (WCAG 1.4.10, found in Chrome 2026-12-15; jsdom has no layout, so tests/interactions.js pins the rule). With min-width: 0 the row can be as narrow as the screen. */
+    min-width: 0;
   }
   .src-row:hover { background: #fdfaef; box-shadow: inset 3px 0 0 var(--green); }
   .src-row.open { box-shadow: inset 3px 0 0 var(--green); }
@@ -89,7 +102,19 @@
   }
   .src-toggle .ui-chevron { margin-top: 5px; }
   .src-row.open .src-toggle .ui-chevron { transform: rotate(0deg); }
-  .src-main { display: block; min-width: 0; }
+  .src-main { display: block; min-width: 0; flex: 1; }
+  /* The date block at the left of a Papers row (the month over the year), and the chevron at the right end of the header: both are the owner's mockup of 2026-12-15. The date is a picture of the one said in the
+     byline (.src-when), which is visually hidden but still read. The header stays one flex row; the chevron is placed at the row's right edge so the Facts button sits beside it. */
+  .src-date { flex: none; width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; margin: 0 4px 0 0; padding-right: 12px; border-right: 1px solid var(--divider); align-self: stretch; }
+  /* The month is 10.5px text, so it takes --green-ink: --green-deep was 3.99:1 on a row and 3.72:1 on the hover tint, under the 4.5:1 that small text needs (WCAG 1.4.3). */
+  .src-date-m { font-family: var(--grot); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green-ink); line-height: 1.2; }
+  .src-date-y { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--headline); line-height: 1.2; }
+  .src-when { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .src-head { position: relative; padding-right: 40px; }
+  .src-toggle .ui-chevron { position: absolute; right: 16px; top: calc(50% - 5px); margin: 0; }
+  .src-facts { margin-right: 8px; }
+  #papersArea .src-head { background: transparent; }
+  #papersArea .src-row:not(.open):hover .src-head { background: color-mix(in srgb, var(--navy) 4%, var(--light-beige)); }
   /* The type is the Fact Bank's, value for value, so the two tabs read as one. The title is its source band's title
      (Public Sans bold, 15.5px). It was semibold, a step lighter than the Fact Bank's, and before that Haas Grotesk at
      600, a face that ships in Roman only, so the 600 never rendered and the heading looked light. The byline is its
@@ -113,6 +138,9 @@
     transition: background 0.15s, color 0.15s;
   }
   .src-facts:hover { background: var(--navy); color: var(--beige); }
+  /* On the Papers list the facts button wears the one green accent (the owner, 2026-12-15): a soft green fill and a deep green word, navy when pressed. The Fact Bank's own View Summary button keeps its outline. */
+  #papersArea .src-facts { background: color-mix(in srgb, var(--green) 20%, var(--light-beige)); border-color: color-mix(in srgb, var(--green-deep) 55%, transparent); color: var(--green-ink-strong); }
+  #papersArea .src-facts:hover { background: var(--navy); border-color: var(--navy); color: var(--beige); }
   .src-facts[hidden], .src-body[hidden] { display: none; }
   /* The open row, top to bottom: the paper's facts in one line, then its text across the whole row, then the
      four citation buttons. The left padding lines the body up with the title, past the chevron. (The text was
@@ -346,9 +374,18 @@
   footer {
     background: var(--navy); color: var(--divider);
     border-top: none; padding: 20px 32px;
-    text-align: center; font-size: 12.5px;
+    font-size: 12.5px;
     flex-shrink: 0;
   }
+  /* The full ESP logo (the beige one, for the navy band) closes every page at the footer's right, the text at its left, in the page's own column (the owner, 2026-12-15). */
+  .footer-in { max-width: var(--layout-max); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+  .footer-text p { margin: 0; }
+  .footer-text p + p { margin-top: 6px; }
+  footer .about-credit { color: var(--divider); font-size: 12.5px; }
+  footer .fd-contact a { color: var(--beige); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  footer .fd-contact a:hover { text-decoration-thickness: 2px; }
+  .footer-logo { height: 56px; width: auto; display: block; }
+  @media (max-width: 560px) { .footer-in { justify-content: center; text-align: center; } .footer-logo { height: 48px; } }
 
   @media (max-width: 900px) {
     /* Matches .cards-area's 28px → 16px step below, so the masthead and
@@ -362,7 +399,10 @@
        full-height row of its own. */
     .header-inner { flex-wrap: wrap; justify-content: center; gap: 12px; }
     .header-text { flex-basis: 100%; text-align: center; }
-    .site-header { padding: 20px 20px 18px; }
+    .site-header { padding: 18px 20px 18px; }
+    .header-brand .header-logo { height: 40px; width: auto; }
+    /* On a phone the logo has a row of its own above the title, so neither is squeezed. */
+    .header-brand { flex-direction: column; gap: 10px; }
 
     /* Policy filterbar — horizontal scroll instead of wrapping */
 
