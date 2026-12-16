@@ -489,7 +489,7 @@
     ],
     "panelLabelledBy": "viewPolicy",
     "announce": "Policy landscape view",
-    "hash": "#links/job-guarantee"
+    "hash": "#policy"
   },
   "#links/ui-reform": {
     "errors": [],
@@ -504,7 +504,7 @@
     ],
     "panelLabelledBy": "viewPolicy",
     "announce": "Policy landscape view",
-    "hash": "#links/ui-reform"
+    "hash": "#policy"
   },
   "#links/nowhere": {
     "errors": [],
@@ -519,7 +519,7 @@
     ],
     "panelLabelledBy": "viewPolicy",
     "announce": "Policy landscape view",
-    "hash": "#links/job-guarantee"
+    "hash": "#policy"
   },
   "#all/topic/bias": {
     "errors": [],
