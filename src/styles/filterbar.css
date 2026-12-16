@@ -64,10 +64,15 @@
   #papersArea .bar-chips .pill-row, #factBankArea .bar-chips .pill-row { margin: 0 0 8px; }
   #papersArea .bar-search, #factBankArea .bar-search { position: sticky; top: calc(var(--bar-toolbar-h, 0px) + var(--bar-chips-h, 0px)); z-index: 100; padding: 8px 0 10px; border-bottom: 1px solid var(--divider); }
   /* The toolbar is the filters, which wrap among themselves in .bar-toolbar-main, and the Reset button, which stays at the top right at every width (on a phone it goes under them, as wide as the row). */
-  /* The Papers bar is a card (the owner's mockup, 2026-12-15): the toolbar and the search bar share one cream surface and one outline, the toolbar's top corners and the search bar's bottom corners rounded. They
+  /* The Papers bar, and the Fact Bank's the same (the owner, 2026-12-16), is a card (the owner's mockup, 2026-12-15): the toolbar and the search bar share one cream surface and one outline, the toolbar's top corners and the search bar's bottom corners rounded. They
      are still two sticky blocks, so they stack as before. */
-  #papersArea .bar-toolbar { background: var(--light-beige); border: 1px solid var(--divider); border-bottom: 0; border-radius: var(--r-card) var(--r-card) 0 0; padding: 14px 16px 6px; }
-  #papersArea .bar-search { background: var(--light-beige); border: 1px solid var(--divider); border-top: 0; border-radius: 0 0 var(--r-card) var(--r-card); padding: 4px 16px 12px; }
+  #papersArea .bar-toolbar, #factBankArea .bar-toolbar { background: var(--light-beige); border: 1px solid var(--divider); border-bottom: 0; border-radius: var(--r-card) var(--r-card) 0 0; padding: 14px 16px 6px; }
+  /* The keyword chips sit between them on the same surface (the owner, 2026-12-16): the card's sides run down past them, and the row is hidden until the Fact Bank's data has given the papers their keywords. */
+  /* Clear of the masthead's closing hairline, which the card's top border sat on (the owner, 2026-12-16). */
+  #papersArea .bar-toolbar, #factBankArea .bar-toolbar { margin-top: 16px; }
+  #papersArea .bar-chips, #factBankArea .bar-chips { background: var(--light-beige); border-left: 1px solid var(--divider); border-right: 1px solid var(--divider); padding: 2px 16px 0; }
+  #papersArea .bar-chips[hidden], #factBankArea .bar-chips[hidden] { display: none; }
+  #papersArea .bar-search, #factBankArea .bar-search { background: var(--light-beige); border: 1px solid var(--divider); border-top: 0; border-radius: 0 0 var(--r-card) var(--r-card); padding: 4px 16px 12px; }
   .bar-toolbar-row { display: flex; align-items: flex-start; gap: 10px 14px; }
   .bar-toolbar-main { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; flex: 1 1 0; min-width: 0; }
   .bar-toolbar-row .reset-btn { margin-left: auto; }
