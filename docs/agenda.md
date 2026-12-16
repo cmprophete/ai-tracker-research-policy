@@ -28,7 +28,7 @@ as the Landscape's still say `policy`; only what a reader sees and the address c
   it (the About page's band and tile, from `frontdoor.css`; the values are copied into `agenda.css` because `.fd-band` also goes
   two-column from 1100px), stacked. A tile shows the idea's title and **the first paragraph of the brief's text for it**, whole and word for
   word, with its opening sentence (`lede`) set heavier. Nothing opens or closes. (Changed 2026-12-15, from the owner's mockup,
-  `prototypes/brief-redesign.html`; it replaced the accordion rows, the overview row and the open-all link.) **The rest of the text is not
+  `docs/history/brief-redesign.html`; it replaced the accordion rows, the overview row and the open-all link.) **The rest of the text is not
   on the page**: the second and third paragraphs of ideas 1.1, 1.2, 3.2, 4.1 and 4.2, and the first idea's four emerging ideas. The owner chose
   that ("just use the argument") to show to the brief's author first; the words are still in `data/agenda-data.js` and in the fingerprint, so
   restoring them is a change to `agFirstHTML` in `src/js/35-agenda.js`, not to the data. The marks (an umbrella, two people, a scale, a house)
