@@ -8,12 +8,6 @@
           <div class="bar-toolbar-row">
             <div class="bar-toolbar-main">
             <span class="ctl-pair">
-              <label class="ctl-label" for="ppCategory">Category</label>
-              <select id="ppCategory" aria-label="Filter by category">
-                <option value="all">All categories</option>
-              </select>
-            </span>
-            <span class="ctl-pair">
               <label class="ctl-label" for="ppMethod">Methodology</label>
               <select id="ppMethod" aria-label="Filter by methodology">
                 <option value="all">All types</option>
@@ -28,6 +22,9 @@
             </div>
             <button class="reset-btn" type="button" id="ppReset" title="Reset the search, the order and every filter"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2m-.5-4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg><span id="ppResetText">Reset all</span></button>
           </div>
+        </div>
+        <div class="bar-chips controls" id="ppChips" hidden>
+          <div class="pill-row" id="ppKwPills" role="group" aria-label="Filter by keyword"><span class="ctl-label kw-label">Keywords</span></div>
         </div>
         <div class="bar-search controls" id="ppFilters" role="region" aria-label="Search and filters">
           <div class="controls-row">
@@ -49,6 +46,7 @@
         </div>
         <div class="sr-only" id="ppAnnounce" aria-live="polite"></div>
 
+        <p class="src-draft-note" id="ppDraftNote" hidden>Summaries are drafts written from each paper&rsquo;s text. A paper&rsquo;s summary says so when it has been reviewed.</p>
         <div class="cards-grid" id="cardsGrid" tabindex="-1"></div>
         <nav class="pager" id="ppPager" hidden></nav>
         <div class="empty-state" id="emptyState">
