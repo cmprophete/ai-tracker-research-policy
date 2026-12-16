@@ -182,7 +182,7 @@
         return `Policy interventions grouped into ${spellNumber(c.areas)} policy areas, listed alphabetically within each. Click any policy for rationale, precedents, and supporting research.`;
       },
     },
-    about: { lede: 'Welcome to our AI dashboard.', text: 'How this tracker is structured and how to use it.' },
+    about: { lede: 'Compass for the AI Economy tracks research, policy ideas and government action on AI.', text: 'How this site is structured and how to use it.' },
     // The Brief tab (the key is still agenda; the tab was called Agenda until 2026-11-19), first in the Policy group: Becky Chao's April 2026 brief (data/agenda-data.js, drawn by 35-agenda.js). The question is the brief's own aim (its words: AI "built to benefit all Americans, not just a select few"); it
     // was "What is our policy agenda?" until 2026-11-19, when the owner asked for a question and a blurb that suit the content. The standfirst names the brief and counts its pathways from the data (agendaMasthead), so it
     // cannot go stale; it says "Coming soon." only if that file did not load.
