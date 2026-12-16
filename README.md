@@ -121,18 +121,15 @@ data/           the published payloads (research, policies, fact bank, paper sum
 assets/         images loaded directly by the page
 fonts/          the typefaces the page loads
 tools/          research.py and actions.py (Sheet -> data), policy_docs.py and docx_reader.py (policy Docs -> data/policy-text.js), policy_map.py (archived and featured cards -> data/policy-map.js), orders.py, state_orders.py and state_readers.py with its tests (the Federal Register and nineteen states' pages -> data/executive-orders.js),
-                the legislation fetchers and builder, us_map.py, and
-                extract_phase1.py (the record of how the original page was split into src/; not re-run)
+                the legislation fetchers and builder, and us_map.py
 skills/         the two Claude skills: research-intake (add a paper, pull its facts) and fact-bank (the rubric)
 tests/          jsdom harness, interaction tests, route snapshot, and the policy Doc tool's Python tests and fixtures
 package.json    test tooling only (jsdom); the page itself has no dependencies
 .github/        workflows: the daily research sync, and Checks on every push
 .githooks/      the pre-commit guards (a stale index.html, a file over 2 MB)
-docs/           GLOSSARY.md, ARCHITECTURE_OPTIONS.md, legislation-sources.md, paper-summaries.md,
-                policy-card-rules.md, policy-doc-sync.md, adr/, history/
+docs/           GLOSSARY.md, legislation-sources.md, paper-summaries.md,
+                policy-card-rules.md, policy-doc-sync.md, adr/, history/ (the Brief page's design mockup)
 notes/          working notes and backlogs (the Fact Bank's extraction queue among them), not part of the build
-prototypes/     early design prototypes, not part of the build
-monthly/, monthly data/   Quarto (R) drafts for a monthly jobs-data page, not part of the build or the site
 CLAUDE.md       the rules Claude follows in this repo
 CONTRIBUTING.md which file owns what
 ```
