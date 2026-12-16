@@ -4,7 +4,7 @@
      less the cut it names) and what is ours (the short pathway names, the opening line of an idea, the pointers). This script changes no word of it: text goes through escapeHTML and the three marks of the data's tiny markup
      (**bold**, *italic*, [^n] for footnote mark n) and nothing else, and the tests compare what the page shows with the data.
 
-     What the page is (the owner's mockup, 2026-12-15, read in from prototypes/brief-redesign.html), and why:
+     What the page is (the owner's mockup, 2026-12-15, read in from docs/history/brief-redesign.html), and why:
        - Each pathway is a shaded band (the About page's .fd-band look) with a mark of its own beside its title, and each idea in it is a
          tile (the About page's .fd-tile look), stacked. A tile shows the idea's title and the first paragraph of the brief's text for it,
          whole, with its opening sentence (the data's `lede`) set a little heavier. The rest of an idea's text is not on the page: the owner chose
@@ -221,7 +221,6 @@
     return id;
   }
 
-  const root0 = () => document.getElementById('agendaRoot');
   function agClick(e) {
     const t = e.target;
     const go = t.closest('.ag-go');
