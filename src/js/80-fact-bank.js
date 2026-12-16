@@ -215,11 +215,12 @@
     function sourceBandHTML(p, f) {
       return `<div class="fc-source"><div class="fc-source-text">${dateBlockHTML(p, f)}<div class="fc-source-main"><div class="fc-source-title">${esc(p.title)}</div><div class="fc-source-by">${bylineHTML(p, f)}</div></div></div>${summaryLinkHTML(p)}</div>`;
     }
-    /* The View Summary link of a card, of a source band and of a source header. Its name is its visible words and then the paper's title, hidden: a page holds nineteen or more of these, and a screen reader's list of
+    /* The summary link of a source band and of a source header. Its name is its visible words and then the paper's title, hidden: a page holds nineteen or more of these, and a screen reader's list of
        links showed them as the same name nineteen times (the accessibility audit, 2026-12-09; WCAG 2.4.4, since the title sits in a box beside the link, not in a sentence with it). The hidden words come after the visible
        ones, so the name still begins with what is printed on the button (2.5.3). */
-    function summaryLinkHTML(p, asLink) {
-      return `<a class="act-btn${asLink ? ' act-link' : ''}" href="#entry/${esc(p.id)}">View Summary →<span class="sr-only"> of ${esc(p.title)}</span></a>`;
+    // Now a plain text link in the source's header or band, "See full summary here" (the owner, 2026-12-16), not a button and no longer in each card's footer: the header is where the paper is named.
+    function summaryLinkHTML(p) {
+      return `<a class="src-sumlink" href="#entry/${esc(p.id)}">See full summary here<span class="sr-only"> of ${esc(p.title)}</span></a>`;
     }
     /* What the expand button says to a screen reader: its purpose, then the start of the fact, so the fifty on a page can be told apart when a reader tabs from one to the next. */
     function expandLabel(f) {
@@ -237,7 +238,7 @@
         <div class="fc-head-main">
           ${chipsRowHTML(f)}
         </div>
-        <p class="fc-rate">Political noteworthiness ${esc(f.political)} of 5 · Truth ${esc(f.truth)} of 5</p>
+        <p class="fc-rate">Political noteworthiness ${esc(f.political)} of 5 · ${f.truth <= 2 ? `<span class="fc-caution">Truth ${esc(f.truth)} of 5, use with caution</span>` : `Truth ${esc(f.truth)} of 5`}</p>
         <button type="button" class="expand-hint" aria-expanded="false" aria-controls="kf-d-${esc(f.id)}" aria-label="${esc(expandLabel(f))}"><span class="ui-chevron chev" aria-hidden="true"></span></button>
       </div>`;
     }
@@ -253,7 +254,7 @@
       if (f.foundational) parts.push(`<span class="fc-found" title="${esc(f.foundationalWhy || 'This source contains many more citable facts than the ones extracted.')}">Foundational source</span>`);
       const kws = (f.keywords || []).map(k => esc(KW_LABELS[k] || k)).join(', ');
       if (kws) parts.push(`<span class="sr-only">Keywords: </span>${kws}`);
-      const warn = (f.truth <= 2 ? '<span class="chip chip-caution">Use with caution</span>' : '') + (f.sourceAccess && f.sourceAccess !== 'full' ? `<span class="chip chip-access">Quote from ${esc(f.sourceAccess)}</span>` : '');
+      const warn = (f.sourceAccess && f.sourceAccess !== 'full' ? `<span class="chip chip-access">Quote from ${esc(f.sourceAccess)}</span>` : '');
       return `<div class="fc-kind">${parts.join(' · ')}${warn ? ` <span class="chips fc-chips">${warn}</span>` : ''}</div>`;
     }
     function methodsPanelHTML(f, opts) {
@@ -296,8 +297,8 @@
     }
     function actionsHTML(f, p) {
       return `<div class="fc-actions">
-          <button class="act-btn" data-copy="${esc(f.id)}">Copy fact + citation</button>
-          ${summaryLinkHTML(p, true)}
+          ${p.sourceUrl ? `<a class="act-btn" href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source ↗<span class="sr-only"> (opens in a new tab): ${esc(p.title)}</span></a>` : ''}
+          <button class="act-btn act-link" data-copy="${esc(f.id)}">Copy fact + citation</button>
         </div>`;
     }
 
@@ -383,7 +384,7 @@
         const p = paperMap[pid];
         h = headerByPaper[pid] = document.createElement('div');
         h.className = 'g-head';
-        h.innerHTML = `<div class="g-main">${dateBlockHTML(p, factsByPaper[pid][0])}<div class="g-text"><h3 class="g-title">${esc(p.title)}</h3><div class="g-meta">${bylineHTML(p, factsByPaper[pid][0])}</div></div></div>
+        h.innerHTML = `<div class="g-main">${dateBlockHTML(p, factsByPaper[pid][0])}<div class="g-text"><h3 class="g-title">${esc(p.title)}</h3><div class="g-meta">${bylineHTML(p, factsByPaper[pid][0])}</div></div></div>${summaryLinkHTML(p)}
 `;
         h.dataset.paperId = p.id;   // the header has no View Summary or count now (the owner, 2026-12-16); its paper is named here
       }
