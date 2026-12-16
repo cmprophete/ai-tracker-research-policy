@@ -13,7 +13,7 @@ as the Landscape's still say `policy`; only what a reader sees and the address c
 | `src/js/35-agenda.js` | Draws the page once, on first open (`buildAgenda`, called from `setView`), and does everything the reader can do. `agendaGo` is the router's `#brief/<section>` route. `agendaMasthead` and `agendaMastheadHTML` are the masthead's standfirst. |
 | `src/styles/agenda.css` | The page's styles, scoped to `#agendaArea`. |
 | `src/views/40-agenda.html` | An empty `#agendaRoot`, with the note shown only if the data did not load. |
-| `tests/interactions.js` | The block "Brief (view key agenda): Becky Chao's brief": about 65 checks. |
+| `tests/interactions.js` | The block "Brief (view key agenda): Becky Chao's brief": 64 checks. |
 
 ## What the reader can do
 
@@ -24,16 +24,23 @@ as the Landscape's still say `policy`; only what a reader sees and the address c
   Security Project's website (`url` in the data file, given by the owner on 2026-11-19; with no `url` the title is plain text).
   It is the one standfirst with a link in it: a tab can give `html` as well as `text` in `TAB_DESCS`, and `applyMastheadCopy`
   writes the `html` as markup; every other tab's stays plain text.
-- **Open an idea.** Each of the brief's eight ideas is an accordion row. Closed, it shows its title and the brief's own
-  first sentence; open, the text. There is no expand-all button (taken out at the owner's request), so, as in any accordion,
-  the browser's find-in-page does not see closed text until it is opened.
+- **Read each idea's argument.** A pathway is a shaded band with a small mark of its own beside its title, and each of its ideas is a tile in
+  it (the About page's band and tile, from `frontdoor.css`; the values are copied into `agenda.css` because `.fd-band` also goes
+  two-column from 1100px), stacked. A tile shows the idea's title and **the first paragraph of the brief's text for it**, whole and word for
+  word, with its opening sentence (`lede`) set heavier. Nothing opens or closes. (Changed 2026-12-15, from the owner's mockup,
+  `prototypes/brief-redesign.html`; it replaced the accordion rows, the overview row and the open-all link.) **The rest of the text is not
+  on the page**: the second and third paragraphs of ideas 1.1, 1.2, 3.2, 4.1 and 4.2, and the first idea's four emerging ideas. The owner chose
+  that ("just use the argument") to show to the brief's author first; the words are still in `data/agenda-data.js` and in the fingerprint, so
+  restoring them is a change to `agFirstHTML` in `src/js/35-agenda.js`, not to the data. The marks (an umbrella, two people, a scale, a house)
+  are ours, in `AG_GLYPH`, drawn for this page.
 - **See a source without leaving the sentence.** A footnote number is a button that opens that note in a drawer under its
   paragraph, with every web address linked. One drawer is open at a time; Escape or Close shuts it, and focus goes back to
   the number. It is a drawer and not a tooltip because a tooltip cannot be reached by keyboard or pressed reliably on a phone.
   The Sources list at the end holds every note the page cites, numbered as the brief numbers them, each with "See in the
-  text", which opens the idea, opens the source and marks the paragraph for a moment.
-- **Open a policy card.** Under each idea (and under each of the first idea's four emerging ideas) a row "On the Landscape"
-  holds buttons that open the policy dialog over the page. See "What is ours" below.
+  text" (only where the passage is on the page), which opens the source and marks the paragraph for a moment.
+- **Go to the Landscape.** Under each idea is a pill, "Explore the Policy Landscape", a plain link to `#policy` (the Landscape on All). It
+  is not filtered to the idea: the Landscape has no address that filters by policy list. The page draws no policy cards of its own any more.
+  See "What is ours" below.
 
 **Every section has an address** (`#brief/<id>`: a pathway such as `workers`, an idea such as `wage-setting`, or
 `sources`), so one can be linked to or opened in a new tab: the router opens the idea if it is one and scrolls there, and a
@@ -42,7 +49,7 @@ Brief and the address bar is rewritten to `#brief` and `#brief/<section>`. A sou
 in-page link: it scrolls (smoothly, unless the device asks for less motion) and rewrites the address in place instead of adding
 history.
 
-**The page is the ideas alone.** Under the masthead it opens on the four pathways with their idea rows, then the Sources
+**The page is the ideas alone.** Under the masthead it opens on the four pathways with their idea tiles, then the Sources
 that back their footnotes. There is no nav and no expand-all button. On 2026-11-19 the owner had these taken out, so please
 do not put them back unasked: the row of four pathway cards; the "How this page is built" note; the bar of jump pills (one
 per pathway and one for the Sources, with scroll tracking), after she asked whether a nav was needed at all (with the ideas
@@ -134,7 +141,7 @@ in `data/tracker-data.js`, which a test pins. The Landscape followed that order 
 for its areas to be listed alphabetically (`policyAreasInOrder` in `src/js/20-cite-export.js`); the Brief keeps Becky Chao's
 order, so the two no longer line up. Each pathway wears its area's colour.
 
-The `related` lists ("On the Landscape") were drafted on 2026-11-19 from the policy cards' titles and summaries, and have
+The `related` lists ("On the Landscape", drawn as a row under each idea until 2026-12-15, when the owner replaced it with the pill to the Landscape; the data keeps them, and a test checks that each names a real card) were drafted on 2026-11-19 from the policy cards' titles and summaries, and have
 **not been reviewed by the owner**. They are our reading of which cards cover the same ground; they are not the brief's, and
 the row's label is the only thing on the page that says so (a note at the foot that said it was taken out at the owner's
 request). The data-centre energy idea has no card on the Landscape, so it has no row. A card that is archived or renamed
