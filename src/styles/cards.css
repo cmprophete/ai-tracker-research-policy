@@ -326,10 +326,6 @@
   
   
   
-  .impl-label {
-    font-weight: 700; color: var(--text);
-  }
-  .impl-label::after { content: ': '; }
 
   
   
