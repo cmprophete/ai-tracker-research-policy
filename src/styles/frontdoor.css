@@ -30,7 +30,6 @@
   .fd-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 28px 28px 30px; background: var(--band); border-radius: 20px; }
   .about-section.fd-band[data-group] { border-top: none; padding-top: 28px; }
   .fd-band + .fd-band { margin-top: 20px; }
-  .fd-bands + .about-closing { margin-top: 8px; }
   .fd-text .about-section-text { max-width: 680px; }
   .fd-note { margin: 0; }
 
@@ -114,7 +113,6 @@
   .fd-num { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--headline); font-weight: 700; }   /* Public Sans 15px bold: the bold the About page's lead sentences use */
   .fd-cap { margin: 0; font-family: var(--sans); font-size: 13px; line-height: 1.45; color: var(--muted); }
   .fd-cap--above { margin-bottom: 8px; }
-  .fd-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* When a tile's picture or number line has not arrived (the Fact Bank's and the bills' files are fetched after the page is drawn, and a file may not come at all), the script hides it, and
      the caption that labels it, with the hidden attribute: no label is ever left over an empty space. The rule is here because an author display (flex, grid) would otherwise beat the
