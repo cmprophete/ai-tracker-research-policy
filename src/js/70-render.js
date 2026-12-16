@@ -182,6 +182,8 @@
         return `Policy interventions grouped into ${spellNumber(c.areas)} policy areas, listed alphabetically within each. Click any policy for rationale, precedents, and supporting research.`;
       },
     },
+    policyCompare: { lede: 'What could policy do about it?', text: 'Choose any two policies to see them side by side: what each one is, what it works well with, what it competes with, and its strengths and risks. Competing means they are alternatives, and this view does not rank them.' },
+    policyLinkMap: { lede: 'What could policy do about it?', text: 'See how the policies are linked. Choose an area, then a policy, to see what it works well with and what it competes with. Choose a linked policy to follow the link, or View card to read it.' },
     about: { lede: 'Compass for the AI Economy tracks research, policy ideas and government action on AI.', text: 'How this site is structured and how to use it.' },
     // The Brief tab (the key is still agenda; the tab was called Agenda until 2026-11-19), first in the Policy group: Becky Chao's April 2026 brief (data/agenda-data.js, drawn by 35-agenda.js). The question is the brief's own aim (its words: AI "built to benefit all Americans, not just a select few"); it
     // was "What is our policy agenda?" until 2026-11-19, when the owner asked for a question and a blurb that suit the content. The standfirst names the brief and counts its pathways from the data (agendaMasthead), so it
@@ -218,6 +220,9 @@
       if (policyCardsHidden) {
         return { lede: 'What should we do?', text: 'Our policy work is being updated and is temporarily unavailable here.' };
       }
+      // Compare has a blurb of its own (the owner, 2026-12-16), written for what the view does; polViewMode (10-policy-map.js) says which view is showing, and showView (20-cite-export.js) rewrites the masthead when it changes.
+      if (typeof polViewMode !== 'undefined' && polViewMode === 'compare') return TAB_DESCS.policyCompare;
+      if (typeof polViewMode !== 'undefined' && polViewMode === 'map') return TAB_DESCS.policyLinkMap;
       return TAB_DESCS.policyMap;
     }
     return TAB_DESCS[view] || null;
