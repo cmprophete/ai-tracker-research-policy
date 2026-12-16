@@ -61,17 +61,7 @@
   .cards-view #papersArea { display: block; max-width: var(--content-max); margin: 0; width: 100%; }
   .cards-view .cards-area { padding-top: 0; }
   #papersArea .cards-grid { margin-top: 16px; }
-  /* The Papers masthead is a tinted band (the owner's mockup, 2026-12-15): the heading and standfirst on a step darker than the page, running full width and down behind the top half of the filter card, so the card reads as laid across the band's edge. The band is a clipped ::before on the two blocks (clip-path, not overflow, so no sideways scrollbar and the sticky bars are untouched); the card's own cream surface sits above it. The hairline under the standfirst goes, because the band closes the masthead here. */
-  .cards-view .header-tab-desc, .cards-view #papersArea { isolation: isolate; }
-  .cards-view .header-tab-desc::before, .cards-view #papersArea::before {
-    content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; background: var(--band-deep); box-shadow: 0 0 0 100vmax var(--band-deep);
-    clip-path: inset(0 -100vmax); pointer-events: none;
-  }
-  .cards-view .header-tab-desc::before { bottom: 0; }
-  .cards-view #papersArea { position: relative; }
-  .cards-view #papersArea::before { height: calc(var(--bar-toolbar-h, 56px) + 8px); }
-  .cards-view .header-tab-desc-text { border-bottom: 0; padding-bottom: 20px; }
-  .cards-view .header-tab-desc { padding-bottom: 0; }
+  /* The Papers masthead is the same as every other tab's (shell.css: the lede, the standfirst, the hairline under it). It was a tinted band on 2026-12-15 (the owner's mockup); on 2026-12-16 she asked for it to match the other tabs. */
   /* The Fact Bank's card surface: light beige, a 1px divider border, the card radius. The left rule is an inset
      shadow rather than a border, so the border stays the same all round and the rule moves nothing. */
   .src-row {
