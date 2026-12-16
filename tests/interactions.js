@@ -4404,35 +4404,63 @@ const accessibilityTests = async () => {
     ok('every "See N facts from this paper" link in an open card of Papers is named for its paper after the visible words, and no name stands for two places (thirty-odd of them read the same)',
        facts.length > 20 && facts.every(a => /^See \d+ facts? from this paper$/.test(a.firstChild.textContent) && a.textContent === a.firstChild.textContent + ': ' + titleOfRow(a) && !!a.querySelector('.sr-only')) && oneTarget(facts).length === 0, `${facts.length} links; ${oneTarget(facts).slice(0, 2)}`);
     {
-      // the facts link is a pop-out over the Papers list: it opens a dialog with the paper's facts and the address does not change
+      // the facts link is a pop-out over the Papers list: one dialog with the paper's summary and its facts, and the address does not change
       const first = facts[0], hashBefore = pp.w.location.hash;
-      const pid = +first.getAttribute('href').replace('#fact-bank/', '');
       const n = +first.textContent.match(/\d+/)[0] || 1;
       first.click();
       const m = pp.d.getElementById('paperModal');
-      ok('"See N facts from this paper" opens a pop-out listing that paper\'s facts, and leaves the address and the page where they were',
-         m.classList.contains('open') && m.querySelectorAll('.pm-fact').length === n && pp.w.location.hash === hashBefore && pp.d.getElementById('paperModalTitle').textContent.trim().length > 5 && !!m.querySelector('[data-pm-summary="' + pid + '"]'),
+      ok('"See N facts from this paper" opens a pop-out with the paper\'s summary and that paper\'s facts, and leaves the address and the page where they were',
+         m.classList.contains('open') && m.querySelectorAll('.pm-fact').length === n && !!m.querySelector('.pol-modal-section .pol-modal-label') && !!m.querySelector('#paperModalActions button[data-fmt="summary"]') && !!m.querySelector('#paperModalActions a[href]') && !m.querySelector('.src-facts') && pp.w.location.hash === hashBefore && pp.d.getElementById('paperModalTitle').textContent.trim().length > 5,
          `${m.querySelectorAll('.pm-fact').length} facts, wanted ${n}`);
-      m.querySelector('[data-pm-summary]').click();
-      ok('the pop-out can switch to the paper\'s summary, which has the open card\'s actions', !!m.querySelector('.pm-summary .src-text') && !!m.querySelector('.pm-summary button[data-fmt="summary"]') && !m.querySelector('.pm-fact'));
+      {
+        let copied = null;
+        pp.w.HTMLTextAreaElement.prototype.select = function () { copied = this.value; };
+        pp.d.execCommand = () => true;
+        m.querySelector('#paperModalActions button[data-fmt]').click();
+        ok('the pop-out\'s Copy button copies the citation, the facts and the summary', !!copied && /^Source: /.test(copied) && copied.indexOf('Facts from this paper:') > 0 && copied.indexOf('Summary:\n') > copied.indexOf('Facts from this paper:') && (copied.match(/\n\d+\. "/g) || []).length === n, String(copied).slice(0, 120));
+      }
+      {
+        const row = pp.d.querySelector('#papersArea .src-row .src-head .src-sumlink');
+        ok('every Papers row has a "See full summary here" text link in its header, to its own paper', !!row && /^See full summary here/.test(row.textContent) && /^#entry\/\d+$/.test(row.getAttribute('href')) && pp.d.querySelectorAll('#papersArea .src-row').length === pp.d.querySelectorAll('#papersArea .src-row .src-head .src-sumlink').length);
+      }
+      await settle(30);
+      const labels = [...m.querySelectorAll('.pol-modal-label')].map(l => l.textContent);
+      ok('the pop-out has, inside each fact, its own Methods and sourcing and its surrounding paragraph (and the source citation once)',
+         m.querySelectorAll('.pm-ctx').length === n && m.querySelectorAll('.pm-box').length >= 3 * n - n && m.querySelectorAll('[data-pm-copy]').length === n && [...m.querySelectorAll('.pm-ctx-body')].every(e => e.textContent.length > 20 && !/^Loading/.test(e.textContent)) && !labels.some(l => /^Methods and sourcing$/.test(l)) && [...m.querySelectorAll('.pm-box > summary')].filter(x => /^Methods and sourcing$/.test(x.textContent)).length === n && labels.includes('Source'), labels.join(' | '));
       pp.d.dispatchEvent(new pp.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       ok('Escape closes the pop-out', !m.classList.contains('open') && pp.d.body.style.overflow === '');
+    }
+    {
+      const fd = load('index.html', '#about');
+      await settle(30);
+      const calls = [];
+      fd.w.scrollTo = (...x) => calls.push(x.join(','));
+      fd.d.querySelector('.fd-tile-link[href="#papers"]').click();
+      await new Promise(r => setTimeout(r, 60));
+      ok('a tile link on the About page opens its tab at the top, not part-way down where the About page was scrolled', calls.includes('0,0') && fd.w.location.hash === '#papers', calls.join(' '));
+      const gv = load('index.html', '#about');
+      await settle(30);
+      const c2 = [];
+      gv.w.scrollTo = (...x) => c2.push(x.join(','));
+      gv.d.querySelector('a.about-link[href="#orders"]').click();
+      await new Promise(r => setTimeout(r, 60));
+      ok('a Government section link does the same', c2.includes('0,0') && gv.w.location.hash === '#orders', c2.join(' '));
     }
     const fb = load('index.html', '#about');
     fb.d.getElementById('viewFactBank').click();
     await settle(20);
-    const sums = [...fb.d.querySelectorAll('#allFactsView a.act-btn')].filter(a => /^View Summary/.test(a.textContent));
+    const sums = [...fb.d.querySelectorAll('#allFactsView a.src-sumlink')];
     const paper = a => { const box = a.closest('.g-head') || a.closest('.fact-card'); return box.querySelector('.g-title, .fc-source-title').textContent.trim(); };
     {
       const link = sums[0], hb = fb.w.location.hash;
       link.click();
       const pm = fb.d.getElementById('paperModal');
-      ok('a Fact Bank "View Summary" opens the paper\'s summary in a pop-out and leaves the address alone', pm.classList.contains('open') && !!pm.querySelector('.pm-summary .src-text') && fb.w.location.hash === hb);
+      ok('a Fact Bank "See full summary here" link opens the paper\'s summary in a pop-out and leaves the address alone', pm.classList.contains('open') && !!pm.querySelector('.pol-modal-section .pol-modal-text') && fb.w.location.hash === hb);
       fb.d.getElementById('paperModalClose').click();
       ok('the close button closes it', !pm.classList.contains('open'));
     }
-    ok('every "View Summary →" in the Fact Bank (on a card, on a source band, on a source header) is named for its paper after the visible words, and no name stands for two places',
-       sums.length > 20 && sums.every(a => a.firstChild.textContent === 'View Summary →' && a.textContent === 'View Summary → of ' + paper(a) && !!a.querySelector('.sr-only')) && oneTarget(sums).length === 0, `${sums.length} links; ${oneTarget(sums).slice(0, 2)}`);
+    ok('every "See full summary here" in the Fact Bank (on a source band, on a source header) is named for its paper after the visible words, and no name stands for two places',
+       sums.length > 20 && sums.every(a => a.firstChild.textContent === 'See full summary here' && a.textContent === 'See full summary here of ' + paper(a) && !!a.querySelector('.sr-only')) && oneTarget(sums).length === 0, `${sums.length} links; ${oneTarget(sums).slice(0, 2)}`);
     const lg = load('index.html', '#legislation');
     await settle(40);
     const bills = [...lg.d.querySelectorAll('#legBillsTable tbody tr')].map(tr => ({ jur: tr.children[0].textContent.trim(), bill: tr.querySelector('.leg-num').textContent.trim(), a: tr.querySelector('td:last-child a') })).filter(r => r.a);
@@ -4848,10 +4876,10 @@ const frontDoorTests = async () => {
   ok('every fact card carries a source band with its paper\'s title and its author or writer, in the card\'s first position; the card head has no byline of its own',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => c.firstElementChild.matches('.fc-source') && c.querySelector('.fc-source-title').textContent.trim().length > 0 &&
        !!c.querySelector('.fc-source-by .fc-author') && c.querySelector('.fc-source-by .fc-author').textContent.trim().length > 0 && !c.querySelector('.fc-head .fc-src')));
-  ok('every source band carries a View Summary button to its own paper (the button a source header has), the same link as the card\'s expanded actions',
-     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => { const b = c.querySelector('.fc-source > a.act-btn'), a = c.querySelector('.fc-actions a.act-btn'); return !!b && b.textContent.trim().startsWith('View Summary →') && !!a && b.getAttribute('href') === a.getAttribute('href'); }));
+  ok('every source band carries a "See full summary here" text link to its own paper, and the card\'s footer has no summary link of its own',
+     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => { const b = c.querySelector('.fc-source a.src-sumlink'); return !!b && b.textContent.trim().startsWith('See full summary here') && /^#entry\/[^/]+$/.test(b.getAttribute('href')) && !c.querySelector('.fc-actions a.act-link[href^="#entry"]'); }));
   ok('every fact card shows both ratings as words up front ("Political noteworthiness 5 of 5 · Truth 4 of 5"), with no bars in the card head',
-     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => /^Political noteworthiness [1-5] of 5 · Truth [1-5] of 5$/.test((c.querySelector('.fc-head .fc-rate') || { textContent: '' }).textContent) && !c.querySelector('.fc-head .fc-bar')));
+     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => /^Political noteworthiness [1-5] of 5 · Truth [1-5] of 5(, use with caution)?$/.test((c.querySelector('.fc-head .fc-rate') || { textContent: '' }).textContent) && !c.querySelector('.fc-head .fc-bar')));
   ok('no dot-glyph meters remain on the cards',
      !d.querySelector('#allFactsView .dots') && !d.querySelector('#allFactsView .fc-meter'));
   ok('every fact card explains both ratings in a rail-and-sentence row',
@@ -4865,10 +4893,10 @@ const frontDoorTests = async () => {
        const ctx = c.querySelector('.details .fact-context-d'), m = c.querySelector('.details .fact-methods');
        return !!ctx && !!m && (ctx.compareDocumentPosition(m) & 4) === 4;   // 4 = m follows ctx
      }));
-  ok('every fact card offers "View Summary", linking to its source entry',
+  ok('every fact card\'s footer is Open source and Copy fact + citation, with no summary link (the source header or band has it)',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => {
-       const a = c.querySelector('.details .fc-actions a.act-btn');
-       return !!a && a.textContent.trim().startsWith('View Summary →') && /^#entry\/[^/]+$/.test(a.getAttribute('href'));
+       const f = c.querySelector('.details .fc-actions');
+       return !!f && !!f.querySelector('a.act-btn[target]') && !!f.querySelector('button[data-copy]') && !f.querySelector('a[href^="#entry"]');
      }));
   ok('the surrounding paragraph is a panel like Methods & sourcing, with its label on the summary row',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => {
@@ -4926,7 +4954,7 @@ const frontDoorTests = async () => {
      })());
   /* A card's source is read from its own View Summary link, not from its id: record ids are opaque
      (ADR 0003), and two of them (kf-41-1 and kf-41-3) belong to paper 228. */
-  const pidOf = el => { const a = el.querySelector('.fc-actions a.act-btn'); return a ? a.getAttribute('href').replace('#entry/', '') : null; };
+  const pidOf = el => { const a = el.querySelector('.fc-source a.src-sumlink'); return a ? a.getAttribute('href').replace('#entry/', '') : null; };
   {
     /* paging and source groups. A page holds at most 50 cards. Under the default sort a source's facts sit
        under one header and are never split across two pages (a page fills with whole sources, so it can hold a
@@ -4966,12 +4994,12 @@ const frontDoorTests = async () => {
        [...list.querySelectorAll('.g-group')].every(g => g.firstElementChild.matches('.g-head') && [...g.children].slice(1).length >= 2 &&
          [...g.children].slice(1).every(el => el.matches('.cwrap') && pidOf(el) === headPid(g.firstElementChild))) &&
        [...list.children].every(el => el.matches('.g-group') ? true : el.matches('.cwrap') && !el.classList.contains('in-group')));
-    ok('the default sort puts a source\'s facts under one header: title and byline (no count, no View Summary: each card has its own link)',
+    ok('the default sort puts a source\'s facts under one header: title and byline (no count and no button; a "See full summary here" text link)',
        list.classList.contains('grouped') && (() => {
          const h = heads()[0];
          const next = h && h.nextElementSibling;
          return !!h && !!h.querySelector('h3.g-title').textContent.trim() && !!h.querySelector('.g-meta .fc-author') &&
-           !h.querySelector('.g-count') && !h.querySelector('a.act-btn') && !h.querySelector('.g-right') && /^\d+$/.test(h.dataset.paperId) && !!h.querySelector('.src-date') &&
+           !h.querySelector('.g-count') && !h.querySelector('a.act-btn') && !!h.querySelector('a.src-sumlink') && !h.querySelector('.g-right') && /^\d+$/.test(h.dataset.paperId) && !!h.querySelector('.src-date') &&
            !!next && next.classList.contains('cwrap') && pidOf(next) === headPid(h);
        })());
     /* A pinned header's rounded top corners are cutouts, and the cards scrolling behind it showed their own square corners (and the green rule down their left
