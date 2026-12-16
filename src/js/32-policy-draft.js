@@ -1,9 +1,9 @@
   /* ── Landscape: Copy Draft and Print ──────────────────────────────────────────────────────────────────────────────────────────
-     Two buttons on the row of the Links view and of the Compare view (the owner, 2026-11-24: 'Add "Add", "Copy Draft", and "Print" buttons', on Links and Compare). They act on what is on screen: on Links the policy in the
-     middle, on Compare the two being compared, Policy A and then Policy B (once, when both menus say the same policy).
+     Two buttons on the row of the Compare view (the owner, 2026-11-24: 'Add "Add", "Copy Draft", and "Print" buttons', on Links and Compare; the Links view was removed on 2026-12-15). They act on what is on screen:
+     the two policies being compared, Policy A and then Policy B (once, when both menus say the same policy).
 
-     * Copy Draft copies them as one Markdown document: each policy as the dialog's own "Copy as draft" writes it (policyToMarkdown, 20-cite-export.js), a horizontal rule between two. On Links, with one policy, it
-       is exactly what that button copies.
+     * Copy Draft copies them as one Markdown document: each policy as the dialog's own "Copy as draft" writes it (policyToMarkdown, 20-cite-export.js), a horizontal rule between two. With one policy (both menus
+       saying the same), it is exactly what that button copies.
      * Print prints them, or saves them as a PDF: each policy from a page of its own, in the dialog's own words and type (the dialog's Print prints the one policy that is open; this prints the one or two on screen).
 
      An Add button, which put the policy on screen into a draft kept in the page, shared by the two views and counted beside the buttons, was built first, and the owner took it out again the same day ("remove the add button"). What is
@@ -13,7 +13,7 @@
      print sheet is hidden on the screen and shown only for printing (policy.css), when everything else on the page is hidden, as the dialog's Print does for the dialog. */
   const polDraftLive = id => typeof id === 'string' && POLICY_DATA.some(p => p.id === id);
 
-  // The two buttons, for a view to put in its own alphabetical place among its pills (Back, Copy Draft, Copy link, Print, Randomize, Refresh); `view` is the view's id prefix (polLinksCopyDraft, polCmpPrint) and
+  // The two buttons, for a view to put in its own alphabetical place among its pills (Back, Copy Draft, Copy link, Print, Randomize, Refresh); `view` is the view's id prefix (polCmpCopyDraft, polCmpPrint) and
   // `title` says what the button does there.
   function polDraftPill(kind, view, title) {
     return kind === 'copy'
