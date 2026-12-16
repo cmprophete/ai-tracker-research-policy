@@ -1,12 +1,12 @@
   /* ── Landscape: the Compare view ──────────────────────────────────────────────────────────────────────────────────
-     The Landscape's second view, between Links and All (2026-11-19, the owner: "a main view comparing policies with sample
+     The Landscape's other view, beside All (2026-11-19, the owner: "a main view comparing policies with sample
      complementary policies and sample conflicting policies" and "a fun graphic of the two policies fighting each other"). Two policies are
      set side by side: chosen in two menus, by clicking a sample under either one, or at random with the Randomize button. A ring above them says, with a picture and in words, whether the two are recorded as competing (competesWith), recorded as
      working well together (pairsWith) or neither, and the comparison under it sets the two out in the dialog's own words, with up to three of the
      policies each works well with and up to three that compete with it.
 
      Nothing here is made up. Complementary is each card's pairsWith, conflicting its competesWith, and every reason shown is the author's own
-     `why`, as written. A link written on one card only is read as a link between the two (the Links view reads it through this same index), so a policy's samples
+     `why`, as written. A link written on one card only is read as a link between the two, so a policy's samples
      are its own entries first, in the order they were written, then the policies that name it. There are no scores and no winner: the gloves
      picture "these two compete", they do not rank, and the reason for a competing pair says so; a pair that works well together is two hands shaking. Most pairs of policies have no recorded link at all
      (6 of the 435 pairs of 30 compete, 29 work well together, on 2026-11-19), and the view says so rather than staging a contest.
@@ -29,14 +29,14 @@
      * 2026-11-25, the owner: VS for policies that compete and + for policies that work well together (the handshake of 11-24 and the gloves are gone: marks only, the burst alone); the "Read the full
        policy" button under each policy is gone; and the blurb on why they compete (or work well together) is inside the Policy A and Policy B box, under both policies.
      * Back goes to the pair before, whichever way the pair was changed (a menu, a sample, Randomize): a sample replaces the other side and brings the new pair to the top, and there was no way back from that.
-     * 2026-11-24, the owner: the pills are in alphabetical order, Back, Copy Draft, Copy link, Print, Randomize, Refresh (the same order on the Links view, which has them all).
+     * 2026-11-24, the owner: the pills are in alphabetical order, Back, Copy Draft, Copy link, Print, Randomize, Refresh.
      * 2026-11-24, the owner: the row of the six competing pairs (a pill each) and the row that stepped through the 29 pairs that work well together (Previous, Pair 3 of 29, Next) were removed, and a Randomize
        button put beside Back and Copy link: it picks two different policies at random, every pair as likely as any other, so most picks have no recorded link and say so. A recorded pair is still one click away:
        a sample under either policy makes it the other side. Later the same day, a Refresh button beside it (the owner: "both Randomize and Refresh buttons on the Links view and the Compare view"), which takes the view
        back to the pair it opens on: the owner's word, read as "start over", since Randomize already is "show me another".
      * 2026-11-24, the owner: the two menus and the pills moved from a bar inside the view onto the row of the Landscape's switch (a slot beside it, 20-cite-export.js), "inline with the views", and then "the rest of the buttons ... in
-       line with the row across compare and link views", then "the policy selections should be before" the buttons: the menus come first and the pills after them, ending the row at the same place as on the Links row
-       (docs/adr/0010-landscape-switch-row-holds-view-controls.md).
+       line with the row across compare and link views", then "the policy selections should be before" the buttons: the menus come first and the pills after them, ending the row at the same place as the Links view's did,
+       until it was removed on 2026-12-15 (docs/adr/0010-landscape-switch-row-holds-view-controls.md, docs/adr/0012-links-view-removed.md).
        Copy Draft and Print (32-policy-draft.js) were added to the pills at her word, and take both policies, A then B. The row stays under the top of a wide window while the long rows are read (policy.css, .is-pinned).
      * A sample's name for a screen reader is "Compare A with B", with the author's reason as its description, not the whole paragraph read out as a name.
      * 2026-11-24, her "Yes, try it" to folding the long summaries on a phone (about 1,000px each there): a summary of more than 600 characters (29 of the 32 cards) is shown as its first seven
@@ -288,7 +288,7 @@
     // The two menus come first and the pills after them, the whole row on the switch's line where it fits (the owner, 2026-11-24: "the policy selections should be before" the buttons, after "make sure the rest of the buttons
     // are in line with the row across compare and link views"). The menus and the pills are the shared filter bar's (filterbar.css). The pills are in alphabetical order (the owner, 2026-11-24), Copy Draft and Print
     // (32-policy-draft.js) among them: Back, Copy Draft, Copy link, Print, Randomize, Refresh. They are one unit (.pol-subview-pills), and so are the two menus (.pol-subview-pick), so that where there is no room for all of it on
-    // the switch's line the pills drop together to a line of their own, under the menus. Where it does fit the menus take what the pills leave, so the pills end the row at the same place as on the Links row.
+    // the switch's line the pills drop together to a line of their own, under the menus. Where it does fit the menus take what the pills leave, so the pills end the row at the same place whatever the menus say.
     slot.innerHTML = `<div class="pol-subview-pick"><span class="ctl-pair"><label class="ctl-label" for="polCmpA">Policy A</label><select id="polCmpA">${opts}</select></span>`
       + `<span class="ctl-pair"><label class="ctl-label" for="polCmpB">Policy B</label><select id="polCmpB">${opts}</select></span></div>`
       + '<span class="pol-subview-pills"><button class="kw-pill" type="button" id="polCmpBack" disabled>Back</button>' + polDraftPill('copy', 'Cmp', 'Copy both policies as one Markdown primer draft')
