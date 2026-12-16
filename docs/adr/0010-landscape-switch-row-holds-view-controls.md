@@ -17,3 +17,5 @@
 - The Compare view's bar is gone from the view (`.pol-cmp-bar`, `.pol-cmp-pills`), so its styles and tests were rewritten for the slot.
 - The Add button and the shared draft were removed with their tests. If a draft that gathers policies across the two views is wanted later, it is a state and a count to add back, not a layout to redo; the version that existed for a few hours is described in the header comment of `src/js/32-policy-draft.js`, and nothing of it was ever committed.
 - A page printed with the dialog open prints the dialog, as before; a page printed from a view prints that view's one or two policies. The print layout was checked in Chromium by showing the sheet with the print rules applied to the screen; it was not run through a printer or a PDF.
+
+**Update (2026-12-15):** the Links view named in this record was removed ([0012](0012-links-view-removed.md)). The row beside the Landscape's switch now holds Compare's controls alone: the two menus first, then the pills. Where this record says the two views, it now means Compare.
