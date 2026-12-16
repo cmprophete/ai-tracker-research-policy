@@ -7,6 +7,14 @@
      ═══════════════════════════════════════════════════════════ */
   /* The names of the facts' topics (their keywords in data/fact-bank-data.js). They are here, outside the module's closure, because the front door's Fact Bank tile
      (66-front-door.js) names the commonest topics too, and the tile and the tab's chips must say the same thing. */
+  // The evidence types' names, at the top level so the paper pop-out (72-paper-modal.js) names a fact's type as its card does.
+  const EV_LABELS = {
+    'rct': 'Randomized experiment', 'natural-experiment': 'Natural experiment',
+    'administrative-data': 'Administrative data', 'audit-study': 'Audit study',
+    'survey': 'Survey', 'model-projection': 'Projection / model', 'meta-analysis': 'Meta-analysis',
+    'descriptive-statistics': 'Descriptive statistics', 'investigative': 'Investigative journalism',
+    'legal-policy-analysis': 'Legal / policy analysis'
+  };
   const KW_LABELS = {
     'inequality': 'Inequality', 'corporate-power': 'Corporate power', 'tech-democracy': 'Tech & democracy',
     'environment-energy': 'Environment & energy', 'displacement': 'Displacement', 'worker-power': 'Worker power',
@@ -61,13 +69,6 @@
     // paper was archived would throw and blank the whole view. Drop them here.
     const liveFacts = FACT_BANK.filter(f => paperMap[f.paperId]);
 
-    const EV_LABELS = {
-      'rct': 'Randomized experiment', 'natural-experiment': 'Natural experiment',
-      'administrative-data': 'Administrative data', 'audit-study': 'Audit study',
-      'survey': 'Survey', 'model-projection': 'Projection / model', 'meta-analysis': 'Meta-analysis',
-      'descriptive-statistics': 'Descriptive statistics', 'investigative': 'Investigative journalism',
-      'legal-policy-analysis': 'Legal / policy analysis'
-    };
     function kfFormatAPACitation(p) {
       const year = p.date ? p.date.slice(0, 4) : 'n.d.';
       const src = (p.source || '').trim();
@@ -169,8 +170,10 @@
       rows.push(`<strong>Extracted and rated by:</strong> ${esc(f.model || 'unrecorded')}, ${esc(f.added || '')}`);
       return `<p class="fact-meta">${rows.join('<br>')}</p>`;
     }
+    // One box for the caveat and the suggested use (the owner, 2026-12-16: they read as one thing); each keeps its own label and its words.
     function caveatHTML(f) {
-      return `<div class="fact-caveat${f.truth <= 2 ? ' warn' : ''}"><span class="lbl-grot">Take note</span>${esc(f.caveat)}</div>`;
+      const use = f.suggestedUse ? `<p class="fc-usage"><span class="lbl-grot">Suggested use</span>${esc(f.suggestedUse)}</p>` : '';
+      return `<div class="fact-caveat${f.truth <= 2 ? ' warn' : ''}"><p class="fc-take"><span class="lbl-grot">Take note</span>${esc(f.caveat)}</p>${use}</div>`;
     }
     function citeHTML(p, f) {
       const pd = formatPubDate(pubDateOf(f));
@@ -194,21 +197,29 @@
         if (people.indexOf(',') > -1) name = people.split(',')[0].trim() + ' et al.';
         else if (people.indexOf(' & ') > -1) name = people.split(' & ')[0].trim() + ' et al.';
       }
-      const yr = (pubDateOf(f) || '').slice(0, 4);
-      return `<span class="fc-author">${esc(name)}</span>` + (org ? ' &middot; ' + esc(org) : '') + (yr ? ' &middot; ' + yr : '');
+      // The Papers rows' byline, word for word (the owner, 2026-12-16): the name, a comma, the organization, and no date (the date block says it).
+      return `<span class="fc-author">${esc(name)}</span>` + (org ? ', ' + esc(org) : '');
     }
     /* The source, as a band across the top of a card that has no source header of its own (a source with one
        matching fact): the paper's title and its byline, on the same tint as a header, so a lone fact is
        attributed as loudly as a group of them. A card under a source header hides it (the header says the
        same). The title is shown here for the first time: a lone fact used to carry only a small byline. */
+    // The date block of a Papers row (the month over the year, .src-date in cards.css), so a source reads the same in both tabs (the owner, 2026-12-16). It is a picture: the byline says the year, as it always did.
+    function dateBlockHTML(p, f) {
+      const d = p.date || pubDateOf(f);
+      const parts = String(d || '').split('-');
+      if (!parts[0]) return '';
+      const m = parts[1] && MONTHS[parseInt(parts[1], 10) - 1] ? String(MONTHS[parseInt(parts[1], 10) - 1]).slice(0, 3) : '';
+      return `<span class="src-date" aria-hidden="true">${m ? `<span class="src-date-m">${esc(m)}</span>` : ''}<span class="src-date-y">${esc(parts[0])}</span></span>`;
+    }
     function sourceBandHTML(p, f) {
-      return `<div class="fc-source"><div class="fc-source-text"><div class="fc-source-title">${esc(p.title)}</div><div class="fc-source-by">${bylineHTML(p, f)}</div></div>${summaryLinkHTML(p)}</div>`;
+      return `<div class="fc-source"><div class="fc-source-text">${dateBlockHTML(p, f)}<div class="fc-source-main"><div class="fc-source-title">${esc(p.title)}</div><div class="fc-source-by">${bylineHTML(p, f)}</div></div></div>${summaryLinkHTML(p)}</div>`;
     }
     /* The View Summary link of a card, of a source band and of a source header. Its name is its visible words and then the paper's title, hidden: a page holds nineteen or more of these, and a screen reader's list of
        links showed them as the same name nineteen times (the accessibility audit, 2026-12-09; WCAG 2.4.4, since the title sits in a box beside the link, not in a sentence with it). The hidden words come after the visible
        ones, so the name still begins with what is printed on the button (2.5.3). */
-    function summaryLinkHTML(p) {
-      return `<a class="act-btn" href="#entry/${esc(p.id)}">View Summary →<span class="sr-only"> of ${esc(p.title)}</span></a>`;
+    function summaryLinkHTML(p, asLink) {
+      return `<a class="act-btn${asLink ? ' act-link' : ''}" href="#entry/${esc(p.id)}">View Summary →<span class="sr-only"> of ${esc(p.title)}</span></a>`;
     }
     /* What the expand button says to a screen reader: its purpose, then the start of the fact, so the fifty on a page can be told apart when a reader tabs from one to the next. */
     function expandLabel(f) {
@@ -226,10 +237,7 @@
         <div class="fc-head-main">
           ${chipsRowHTML(f)}
         </div>
-        <div class="fc-rate">
-          <span class="fc-rate-lbl">Political noteworthiness</span>${barHTML(f.political, false)}
-          <span class="fc-rate-lbl">Truth</span>${barHTML(f.truth, f.truth <= 2)}
-        </div>
+        <p class="fc-rate">Political noteworthiness ${esc(f.political)} of 5 · Truth ${esc(f.truth)} of 5</p>
         <button type="button" class="expand-hint" aria-expanded="false" aria-controls="kf-d-${esc(f.id)}" aria-label="${esc(expandLabel(f))}"><span class="ui-chevron chev" aria-hidden="true"></span></button>
       </div>`;
     }
@@ -238,16 +246,15 @@
     function leadQuoteHTML(f) {
       return `<blockquote class="fact-quote fc-lead">${esc(f.fact)}</blockquote>`;
     }
-    function usageHTML(f) {
-      return f.suggestedUse
-        ? `<div class="fc-usage"><span class="lbl-grot">Suggested use</span>${esc(f.suggestedUse)}</div>`
-        : '';
-    }
+    /* The closed card's pills are one plain line (the owner, 2026-12-16): evidence type, a foundational source, then the keywords, as words; the keyword chips above the list do the filtering. Only the
+       two warnings stay as marks, so a reader cannot miss them. */
     function chipsRowHTML(f) {
-      return `<div class="chips fc-chips">
-          <span class="chip">${esc(EV_LABELS[f.evidenceType] || f.evidenceType)}</span>
-          ${statusChipsHTML(f)}${kwChipsHTML(f)}
-        </div>`;
+      const parts = [esc(EV_LABELS[f.evidenceType] || f.evidenceType)];
+      if (f.foundational) parts.push(`<span class="fc-found" title="${esc(f.foundationalWhy || 'This source contains many more citable facts than the ones extracted.')}">Foundational source</span>`);
+      const kws = (f.keywords || []).map(k => esc(KW_LABELS[k] || k)).join(', ');
+      if (kws) parts.push(`<span class="sr-only">Keywords: </span>${kws}`);
+      const warn = (f.truth <= 2 ? '<span class="chip chip-caution">Use with caution</span>' : '') + (f.sourceAccess && f.sourceAccess !== 'full' ? `<span class="chip chip-access">Quote from ${esc(f.sourceAccess)}</span>` : '');
+      return `<div class="fc-kind">${parts.join(' · ')}${warn ? ` <span class="chips fc-chips">${warn}</span>` : ''}</div>`;
     }
     function methodsPanelHTML(f, opts) {
       return `<div class="fact-methods">
@@ -289,8 +296,8 @@
     }
     function actionsHTML(f, p) {
       return `<div class="fc-actions">
-          ${summaryLinkHTML(p)}
           <button class="act-btn" data-copy="${esc(f.id)}">Copy fact + citation</button>
+          ${summaryLinkHTML(p, true)}
         </div>`;
     }
 
@@ -309,12 +316,11 @@
           ${sourceBandHTML(p, f)}
           ${leadQuoteHTML(f)}
           ${headHTML(f, p)}
-          <div class="fc-open">
-            ${caveatHTML(f)}
-            ${usageHTML(f)}
-          </div>
           <div class="details" id="kf-d-${esc(f.id)}"><div class="dinner">
             <div class="fc-detail">
+              <div class="fc-open">
+                ${caveatHTML(f)}
+              </div>
               ${ratingDescHTML(f)}
               ${contextDiscHTML(f)}
               ${methodsPanelHTML(f, { skipSuggestedUse: true, paper: p })}
@@ -377,11 +383,10 @@
         const p = paperMap[pid];
         h = headerByPaper[pid] = document.createElement('div');
         h.className = 'g-head';
-        h.innerHTML = `<div class="g-main"><h3 class="g-title">${esc(p.title)}</h3><div class="g-meta">${bylineHTML(p, factsByPaper[pid][0])}</div></div>
-          <div class="g-right"><span class="g-count"></span>${summaryLinkHTML(p)}</div>`;
+        h.innerHTML = `<div class="g-main">${dateBlockHTML(p, factsByPaper[pid][0])}<div class="g-text"><h3 class="g-title">${esc(p.title)}</h3><div class="g-meta">${bylineHTML(p, factsByPaper[pid][0])}</div></div></div>
+`;
+        h.dataset.paperId = p.id;   // the header has no View Summary or count now (the owner, 2026-12-16); its paper is named here
       }
-      const total = factsByPaper[pid].length;
-      h.querySelector('.g-count').textContent = visible === total ? `${visible} facts` : `${visible} of ${total} facts`;
       return h;
     }
 
