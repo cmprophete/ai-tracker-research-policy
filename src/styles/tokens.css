@@ -49,6 +49,9 @@
     --beige:       #f4f2e4;  /* Beige — anchor */
     --light-beige: #fffdf2;  /* Light Beige — card surface */
     --source-band: color-mix(in srgb, var(--navy) 8%, var(--light-beige));  /* a source's header band: the Fact Bank's and the Papers rows' */
+    --band:        color-mix(in srgb, var(--navy) 4%, var(--beige));  /* a front-door band: one step darker than the page, so the cards on it read as cards */
+    --navy-deep:   color-mix(in srgb, var(--navy) 88%, #000);  /* Warm Navy pressed: the hover fill of a featured Landscape tile, which is already navy */
+    --white:       #ffffff;  /* pure white, only for a link pressed on a Warm Navy panel */
     --green:       #70ad8f;  /* Soft Green — C3 accent */
     --green-hover: #84cca8;
     --purple:      #472b51;  /* Deep Purple — secondary */
@@ -131,6 +134,7 @@
        Green survives as deliberate accents that reference --green directly:
        the header active-tab underline, the Policy Map Economic Security
        swatch, and the (green-by-design) Fact Bank tab. */
+    --muted-on-navy: #b9bcd4;   /* the grey for small labels on a Warm Navy panel (the Government card): 6.6:1 on --navy, where --muted is dark on light and would vanish there */
     --accent:   var(--navy);
     --tooltip-bg: #2c3254;
     --tooltip-fg: #f4f2e4;
@@ -157,6 +161,8 @@
        and display type still use the pure tokens. */
     --gold-deep:   #c99a3f;  /* Warm Gold, darkened */
     --green-deep:  #4a8a70;  /* Soft Green, darkened */
+    --green-ink:   #3f7a62;  /* Soft Green, darkened once more, for text under 14px: 4.6:1 or better on the card surfaces, where --green-deep is 3.7:1 to 4.0:1 */
+    --green-ink-strong: #1f4d3a;  /* the darkest Soft Green, for the Facts button's word on its green tint: 8.0:1 there, where --green-ink is 4.2:1 */
     --red-deep:    #b0503a;  /* Warm Red, darkened — caution semantics only */
 
     /* Category ramp. ESP series order, navy-led: Warm Navy, Soft Green,

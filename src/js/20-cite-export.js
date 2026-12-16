@@ -101,7 +101,7 @@
     // The Map's area, not the phase and fine category the draft used to open with (dropped 2026-11-17, with the same two
     // labels under the dialog's title).
     if (area) md.push(`**Area:** ${area.label}`, '');
-    md.push(`*Draft prepared from AI Tracker: Research and Policy (${appURL('policy/' + p.id)})${p.docUpdated ? `. Last updated ${fmtD(p.docUpdated)}` : ''}.*`);
+    md.push(`*Draft prepared from Compass for the AI Economy (${appURL('policy/' + p.id)})${p.docUpdated ? `. Last updated ${fmtD(p.docUpdated)}` : ''}.*`);
     const section = (label, body) => { if (body) { md.push('', `## ${label}`, '', plain(body)); } };
     const listSection = (label, arr) => {
       if (Array.isArray(arr) && arr.length) {
@@ -123,7 +123,7 @@
     return md.join('\n');
   }
 
-  // Merged-category identity colors: the Map's rows, and the dots and stripes of the Compare and Links views (polCmpAreaColor).
+  // Merged-category identity colors: the Map's rows, and the dots and stripes of the Compare view (polCmpAreaColor).
   // Keys track MERGED_POLICY_CATEGORIES in tracker-data.js; a key that falls
   // out of sync degrades to var(--muted) grey rather than throwing, so it is
   // easy to miss. Gold is reserved for Mitigating Harms because that row
@@ -139,8 +139,8 @@
     const area = document.getElementById('policyArea');
 
     // Policy cards temporarily hidden (see policyCardsHidden in 00-state.js).
-    // Show a short notice instead of the All/Links/Compare content; flip the flag to
-    // restore. Placed at the single render entry so all three views are covered.
+    // Show a short notice instead of the All/Compare content; flip the flag to
+    // restore. Placed at the single render entry so both views are covered.
     if (policyCardsHidden) {
       if (area) area.innerHTML = '<p class="pol-hidden-note" style="padding:2.5rem 0;opacity:.75;">The policy cards are being updated and are temporarily unavailable.</p>';
       return;
@@ -150,22 +150,22 @@
     // .header-tab-desc, fed from TAB_DESCS.policy.
     if (!area.hasChildNodes()) {
 
-      // Links / Compare / All view switch, in that order since 2026-11-24 (the owner: "order the views like Links Compare All"); the Landscape still opens on All, the last of the three, and #policy is All.
+      // Compare / All view switch. The Landscape opens on All, the last of the two, and #policy is All. A third view, Links, stood first (the owner's order of 2026-11-24 was "Links Compare All") until 2026-12-15, when she
+      // asked for it to be removed (docs/adr/0012-links-view-removed.md).
       // All is the four area rows with every policy, a policy the team features carrying a "Featured" label on its tile
-      // (marked in the `featured` column of the Sheet's policy map tab, which reaches the page as data/policy-map.js); Links follows the links from one policy to the next: what works well with it on the
-      // left, what competes with it on the right (30-policy-links.js); Compare sets two policies side by side with a fight graphic and samples of what works well with each and what competes with it
-      // (30-policy-compare.js). The first view was called Map until 2026-11-19. There was a Featured view of its own for part of that day (the featured policies
+      // (marked in the `featured` column of the Sheet's policy map tab, which reaches the page as data/policy-map.js); Compare sets two policies side by side with a fight graphic and samples of what works well with each
+      // and what competes with it (30-policy-compare.js). The first view was called Map until 2026-11-19. There was a Featured view of its own for part of that day (the featured policies
       // alone, in the same rows); the owner replaced it the same day with the label, so a featured policy is seen where it sits among the others.
       const subToggle = document.createElement('div');
       subToggle.className = 'pol-subview-toggle';
       subToggle.setAttribute('role', 'group');
       subToggle.setAttribute('aria-label', 'Landscape view');
       subToggle.innerHTML = `
-        <button class="pol-subview-btn" id="polSubviewLinks" type="button" aria-pressed="false">Links</button>
+        <button class="pol-subview-btn" id="polSubviewMap" type="button" aria-pressed="false">Map</button>
         <button class="pol-subview-btn" id="polSubviewCompare" type="button" aria-pressed="false">Compare</button>
         <button class="pol-subview-btn active" id="polSubviewAll" type="button" aria-pressed="true">All</button>`;
-      // The switch and, beside it on the same row, the controls of the view showing (the owner, 2026-11-24: "Start from should be in line with the views", then the same for Compare's two menus). Each of Links and Compare has a
-      // room of its own for them (30-policy-links.js, 30-policy-compare.js), and only the room of the view that is showing is shown; All has none.
+      // The switch and, beside it on the same row, the controls of the view showing (the owner, 2026-11-24: "Start from should be in line with the views", then the same for Compare's two menus; the Links view's one menu was there too until 2026-12-15). Compare has a
+      // room of its own for them (30-policy-compare.js), shown only while Compare is showing; All has none.
       const subBar = document.createElement('div');
       subBar.className = 'pol-subview-bar';
       const makeSlot = (id, label) => {
@@ -177,10 +177,11 @@
         slot.hidden = true;
         return slot;
       };
-      const linksSlot = makeSlot('polLinksSlot', 'Choose a policy to start from'), compareSlot = makeSlot('polCmpSlot', 'Choose two policies to compare');
+      const compareSlot = makeSlot('polCmpSlot', 'Choose two policies to compare');
+      const mapSlot = makeSlot('polMapSlot', 'Choose a policy area');   // the Map's row of areas, on the switch's row like Compare's menus (the owner, 2026-12-16)
       subBar.appendChild(subToggle);
-      subBar.appendChild(linksSlot);
       subBar.appendChild(compareSlot);
+      subBar.appendChild(mapSlot);
       area.appendChild(subBar);
       // Compare's row is pinned under the top of the window (policy.css), so its live height is kept in --pol-bar-h for what is scrolled to the top to clear (the ring's scroll margin). offsetHeight is in the page's own
       // pixels, which the zoom on the body (tokens.css) scales together with the margin it feeds, so it needs no allowance, as a measured rect would.
@@ -200,7 +201,7 @@
       // its own ESP-palette color (contrast-tuned across the set). Color
       // rides the header rule and each card's left stripe; label text stays
       // dark (--headline) for ADA contrast on the light background.
-      // (CAT_COLOR_VARS is now hoisted above buildPolicyView(), shared with Links.)
+      // (CAT_COLOR_VARS is now hoisted above buildPolicyView(), shared with Compare and the Brief.)
 
       // Reverse lookup: mergedCatId → array of original catIds
       const mergedToOriginal = {};
@@ -219,7 +220,7 @@
 
         policyAreasInOrder().forEach(([mcId, mcLabel]) => {
           const origCats = mergedToOriginal[mcId] || [];
-          // Alphabetical by title within the category.
+          // Alphabetical by title within the category (featured ones too: they were first for a few hours on 2026-12-15, and the owner took that back).
           const catPolicies = POLICY_DATA
             .filter(p => origCats.includes(p.category))
             .sort((a, b) => a.title.localeCompare(b.title));
@@ -235,8 +236,7 @@
           // The area's name is a heading (an h3 under the tab's h2), so a screen-reader user can move from area to area by heading; it was a plain div (the accessibility audit, 2026-12-09). policy.css keeps its look.
           head.innerHTML = `
             <h3 class="pol-cat-row-title">${mcLabel}</h3>
-            <div class="pol-cat-row-desc">${MERGED_CAT_DESCS[mcId] || ''}</div>
-            <div class="pol-cat-row-count">${catPolicies.length} polic${catPolicies.length===1?'y':'ies'}</div>`;
+            <div class="pol-cat-row-desc">${MERGED_CAT_DESCS[mcId] || ''}</div>`;
           row.appendChild(head);
 
           const cards = document.createElement('div');
@@ -257,6 +257,7 @@
             cards.appendChild(card);
           });
 
+          // Every area is open, with its policies listed under it: the policy count and the Show / Hide toggle were taken out at the owner's request, 2026-12-15.
           row.appendChild(cards);
           catRows.appendChild(row);
         });
@@ -265,26 +266,26 @@
 
       area.appendChild(catRows);
 
-      // Links sub-view — built lazily on first activation (see below).
-      const linksArea = document.createElement('div');
-      linksArea.className = 'pol-links-wrap';
-      linksArea.id = 'polLinksArea';
-      linksArea.style.display = 'none';
-      area.appendChild(linksArea);
-
-      // Compare view — built lazily on first activation too (renderPolicyCompare, 30-policy-compare.js).
+      // Compare view — built lazily on first activation (renderPolicyCompare, 30-policy-compare.js).
       const compareArea = document.createElement('div');
       compareArea.className = 'pol-cmp';
       compareArea.id = 'polCompareArea';
       compareArea.style.display = 'none';
       area.appendChild(compareArea);
 
-      // The view switch. polViewMode (10-policy-map.js) is the view showing: 'all', 'links' or 'compare'. The rows are drawn once and shown or hidden; Links
-      // and Compare build their own content the first time they are opened.
+      // Map view: the areas and the links between them (31-policy-linkmap.js), built on first activation like Compare.
+      const mapArea = document.createElement('div');
+      mapArea.className = 'pol-map';
+      mapArea.id = 'polMapArea';
+      mapArea.style.display = 'none';
+      area.appendChild(mapArea);
+
+      // The view switch. polViewMode (10-policy-map.js) is the view showing: 'all', 'compare' or 'map'. The rows are drawn once and shown or hidden; Compare
+      // builds its own content the first time it is opened.
       const viewButtons = {
         all: document.getElementById('polSubviewAll'),
-        links: document.getElementById('polSubviewLinks'),
         compare: document.getElementById('polSubviewCompare'),
+        map: document.getElementById('polSubviewMap'),
       };
       const showView = mode => {
         if (polViewMode === mode) return;
@@ -294,20 +295,18 @@
           btn.setAttribute('aria-pressed', m === mode ? 'true' : 'false');
         });
         catRows.style.display = mode === 'all' ? '' : 'none';
-        linksArea.style.display = mode === 'links' ? '' : 'none';
         compareArea.style.display = mode === 'compare' ? '' : 'none';
-        linksSlot.hidden = mode !== 'links';
+        mapArea.style.display = mode === 'map' ? '' : 'none';
+        if (mode === 'map' && !mapArea.dataset.built) { mapArea.dataset.built = '1'; renderPolicyLinkMap(mapArea, mapSlot); }
         compareSlot.hidden = mode !== 'compare';
-        subBar.classList.toggle('is-pinned', mode === 'compare');   // Compare's row stays under the top of the window while its long rows are read (policy.css); the other two are short
-        if (mode === 'links') {
-          if (!linksArea.dataset.built) { linksArea.dataset.built = '1'; renderPolicyLinks(linksArea, linksSlot); }
-          else { polLinksLayout(); polLinksSyncBack(); }   // the lines are measured from where the tiles are, and the area was hidden while it last changed size; the Back pill follows the step the page is on now
-        }
+        mapSlot.hidden = mode !== 'map';
+        applyMastheadCopy();   // Compare has its own blurb under the tab's title
+        subBar.classList.toggle('is-pinned', mode === 'compare');   // Compare's row stays under the top of the window while its long rows are read (policy.css); All is short
         if (mode === 'compare') {
           if (!compareArea.dataset.built) { compareArea.dataset.built = '1'; renderPolicyCompare(compareArea, compareSlot); }
-          else polCmpSyncBack();   // the step the page is on may have been made by the other view since (a move on Links), and then there is no earlier pair to go back to
+          else polCmpSyncBack();   // the Back pill follows the step the page is on now, which may not be the one the view was last drawn on
         }
-        // The address says what is on screen: Compare has one for the pair showing (#compare/<a>/<b>), All and Links are the tab's own (#policy). It is rewritten, not added to the history (setHash), and is left alone while the
+        // The address says what is on screen: Compare has one for the pair showing (#compare/<a>/<b>), All is the tab's own (#policy). It is rewritten, not added to the history (setHash), and is left alone while the
         // router is applying an address (it is that address, and the router writes the final one itself).
         setHash(currentRoute());
       };
@@ -365,7 +364,7 @@
     // links in its own text. A "How it interacts" section (the card's pairsWith and
     // competesWith as lists of cross-links, with their why text) sat between
     // Strengths/Risks and this one until the same day; the two fields stay in the
-    // data, because pairsWith and competesWith fill the Links view's two columns.
+    // data, because pairsWith and competesWith fill the Compare view's samples (and, until 2026-12-15, the Links view's two columns).
     const landscapeHTML = p.landscape ? `
       <div class="pol-modal-section">
         <div class="pol-modal-label">Precedents & landscape</div>

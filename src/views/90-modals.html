@@ -15,6 +15,24 @@
   </div>
 </div>
 
+<!-- Paper pop-out: a paper's summary (from the Fact Bank's View Summary) or its facts (from the Papers list's "See N facts"). Drawn by src/js/72-paper-modal.js. -->
+<div class="modal-backdrop" id="paperModal" role="dialog" aria-modal="true" aria-labelledby="paperModalTitle">
+  <div class="pol-modal">
+    <div class="pol-modal-header">
+      <div class="pm-headmain">
+        <span id="paperModalDate"></span>
+        <div class="pm-headtext">
+          <h2 class="pol-modal-title" id="paperModalTitle"></h2>
+          <div class="pol-modal-meta" id="paperModalMeta"></div>
+        </div>
+      </div>
+      <div class="pol-modal-actions" id="paperModalActions"></div>
+      <button class="pol-modal-close" id="paperModalClose" aria-label="Close">✕</button>
+    </div>
+    <div class="pol-modal-body" id="paperModalBody"></div>
+  </div>
+</div>
+
 <!-- Priority Sources Modal -->
 <div class="modal-backdrop" id="sourcesModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">

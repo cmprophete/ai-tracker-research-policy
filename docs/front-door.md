@@ -48,7 +48,7 @@ the last one, and its words and numbers were compared with the mockup's line by 
 |---|---|---|
 | Fact Bank | "N facts from M papers"; the six commonest topics, each with its count | The facts of approved papers (`FACT_BANK` filtered to papers in `RESEARCH_DATA`), as the Fact Bank tab's result line counts them; topics by count, named by `KW_LABELS`. Needs `data/fact-bank-data.js`. |
 | Papers | "N papers"; US against international; the two papers added last | `RESEARCH_DATA`; a paper with no geography is a US one, as in the Papers tab's Region filter; newest by `added` (falling back to `date`), the higher id first when added the same day. That is not the Papers list's "Newest first", which goes by publication date. |
-| Brief | "Becky Chao's April 2026 brief: N pathways, M ideas"; a pill for each pathway (`#brief/<id>`) | `agData()`, `agCounts()` and `agWhen()` in `src/js/35-agenda.js`. |
+| Brief | "Becky Chao's April 2026 brief: N pathways, M ideas" | `agData()`, `agCounts()` and `agWhen()` in `src/js/35-agenda.js`. |
 | Landscape | "N policies in M areas"; a bar for each area | `policyMapCounts()` and `policyAreasInOrder()` (areas by name); an archived policy is already out of `POLICY_DATA`. |
 | Government action | A map, and "N bills, read <date>" | `legGet.listed()`, what the Legislation section lists with nothing chosen; the map counts the state bills on the map by state and shades them by `legSteps`, the thirds the tab's map uses; the date is the newest `read` of the two feeds, the tab's "Last updated". Needs `data/legislation-bills.js`. |
 | Executive orders (a link in that tile) | "N executive orders, read through <date>" | `enfRowsOf` of the orders list; the date is the newest order the Federal Register reader saw. |

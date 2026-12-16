@@ -1,24 +1,23 @@
   /* ── AGENDA: Becky Chao's brief ───────────────────────────────────────────────────────────────────────────────────
      The Brief tab (its view key and every internal name still say agenda; it was called Agenda until 2026-11-19) is an excerpt of "Ideas for Shared Economic Prosperity in the AI Transition" (Becky Chao, April 2026), drawn from
      data/agenda-data.js. That file's header says what in it is the brief's (the text and the sources, character for character,
-     less the cut it names) and what is ours (the short pathway names, the opening line an idea shows while closed, the "On the Landscape"
-     pointers). This script changes no word of it: text goes through escapeHTML and the three marks of the data's tiny markup
+     less the cut it names) and what is ours (the short pathway names, the opening line of an idea, the pointers). This script changes no word of it: text goes through escapeHTML and the three marks of the data's tiny markup
      (**bold**, *italic*, [^n] for footnote mark n) and nothing else, and the tests compare what the page shows with the data.
 
-     What a reader can do here, and why each is on the page:
-       - Open an idea. The brief is long, so each idea is an accordion row that shows its title and its own first sentence
-         while closed. There is no expand-all control (the owner had it taken out, 2026-11-19), so, as in any accordion, closed
-         text is out of reach of the browser's find-in-page until it is opened.
-       - Be sent to a part of it: every section has an address (#brief/<id>: a pathway, an idea or
-         sources), so one can be linked to or opened in a new tab; the router opens the idea if it is one and scrolls there, and a
-         plain click on an in-page link (a source drawer's "All sources") scrolls and rewrites the address bar in place
-         (replaceState), as the rest of the app does, instead of piling up history. There is no nav of them: with the ideas
-         closed the page is short, and the other reading page (About) has none. A bar of jump pills was built here on 2026-11-19
-         and taken out the same day, when the owner asked whether a nav was needed at all.
+     What the page is (the owner's mockup, 2026-12-15, read in from prototypes/brief-redesign.html), and why:
+       - Each pathway is a shaded band (the About page's .fd-band look) with a mark of its own beside its title, and each idea in it is a
+         tile (the About page's .fd-tile look), stacked. A tile shows the idea's title and the first paragraph of the brief's text for it,
+         whole, with its opening sentence (the data's `lede`) set a little heavier. The rest of an idea's text is not on the page: the owner chose
+         that on 2026-12-15 ("just use the argument"), to be shown to the brief's author first. There are no accordions for ideas any more, and no
+         overview row, no open-all link and no "On the Landscape" pointers; the pill under each idea, "Explore the Policy Landscape", is a plain
+         link to the Landscape (#policy), so that the policies are the Landscape's to show and are not set beside the brief's words as ours.
+       - Be sent to a part of it: every section has an address (#brief/<id>: a pathway, an idea or sources), so one can be linked to or opened
+         in a new tab; the router scrolls there, and focuses and marks an idea. A plain click on an in-page link (a source drawer's "All sources")
+         scrolls and rewrites the address bar in place (replaceState), as the rest of the app does, instead of piling up history.
        - See a source without leaving the sentence: a footnote number is a button that opens that note in a drawer right under
          its paragraph (not a floating tooltip, which cannot be reached by keyboard or tapped reliably on a phone). One drawer is
-         open at a time; Escape closes it. The Sources list at the end holds all of them, each with a link back to its passage.
-       - Open a policy card from the Landscape that covers the same ground (the dialog opens over this page).
+         open at a time; Escape closes it. The Sources list at the end (the one accordion left) holds all of them, each with a link back to its passage;
+         a note that cites a passage that is not shown has no link back (its number is not in the page).
 
      Drawn once, on first open (setView calls buildAgenda); every name here starts ag or agenda because the whole app shares one
      scope. The router's #brief/<id> route calls agendaGo; the masthead's standfirst is agendaMasthead (TAB_DESCS.agenda). */
@@ -40,17 +39,13 @@
   function agendaMasthead() {
     const a = agData();
     if (!a) return 'Coming soon.';
-    const when = agWhen(a);
-    return `Pulled from ${a.author}\u2019s${when ? ' ' + when : ''} brief, ${a.title}, below are ${spellNumber(a.pathways.length)} pathways, from modernizing the social contract to mitigating AI\u2019s role in exacerbating the affordability crisis. `
-      + 'Open an idea to read it, and any footnote number to see its source.';
+    return `${a.title} details ${spellNumber(a.pathways.length)} pathways, from modernizing the social contract to mitigating AI\u2019s role in exacerbating the affordability crisis.`;
   }
   function agendaMastheadHTML() {
     const a = agData();
     if (!a) return 'Coming soon.';
-    const when = agWhen(a);
     const title = a.url ? `<a href="${escapeHTML(a.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(a.title)}</a>` : escapeHTML(a.title);
-    return `Pulled from ${escapeHTML(a.author)}&rsquo;s${when ? ' ' + escapeHTML(when) : ''} brief, ${title}, below are ${spellNumber(a.pathways.length)} pathways, from modernizing the social contract to mitigating AI&rsquo;s role in exacerbating the affordability crisis. `
-      + 'Open an idea to read it, and any footnote number to see its source.';
+    return `${title} details ${spellNumber(a.pathways.length)} pathways, from modernizing the social contract to mitigating AI&rsquo;s role in exacerbating the affordability crisis.`;
   }
 
   // ── the data's markup → HTML ───────────────────────────────────────────────
@@ -73,52 +68,66 @@
   // Each pathway wears the colour of the Landscape area it is: the Landscape's four rows are these four pathways, in this order (see the note on .pol-cat-rows).
   const agColor = areaId => (typeof CAT_COLOR_VARS !== 'undefined' && CAT_COLOR_VARS[areaId]) || 'var(--muted)';
 
-  // "On the Landscape": the policy cards that cover the same ground, as buttons that open the card. A card that is gone (archived, renamed) is left out, and a row with none is not drawn.
-  function agRelatedHTML(ids) {
-    const cards = (ids || []).map(id => POLICY_DATA.find(p => p.id === id)).filter(Boolean);
-    if (!cards.length) return '';
-    return '<div class="ag-related"><span class="ag-kicker">On the Landscape</span><span class="ag-pols">'
-      + cards.map(p => {
-        const area = policyAreaOf(p);
-        return `<button type="button" class="ag-pol" data-pol="${escapeHTML(p.id)}" style="--cat-color:${area ? agColor(area.id) : 'var(--muted)'}"><span class="ag-dot" aria-hidden="true"></span>${escapeHTML(p.title)}</button>`;
-      }).join('')
-      + '</span></div>';
+  // One mark per pathway (ours, not the brief's; the owner's mockup, 2026-12-15): a navy line on a 64 grid with a light tint, in the order of the pathways' ids. Decorative, so hidden from screen readers.
+  const agSvg = inner => `<svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">${inner}</svg>`;
+  const AG_GLYPH = {
+    'social-contract': agSvg('<path class="ag-gf" d="M8 33a24 22 0 0 1 48 0q-4-5-8-0.500-4-5-8 0-4-5-8 0-4-5-8 0-4-5-8 0.500z"/><path d="M32 12V8M32 33v17a5 5 0 0 1-10 0"/>'),
+    workers: agSvg('<circle class="ag-gf" cx="23" cy="22" r="7"/><path d="M9 52c0-9 6-15 14-15s14 6 14 15"/><circle class="ag-gf" cx="43" cy="25" r="6"/><path d="M38 38c1.6-.7 3.3-1 5-1 8 0 13 5.5 13 14.500"/>'),
+    markets: agSvg('<path d="M32 10v40M20 54h24M12 20h40"/><path d="M12 20L5 36M12 20l7 16M52 20l-7 16M52 20l7 16"/><path class="ag-gf" d="M5 36a7 7 0 0 0 14 0zM45 36a7 7 0 0 0 14 0z"/>'),
+    affordability: agSvg('<path class="ag-gf" d="M15 27L32 14l17 13v27H15z"/><path d="M9 30L32 11l23 19"/><path d="M27 54V40h10v14"/>')
+  };
+  // An idea shows its first block, which is a paragraph in all eight. When it opens with the idea's `lede` (it does: the lede is its first sentence, character for character, the data's tests check that), that sentence is wrapped
+  // so that it can be set heavier; the words and their order are the brief's, split in two spans and nothing else. The rest of the idea's blocks (more paragraphs, the first idea's four emerging ideas) are not drawn: see the header.
+  function agFirstHTML(idea) {
+    const b = idea.blocks[0];
+    if (!b || !b.p) return '';
+    if (idea.lede && b.p.startsWith(idea.lede)) return `<p class="ag-p"><span class="ag-leadin">${agInline(idea.lede)}</span>${agInline(b.p.slice(idea.lede.length))}</p>`;
+    return `<p class="ag-p">${agInline(b.p)}</p>`;
   }
-  function agBlocksHTML(blocks) {
-    return blocks.map(b => {
-      if (b.p) return `<p class="ag-p">${agInline(b.p)}</p>`;
-      if (b.list) {
-        return '<ul class="ag-list">' + b.list.map(it =>
-          `<li class="ag-li"><p class="ag-li-text"><strong class="ag-lead">${escapeHTML(it.lead)}</strong> ${agInline(it.text)}</p>${agRelatedHTML(it.related)}</li>`).join('') + '</ul>';
-      }
-      return '';
-    }).join('');
-  }
+  // The idea is a tile (tabindex -1 so that a link to it can put focus there). Its pill goes to the Landscape and says which idea it was pressed under, in its name, so that eight identical links are told apart.
   function agIdeaHTML(idea) {
     const id = escapeHTML(idea.id);
-    return `<article class="ag-idea" id="ag-${id}" data-ag="${id}" data-ag-kind="idea">`
-      + `<h3 class="ag-idea-h"><button type="button" class="ag-idea-btn" aria-expanded="false" aria-controls="ag-${id}-body">`
-      + `<span class="ag-idea-text"><span class="ag-idea-title">${escapeHTML(idea.title)}</span><span class="ag-idea-lede">${escapeHTML(idea.lede)}</span></span>`
-      + '<span class="ui-chevron ag-chev" aria-hidden="true"></span></button></h3>'
-      + `<div class="ag-idea-body" id="ag-${id}-body" hidden>${agBlocksHTML(idea.blocks)}${agRelatedHTML(idea.related)}</div></article>`;
+    return `<article class="ag-tile" id="ag-${id}" data-ag="${id}" data-ag-kind="idea" tabindex="-1" aria-labelledby="ag-${id}-h">`
+      + `<h3 class="ag-tile-title" id="ag-${id}-h">${escapeHTML(idea.title)}</h3>${agFirstHTML(idea)}`
+      + `<a class="ag-explore" href="#policy" aria-label="Explore the Policy Landscape: ${escapeHTML(idea.title)}">Explore the Policy Landscape <span aria-hidden="true">&rarr;</span></a></article>`;
   }
-  function agPathwayHTML(p, k) {
+  function agPathwayHTML(p) {
     const id = escapeHTML(p.id);
     return `<section class="ag-section ag-pathway" id="ag-${id}" data-ag="${id}" style="--cat-color:${agColor(p.area)}" aria-labelledby="ag-${id}-h">`
-      + `<h2 class="ag-h" id="ag-${id}-h"><span class="ag-num" aria-hidden="true">${k + 1}</span><span>${escapeHTML(p.title)}</span></h2>`
+      + `<div class="ag-pw-head"><span class="ag-glyph" aria-hidden="true">${AG_GLYPH[p.id] || ''}</span><h2 class="ag-h" id="ag-${id}-h"><span>${escapeHTML(p.title)}</span></h2></div>`
       + `<div class="ag-ideas">${p.ideas.map(agIdeaHTML).join('')}</div></section>`;
   }
   // The Sources list is one more accordion row, so the end of a long page does not open on 57 paragraphs of citations.
   function agSourcesHTML(a) {
     const nums = Object.keys(a.notes).map(Number).sort((x, y) => x - y);
+    // A note's "See in the text" is drawn only if the passage that cites it is on the page (a tile shows its first paragraph only).
+    const shown = new Set(); a.pathways.forEach(p => p.ideas.forEach(i => { const b = i.blocks[0]; if (b && b.p) (b.p.match(/\[\^(\d+)\]/g) || []).forEach(m => shown.add(+m.slice(2, -1))); }));
     const items = nums.map(n => `<li class="ag-note" id="ag-note-${n}"><span class="ag-note-n" aria-hidden="true">${n}</span><div class="ag-note-main">`
-      + `<div class="ag-note-text">${agNote(a.notes[n])}</div><button type="button" class="ag-back" data-note="${n}" aria-label="See source ${n} in the text">See in the text</button></div></li>`).join('');
+      + `<div class="ag-note-text">${agNote(a.notes[n])}</div>${shown.has(n) ? `<button type="button" class="ag-back" data-note="${n}" aria-label="See source ${n} in the text">See in the text</button>` : ''}</div></li>`).join('');
     return '<section class="ag-section" id="ag-sources" data-ag="sources" aria-labelledby="ag-sources-h"><h2 class="ag-h" id="ag-sources-h">Sources</h2>'
       + '<article class="ag-idea ag-sources-card" id="ag-sources-card" data-ag-kind="sources">'
       + '<h3 class="ag-idea-h"><button type="button" class="ag-idea-btn" aria-expanded="false" aria-controls="ag-sources-body">'
       + `<span class="ag-idea-text"><span class="ag-idea-title">All ${nums.length} sources</span><span class="ag-idea-lede">Every footnote in the brief, in order. Each one links back to the passage that cites it.</span></span>`
       + '<span class="ui-chevron ag-chev" aria-hidden="true"></span></button></h3>'
       + `<div class="ag-idea-body" id="ag-sources-body" hidden><ol class="ag-notes" role="list">${items}</ol></div></article></section>`;
+  }
+  // The sticky pathway switcher: one pill per pathway (its icon and short label), each a link to #brief/<id> that agClick sends through agendaGo. It stays under the top bar while the page scrolls,
+  // and agSpy marks the pathway being read with aria-current, so the reader always knows where they are and can jump without scrolling back.
+  function agSwitchHTML(a) {
+    return '<nav class="ag-switch" id="agSwitch" aria-label="Pathways">' + a.pathways.map(p => {
+      const id = escapeHTML(p.id);
+      return `<a class="ag-switch-pill ag-go" href="#brief/${id}" data-go="${id}"><span class="ag-switch-ico" aria-hidden="true">${AG_GLYPH[p.id] || ''}</span><span>${escapeHTML(p.title)}</span></a>`;
+    }).join('') + '</nav>';
+  }
+  function agSpy() {
+    const root = document.getElementById('agendaRoot');
+    if (!root || !agBuilt) return;
+    const bar = root.querySelector('#agSwitch'), secs = [...root.querySelectorAll('.ag-pathway')];
+    if (!bar || !secs.length) return;
+    const line = bar.getBoundingClientRect().bottom + 24;
+    let cur = null;
+    secs.forEach(sec => { if (sec.getBoundingClientRect().top <= line) cur = sec.dataset.ag; });
+    bar.querySelectorAll('.ag-switch-pill').forEach(a => { if (a.dataset.go === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   }
   function buildAgenda() {
     const root = document.getElementById('agendaRoot');
@@ -127,9 +136,11 @@
     const a = agData();
     if (!a) return;                       // the note in the markup stays
     agBuilt = true;
-    root.innerHTML = '<div class="ag-body">' + a.pathways.map(agPathwayHTML).join('') + agSourcesHTML(a) + '</div>';
+    root.innerHTML = '<div class="ag-body">' + agSwitchHTML(a) + a.pathways.map(agPathwayHTML).join('') + agSourcesHTML(a) + '</div>';
     root.addEventListener('click', agClick);
     root.addEventListener('keydown', agKey);
+    window.addEventListener('scroll', agSpy, { passive: true });
+    agSpy();
   }
 
   // ── doing things ───────────────────────────────────────────────────────────
@@ -183,12 +194,10 @@
     ref.setAttribute('aria-expanded', 'true');
     ref.setAttribute('aria-controls', box.id);
   }
-  // From the Sources list back to the passage: open its idea, open the source, bring the paragraph into view and mark it for a moment.
+  // From the Sources list back to the passage: open the source, bring the paragraph into view and mark it for a moment.
   function agShowRef(n) {
     const ref = document.querySelector('#agendaRoot .ag-ref[data-note="' + n + '"]');
     if (!ref) return;
-    const art = ref.closest('.ag-idea');
-    if (art) agSetOpen(art, true);
     agCloseSources();
     agToggleSource(ref);
     const block = ref.closest('.ag-p, .ag-li-text') || ref;
@@ -205,13 +214,14 @@
     const root = document.getElementById('agendaRoot');
     const el = agBuilt && root.querySelector('[data-ag="' + id + '"]');
     if (!el) return '';
-    if (el.dataset.agKind === 'idea') agSetOpen(el, true);
     if (id === 'sources') agSetOpen(root.querySelector('#ag-sources-card'), true);
     agScrollTo(el, 'start');
+    if (el.dataset.agKind === 'idea') { el.focus({ preventScroll: true }); agFlash(el); }   // an idea is always drawn: the link scrolls to it, puts focus there and marks it for a moment
     if (!(opts && opts.quiet)) history.replaceState(null, '', '#brief/' + id);
     return id;
   }
 
+  const root0 = () => document.getElementById('agendaRoot');
   function agClick(e) {
     const t = e.target;
     const go = t.closest('.ag-go');
@@ -231,12 +241,10 @@
       if (ref2) ref2.focus();
       return;
     }
-    const head = t.closest('.ag-idea-btn');
+    const head = t.closest('.ag-idea-btn');          // the Sources row is the only accordion left
     if (head) { const art = head.closest('.ag-idea'); agSetOpen(art, !art.classList.contains('is-open')); return; }
-    const pol = t.closest('.ag-pol');
-    if (pol) { openPolModalById(pol.dataset.pol); return; }
     const back = t.closest('.ag-back');
-    if (back) agShowRef(+back.dataset.note);
+    if (back) { agShowRef(+back.dataset.note); return; }
   }
   function agKey(e) {
     if (e.key !== 'Escape') return;

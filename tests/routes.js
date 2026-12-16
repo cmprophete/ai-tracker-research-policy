@@ -50,10 +50,12 @@ const ROUTES = [
   // The Landscape on Compare (2026-11-24, docs/adr/0007-compare-pair-addresses-push-history.md): the pair it opens with, a pair of two policies, and a pair that is not two
   // policies on the page (it opens on the first pair and the address is rewritten to name it). Appended last so that the rows above keep their places in a sliced run.
   '#compare', '#compare/ui-reform/guaranteed-income-ubi', '#compare/nowhere/ui-reform',
+  // The Landscape on Map (2026-12-16, 31-policy-linkmap.js): its own address, and anything after it is ignored.
+  '#map', '#map/anything',
   // Every state at once as a place (the States button, 2026-11-24): the same sections on `states`, which the Show menu's All states entry and the map's States button also choose.
   '#enforcement/states', '#cases/states',   // (the second is the old address: rewritten to #enforcement/states)
-  // The Landscape on Links (2026-11-24, docs/adr/0009-links-policy-addresses.md): the policy it opens with, a policy, and an id that is no policy on the page (it opens on the first policy and the address is rewritten to
-  // name it). Appended last, as the Compare routes were, so that the rows above keep their places in a sliced run.
+  // The addresses of the Landscape's Links view (2026-11-24, docs/adr/0009-links-policy-addresses.md), which was removed on 2026-12-15 (docs/adr/0012-links-view-removed.md): bare, on a policy, and on an id that is no policy.
+  // Shared links may still carry them, so all three land on the Landscape on All and the address is rewritten to #policy. Kept in the list, in their old places, so that the rows above keep their places in a sliced run.
   '#links', '#links/ui-reform', '#links/nowhere',
   // All on one topic (2026-11-30, the "See them in Government action" link of a policy card's dialog): a topic of the page, and an id that is no topic (the section opens with none chosen and the address is
   // rewritten to #all). Appended last, as the Compare and Links routes were, so that the rows above keep their places in a sliced run.

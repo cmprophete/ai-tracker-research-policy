@@ -7,23 +7,23 @@
                                                    (#all, #legislation, #orders and #enforcement are the four sections of the one Government action tab; #cases, the address of Cases before 2026-12-09, is an alias of #enforcement)
                                                    (#sources, #research and #changelog are retired
                                                    aliases of #papers, and #solutions of #policy)
-       #policy/<policy-id> #entry/<entry-id> #fact-bank/<paper-id> #orders/<place> #enforcement/<place> (and #cases/<place>, which lands on #enforcement/<place>) #all/topic/<topic-id> #brief/<section> #links #links/<policy-id> #compare #compare/<policy-a>/<policy-b>
+       #policy/<policy-id> #entry/<entry-id> #fact-bank/<paper-id> #orders/<place> #enforcement/<place> (and #cases/<place>, which lands on #enforcement/<place>) #all/topic/<topic-id> #brief/<section> #compare #compare/<policy-a>/<policy-b>
                                                ... parameterised (a place is federal, states (every state at once) or a state's name: #enforcement/texas; #all/topic/bias is All with that one topic chip pressed and nothing else
                                                    chosen, the link a policy card's Government action section gives (65-policy-gov.js), and an id that is no topic opens All as #all; a section of the Brief is a pathway, an idea
                                                    or sources: #brief/workers; the tab was called Agenda until 2026-11-19, and #agenda and #agenda/<section> still land on it;
                                                    the Landscape's Compare view is #compare/<policy-a>/<policy-b>, two policies' ids with A on the left, and #compare on the pair it opens with:
-                                                   two ids that are not both policies on the page open Compare on that first pair, with the address rewritten; its Links view is #links/<policy-id>, the policy
-                                                   in the middle, and #links on the policy it opens with (an id that is no policy on the page opens it there, with the address rewritten); #policy is the Landscape on All)
+                                                   two ids that are not both policies on the page open Compare on that first pair, with the address rewritten; #policy is the Landscape on All; the Landscape's
+                                                   Links view, removed on 2026-12-15, had #links and #links/<policy-id>, which still land on the Landscape on All, with the address rewritten to #policy)
      Anything else falls through to About, including the retired #tracker,
      #tracker/<tab>, #job-displacement, #adoption, #themes and #theme/<id>
      routes (Data Tracker + Job Displacement removed 2026-08).
 
      The address bar tracks navigation with replaceState (no history spam);
-     hashchange handles pasted links and back/forward. The two exceptions are a change of the pair in Compare (polCmpGo in
-     30-policy-compare.js) and a move to another policy in Links (polLinksCommit in 30-policy-links.js): each adds ONE history step, so the browser's Back and
-     Forward walk through the pairs, or the path, the reader looked at (docs/adr/0007-compare-pair-addresses-push-history.md, docs/adr/0009-links-policy-addresses.md). A Compare
-     step remembers the pair before it in history.state, which the Back pill reads, and a Links step remembers the whole path, which the address restores, so
-     setHash and the Compare and Links rewrites below keep the state of the step they rewrite instead of nulling it.
+     hashchange handles pasted links and back/forward. The one exception is a change of the pair in Compare (polCmpGo in
+     30-policy-compare.js): it adds ONE history step, so the browser's Back and Forward walk through the pairs the reader looked at
+     (docs/adr/0007-compare-pair-addresses-push-history.md; the Links view's moves did the same, as steps of a path, until it was removed on 2026-12-15: docs/adr/0009-links-policy-addresses.md,
+     docs/adr/0012-links-view-removed.md). A Compare step remembers the pair before it in history.state, which the Back pill reads, so
+     setHash and the Compare rewrite below keep the state of the step they rewrite instead of nulling it.
 
      Ordering note: this file runs before the render layer is defined and refers
      to it. That is safe because everything here is a
@@ -91,10 +91,10 @@
   function currentRoute() {
     // The address of Executive orders and of Enforcement and cases carries the place they are showing, which they share with Legislation (enfRoute in 55-enforcement.js).
     if (enfIsList()) return enfRoute();
-    // The Landscape on Compare carries the pair on screen (polCmpRoute in 30-policy-compare.js); its other two views are the tab's own address.
+    // The Landscape on Compare carries the pair on screen (polCmpRoute in 30-policy-compare.js); its other view, All, is the tab's own address.
     if (activeView === 'policy' && polViewMode === 'compare') return polCmpRoute();
-    // ... and on Links the policy in the middle (polLinksRoute in 30-policy-links.js).
-    if (activeView === 'policy' && polViewMode === 'links') return polLinksRoute();
+    // ... and on Map the tab's address is #map (the Map view, 31-policy-linkmap.js; the area chosen in it is not in the address).
+    if (activeView === 'policy' && polViewMode === 'map') return 'map';
     // ... and All names the one topic chosen, if exactly one is (govAllRoute in 60-legislation.js): #all/topic/bias.
     if (activeView === 'all') return govAllRoute();
     return ROUTE_FOR_VIEW[activeView] || 'about';
@@ -160,16 +160,20 @@
         if (location.hash !== target) history.replaceState(history.state, '', target);
         return true;
       }
-      // The Landscape on Links, on a policy: a link that was shared, a reload, or the browser's Back and Forward between the steps the reader's moves made (polLinksCommit adds them). As Compare's, but with one id: the view is
-      // built here the first time, on the policy the address names, with the path its step remembers (polLinksSet reads history.state) or a new one. An id that is no policy on the page (mistyped, stale, or archived since), or none at
-      // all (#links), leaves the policy that is on screen, which is the one with the most links on a first visit, and the address is rewritten to say so. Nothing is added to the history, and nothing from the address reaches
-      // the page but an id that was found in POLICY_DATA.
+      // The Landscape on Map (2026-12-16): the tab opens and its Map view is shown. Anything after #map/ is ignored.
+      if (head === 'map') {
+        setView('policy');
+        if (polShowView) polShowView('map');
+        const target = '#map';
+        if (location.hash !== target) history.replaceState(history.state, '', target);
+        return true;
+      }
+      // The Landscape's Links view was taken out on 2026-12-15 (docs/adr/0012-links-view-removed.md). Its addresses, #links and #links/<policy-id>, are in links that were shared, so they land on the Landscape on All, and the
+      // address bar is rewritten to say so (setHash is off while a route is applied, so it is written here). Nothing from the address reaches the page.
       if (head === 'links') {
         setView('policy');
-        polLinksSet(tail);
-        if (polShowView) polShowView('links');
-        const target = '#' + currentRoute();
-        if (location.hash !== target) history.replaceState(history.state, '', target);
+        showPolicyAll();
+        history.replaceState(null, '', '#' + ROUTE_FOR_VIEW.policy);
         return true;
       }
       if (head === 'policy' && tail && POLICY_DATA.some(pl => pl.id === tail)) {

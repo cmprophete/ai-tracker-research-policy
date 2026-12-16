@@ -6,7 +6,7 @@
   // tab-switch jank. (Dataset cloning,
   // ~0.5ms/render, was never the bottleneck; DOM construction is.)
   let _cardsSig  = null;   // null = never built
-  const cardsSig  = () => [activeCat, activeGeo, activeEvidence, sortOrder, searchQuery.trim(), papersPage].join('\x01');
+  const cardsSig  = () => [[...activeKw].sort().join('+'), activeGeo, activeEvidence, sortOrder, searchQuery.trim(), papersPage].join('\x01');
 
   function render() {
     const grid  = document.getElementById('cardsGrid');
@@ -38,13 +38,15 @@
     refreshPapersBar(visible.length, pages > 1 ? [first + 1, first + onPage.length] : null);
 
     empty.classList.toggle('visible', visible.length === 0);
-    const hasFilters = activeCat !== 'all' || activeGeo !== 'all' || activeEvidence !== 'all' || searchQuery.trim();
+    const hasFilters = activeKw.size > 0 || activeGeo !== 'all' || activeEvidence !== 'all' || searchQuery.trim();
     ppEl('emptyStateClear').style.display = visible.length === 0 && hasFilters ? 'inline-block' : 'none';
 
     grid.innerHTML = '';
     const rows = document.createDocumentFragment();
     onPage.forEach(e => rows.appendChild(buildSourceRow(e)));
     grid.appendChild(rows);
+    // Summaries are drafts until someone reviews them: said once here, not under every card (a card says so only when its summary has been reviewed).
+    ppEl('ppDraftNote').hidden = !onPage.some(e => e.summary && !e.summary.reviewed);
     renderPager(ppEl('ppPager'), { page: papersPage, pages, noun: 'papers', onPage: goToPapersPage });
     loadFactCounts();
   }
@@ -56,11 +58,10 @@
      refreshPapersBar() only rewrites their labels, so a select that is in use keeps its focus. */
   const ppEl = id => document.getElementById(id);
   const ppSearch = ppEl('ppSearch'), ppSort = ppEl('ppSort'), ppMethod = ppEl('ppMethod');
-  const ppCategory = ppEl('ppCategory'), ppRegion = ppEl('ppRegion');
+  const ppRegion = ppEl('ppRegion');
   const ppReset = ppEl('ppReset'), ppResetText = ppEl('ppResetText'), ppAnnounce = ppEl('ppAnnounce'), ppResultLine = ppEl('ppResultLine');
 
   [[ppMethod, Object.entries(EVIDENCE_META).map(([k, m]) => [k, m.label])],
-   [ppCategory, CATEGORIES.map(c => [c.id, c.label])],
    [ppRegion, Object.entries(GEOGRAPHY_META).map(([k, g]) => [k, g.label])]].forEach(([select, options]) => {
     options.forEach(([value, label]) => {
       const o = document.createElement('option');
@@ -75,15 +76,45 @@
     ppSearch.value = searchQuery;
     ppSort.value = sortOrder;
     ppMethod.value = activeEvidence;
-    ppCategory.value = activeCat;
+    refreshKwChips();
     ppRegion.value = activeGeo;
   }
   // The three filters. Reset all also puts the search and the order back (see ppReset below); the empty state's button
   // clears the search too, and a link to one paper resets them as well and puts the paper's title in the search (see the router).
   function resetPaperFilters({ search = false } = {}) {
-    activeEvidence = 'all'; activeCat = 'all'; activeGeo = 'all';
+    activeEvidence = 'all'; activeKw.clear(); activeGeo = 'all';
     if (search) searchQuery = '';
     syncPapersControls();
+  }
+
+  // The keywords (the owner, 2026-12-16, instead of the Category menu): a row of chips between the filters and the search, all showing, as the Fact Bank's and the Government action tab's are. They are the Fact Bank's own
+  // topic words (KW_LABELS, 80-fact-bank.js), a paper having those of its facts, and like the Fact Bank's they are ANDed: a paper must carry every one chosen. They come from the Fact Bank's data, which loads
+  // after the list is first drawn (loadFactCounts), so the row is hidden until then and filled, and the list redrawn, when that data arrives. A paper with no fact has no keyword: All shows it, a keyword does not.
+  // The count on a chip is the papers with that keyword out of all of them, as the Fact Bank's counts are.
+  const keywordTally = rows => rows.reduce((m, r) => { (paperKeywords && paperKeywords[r.id] ? [...paperKeywords[r.id]] : []).forEach(k => { m[k] = (m[k] || 0) + 1; }); return m; }, {});
+  const kwChipBtns = [];   // { k, btn }; k === null is All
+  function refreshKwChips() {
+    kwChipBtns.forEach(({ k, btn }) => btn.setAttribute('aria-pressed', String(k === null ? activeKw.size === 0 : activeKw.has(k))));
+  }
+  function papersKeywordsReady() {
+    const have = keywordTally(RESEARCH_DATA), wrap = ppEl('ppKwPills');
+    if (wrap.querySelector('.kw-pill')) return;
+    const add = (k, html) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'kw-pill'; b.dataset.kw = k === null ? 'all' : k; b.innerHTML = html;
+      b.addEventListener('click', () => {
+        if (k === null) activeKw.clear(); else if (activeKw.has(k)) activeKw.delete(k); else activeKw.add(k);
+        refreshKwChips(); papersChanged();
+      });
+      wrap.appendChild(b); kwChipBtns.push({ k, btn: b });
+    };
+    add(null, 'All');
+    Object.keys(KW_LABELS).filter(k => have[k]).sort((a, b) => have[b] - have[a] || KW_LABELS[a].localeCompare(KW_LABELS[b])).forEach(k => add(k, `${escapeHTML(KW_LABELS[k])} <span class="kw-count">${have[k]}</span>`));
+    refreshKwChips();
+    ppEl('ppChips').hidden = false;
+    _cardsSig = null;
+    if (activeView === 'cards') render();
+    syncBarStack(ppEl('papersArea'));
   }
 
   function refreshPapersBar(shown, range) {
@@ -97,7 +128,6 @@
       o.disabled = count === 0 && o.value !== current;
     });
     relabel(ppMethod,   activeEvidence, tally(filteredBase({ excludeEvidence: true }), getEvidenceType));
-    relabel(ppCategory, activeCat,      tally(filteredBase({ excludeCat: true }), r => r.category));
     relabel(ppRegion,   activeGeo,      tally(filteredBase({ excludeGeo: true }), r => r.geography || 'us'));
     syncPapersReset();
     syncBarStack(ppEl('papersArea'));   // the stacked bar's live heights, for the jump to the list
@@ -106,7 +136,7 @@
 
   /* The Reset button (the owner, 2026-11-18, as on the Government action tab): one button, always there, at the right end of the toolbar. It puts the search, the order and the three filters back, and says how many
      differ from how the tab opens: the search words, each of Methodology, Category and Region that is not All, and the order if it is not Newest first. Solid with the count while any differ, an outline otherwise. */
-  const papersResetCount = () => (searchQuery.trim() ? 1 : 0) + (activeEvidence !== 'all' ? 1 : 0) + (activeCat !== 'all' ? 1 : 0) + (activeGeo !== 'all' ? 1 : 0) + (sortOrder !== 'desc' ? 1 : 0);
+  const papersResetCount = () => (searchQuery.trim() ? 1 : 0) + (activeEvidence !== 'all' ? 1 : 0) + activeKw.size + (activeGeo !== 'all' ? 1 : 0) + (sortOrder !== 'desc' ? 1 : 0);
   function syncPapersReset() {
     const n = papersResetCount();
     ppReset.classList.toggle('is-on', n > 0);
@@ -125,7 +155,6 @@
     ppSearchTimer = setTimeout(() => { searchQuery = e.target.value; papersChanged(); }, 200);
   });
   ppMethod.addEventListener('change',   e => { activeEvidence = e.target.value; papersChanged(); });
-  ppCategory.addEventListener('change', e => { activeCat = e.target.value; papersChanged(); });
   ppRegion.addEventListener('change',   e => { activeGeo = e.target.value; papersChanged(); });
   ppSort.addEventListener('change',     e => { sortOrder = e.target.value; papersChanged(); });
   ppReset.addEventListener('click', () => {
@@ -145,6 +174,7 @@
     const body = row.querySelector('.src-body');
     if (open && !body.firstChild) {
       body.innerHTML = buildSourceBody(RESEARCH_DATA.find(r => r.id === +row.dataset.entryId));
+      paintFactsLink(row);
     }
     row.classList.toggle('open', open);
     row.querySelector('.src-toggle').setAttribute('aria-expanded', String(open));
@@ -182,7 +212,9 @@
         return `Policy interventions grouped into ${spellNumber(c.areas)} policy areas, listed alphabetically within each. Click any policy for rationale, precedents, and supporting research.`;
       },
     },
-    about: { lede: 'Welcome to our AI dashboard.', text: 'How this tracker is structured and how to use it.' },
+    policyCompare: { lede: 'What could policy do about it?', text: 'Choose any two policies to see them side by side: what each one is, what it works well with, what it competes with, and its strengths and risks. Competing means they are alternatives, and this view does not rank them.' },
+    policyLinkMap: { lede: 'What could policy do about it?', text: 'See how the policies are linked. Choose an area, then a policy, to see what it works well with and what it competes with. Choose a linked policy to follow the link, or View card to read it.' },
+    about: { lede: 'Compass for the AI Economy tracks research, policy ideas and government action on AI.', text: 'How this site is structured and how to use it.' },
     // The Brief tab (the key is still agenda; the tab was called Agenda until 2026-11-19), first in the Policy group: Becky Chao's April 2026 brief (data/agenda-data.js, drawn by 35-agenda.js). The question is the brief's own aim (its words: AI "built to benefit all Americans, not just a select few"); it
     // was "What is our policy agenda?" until 2026-11-19, when the owner asked for a question and a blurb that suit the content. The standfirst names the brief and counts its pathways from the data (agendaMasthead), so it
     // cannot go stale; it says "Coming soon." only if that file did not load.
@@ -218,6 +250,9 @@
       if (policyCardsHidden) {
         return { lede: 'What should we do?', text: 'Our policy work is being updated and is temporarily unavailable here.' };
       }
+      // Compare has a blurb of its own (the owner, 2026-12-16), written for what the view does; polViewMode (10-policy-map.js) says which view is showing, and showView (20-cite-export.js) rewrites the masthead when it changes.
+      if (typeof polViewMode !== 'undefined' && polViewMode === 'compare') return TAB_DESCS.policyCompare;
+      if (typeof polViewMode !== 'undefined' && polViewMode === 'map') return TAB_DESCS.policyLinkMap;
       return TAB_DESCS.policyMap;
     }
     return TAB_DESCS[view] || null;

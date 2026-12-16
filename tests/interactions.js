@@ -161,15 +161,17 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
   // Each group's accent is a line of its own in the stylesheet; a group without one quietly takes the green default of
   // the first rule, so a new group would look like Research until someone noticed.
   const navCss = [...d.querySelectorAll('style')].map(el => el.textContent).join('\n');
-  ok('every nav group has an accent of its own in the stylesheet: Research green, Policy pink, Government action gold',
-     [['research', 'green'], ['policy', 'pink'], ['government', 'gold']].every(([g, c]) =>
+  ok('every nav group has an accent of its own in the stylesheet: one green for all three, since the owner asked for fewer colours on 2026-12-15',
+     [['research', 'green'], ['policy', 'green'], ['government', 'green']].every(([g, c]) =>
        new RegExp(`\\.tab-group\\[data-group="${g}"\\]\\s*\\{\\s*--group-accent:\\s*var\\(--${c}\\)`).test(navCss)) &&
      [...d.querySelectorAll('.tab-group')].every(g => navCss.includes(`.tab-group[data-group="${g.dataset.group}"]`)));
   ok('About has no door cards: the question cards are gone', !d.querySelector('#aboutEntries, .about-entry'));
-  const bands = [...d.querySelectorAll('#aboutArea .fd-band')];
-  ok('Research, Policy and Government action each appear once on About, as a band of the front door, in that order; the numbered list of questions is gone',
-     [...d.querySelectorAll('#aboutArea .about-section-label')].map(h => h.textContent.trim()).join() === 'Research,Policy,Government action' &&
-     bands.length === 3 && bands.every(b => b.matches('section.about-section[data-group]')) &&
+  const bandsOnPage = [...d.querySelectorAll('#aboutArea .fd-band')];
+  // The page shows Government action first (the owner, 2026-12-15); the checks below read the bands by part, so they are put in the order Research, Policy, Government.
+  const bands = ['research', 'policy', 'government'].map(g => bandsOnPage.find(b => b.dataset.group === g)).filter(Boolean);
+  ok('Research, Policy and Government action each appear once on About, as a band of the front door, Government action first (the owner, 2026-12-15); the numbered list of questions is gone',
+     [...d.querySelectorAll('#aboutArea .about-section-label')].map(h => h.textContent.trim()).join() === 'Government action,Research,Policy' &&
+     bands.length === 3 && bandsOnPage.map(b => b.dataset.group).join() === 'government,research,policy' && bands.every(b => b.matches('section.about-section[data-group]')) &&
      !d.querySelector('#aboutArea ol, #aboutArea .about-questions'));
   ok('each band opens with the question it answers, then what the dashboard offers for it (one paragraph, folded under a Read more pill on a phone), then its tiles, then its note on how the part is built',
      bands.length === 3 && bands.every(b => {
@@ -181,17 +183,20 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
   ok('the Research and Policy questions are the authored ones: the normal-technology question keeps its link, and the policy question is whole',
      bands.length === 3 && (() => {
        const [r, p] = bands.slice(0, 2).map(sec => sec.querySelector('.about-question'));
-       return r.textContent.startsWith('It’s unclear how the technology itself will take shape') &&
+       return r.textContent.startsWith('Yet it’s unclear how the technology itself will take shape') &&
               !!r.querySelector('a[href="https://knightcolumbia.org/content/ai-as-normal-technology"]') &&
               p.textContent.startsWith('And even then, it’s hard to know how to react.') && p.textContent.trim().endsWith('absorbing its effects?');
      })());
   const hero = d.querySelector('#aboutArea .fd-hero'), page = d.getElementById('aboutArea');
   ok('the page opens on the lede and ONE paragraph (the owner’s blurb of 2026-12-14), and what follows is the three bands and then the credit, the last thing on the page',
-     !!hero && [...hero.children].map(c => c.className).join() === 'about-lede,about-section-text' && hero.querySelector('.about-lede').textContent === 'Welcome to our AI dashboard.' &&
-     [...page.children].map(c => c.className).join() === 'fd-hero,fd-bands,about-section about-closing' && page.lastElementChild.firstElementChild.matches('.about-credit'));
+     !!hero && [...hero.children].map(c => c.className).join() === 'about-lede,about-section-text' && hero.querySelector('.about-lede').textContent === 'Compass for the AI Economy tracks research, policy ideas and government action on AI.' &&
+     [...page.children].map(c => c.className).join() === 'fd-hero,fd-bands');
+  const foot = d.querySelector('footer');
+  ok('the footer carries the full ESP logo (the beige one, on the navy band) after its text, and the page has no work-in-progress banner (the owner, 2026-12-15)',
+     !!foot && foot.querySelector('.footer-in').lastElementChild.matches('img.footer-logo[src="assets/esp-logo-beige.png"][alt="Economic Security Project"]') && !d.querySelector('.header-proto-note') && !d.querySelector('#aboutArea img.fd-logo'));
   ok('each band is a row of tiles: Research has the Fact Bank and Papers, Policy the Brief and Landscape, and Government action one wide tile; every tile is ONE link to its tab (the title’s own link, stretched over the tile)',
      bands.map(b => [...b.querySelectorAll('.fd-tile-link')].map(a => a.getAttribute('href')).join()).join('|') === '#fact-bank,#papers|#brief,#policy|#legislation' &&
-     [...d.querySelectorAll('#aboutArea .fd-tile-title')].map(h => h.textContent.trim()).join() === 'Fact Bank,Papers,Brief,Landscape,Enforcement and Legislation' &&
+     [...d.querySelectorAll('#aboutArea .fd-tile-title')].map(h => h.textContent.trim()).join() === 'Enforcement and Legislation,Fact Bank,Papers,Brief,Landscape' &&
      [...d.querySelectorAll('#aboutArea .fd-tile')].every(t => t.querySelectorAll('.fd-tile-link').length === 1 && t.querySelector('.fd-tile-title > .fd-tile-link')) &&
      bands.map(b => b.querySelectorAll('.fd-tile').length).join() === '2,2,1' && !!bands[2].querySelector('.fd-tile.fd-wide'));
   ok('the Government action tile points at the four sections of its tab, in the switch’s order: Legislation, Executive orders, Enforcement and cases, All',
@@ -206,9 +211,9 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
      [...hero.querySelectorAll('.about-mark')].map(m => m.dataset.group + ':' + m.textContent).join('|') ===
        'research:what this technology will become|policy:what policy should do in response' &&
      hero.textContent.includes('We don’t know what this technology will become, or what policy should do in response.'));
-  ok('all three bands name their nav group, which the stylesheet turns into a rule above the part in the header\'s accent (Research green, Policy pink, Government action gold)',
+  ok('all three bands name their nav group, which the stylesheet turns into a rule above the part in the header\'s accent (one green for all three, since the owner asked for fewer colours on 2026-12-15)',
      bands.map(sec => sec.dataset.group).join() === 'research,policy,government' &&
-     [['research', 'green'], ['policy', 'pink'], ['government', 'gold']].every(([g, c]) => new RegExp(`\\.about-section\\[data-group="${g}"\\][^{]*\\{\\s*--group-accent:\\s*var\\(--${c}\\)`).test(navCss)));
+     [['research', 'green'], ['policy', 'green'], ['government', 'green']].every(([g, c]) => new RegExp(`\\.about-section\\[data-group="${g}"\\][^{]*\\{\\s*--group-accent:\\s*var\\(--${c}\\)`).test(navCss)));
   const govNote = bands[2].querySelector('.about-note');
   ok('the Government action note names the sources behind the Legislation tab (GovInfo, Open States and the Congressional Research Service; the Associated Press is gone with the midterm results), names no tracker or advocacy group, and the team’s words in all three bands state no number that the page computes and would let go stale',
      ['GovInfo', 'Open States', 'Congressional Research Service'].every(n => govNote.textContent.includes(n)) && !/Associated Press|midterm/i.test(bands[2].textContent) && !/tracker/i.test(govNote.textContent) &&
@@ -222,7 +227,7 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
 {
   const { d } = load('index.html', '#about');
   const page = d.getElementById('aboutArea'), flat = el => el.textContent.replace(/\s+/g, ' ').trim(), all = flat(page);
-  const bands = [...d.querySelectorAll('#aboutArea .fd-band')], notes = bands.map(b => flat(b.querySelector('.about-note')));
+  const bands = ['research', 'policy', 'government'].map(g => d.querySelector('#aboutArea .fd-band[data-group="' + g + '"]')), notes = bands.map(b => flat(b.querySelector('.about-note')));
   ok('the opening blurb is the owner’s, one paragraph: the AI transition, what we do not know, and learning here alongside everyone else',
      flat(d.querySelector('#aboutArea .fd-hero .about-section-text')) === 'The AI transition is one of the most challenging transformations of our times. We don’t know what this technology will become, or what policy should do in response. ' +
        'We’re learning here alongside everyone else, but we think what we’ve built can contribute to a better AI transition.' &&
@@ -236,11 +241,12 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
   ok('the other notes are whole: Research and Policy keep their opening sentences, and Policy’s note is still its one sentence',
      notes[0].startsWith('How this section is built. Our team selects priority research and aims to add to it every month.') &&
      notes[1] === 'How this section is built. Every policy card is written by someone from our team, and we aim to review the policies every quarter.');
-  const credit = page.querySelector('.about-closing');
-  ok('the page has a contact line for questions or corrections, under the credit: the owner’s address, once, as a mailto link whose text is the address',
-     [...credit.children].map(c => c.className).join() === 'about-credit,about-credit fd-contact' && /^Questions or corrections\? Email ideasteam@economicsecurityproject\.org\.$/.test(flat(credit.querySelector('.fd-contact'))) &&
-     [...page.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href') + '|' + a.textContent).join() === 'mailto:ideasteam@economicsecurityproject.org|ideasteam@economicsecurityproject.org' &&
-     all.split('ideasteam@economicsecurityproject.org').length === 2);   // once in the page's text: the link's text, which is the address
+  const credit = d.querySelector('footer .footer-text');
+  ok('the footer, on every page, carries the credit and then the contact line for questions or corrections: the owner’s address, once in the page, as a mailto link whose text is the address (moved from the About page to the footer, 2026-12-15)',
+     [...credit.children].map(c => c.className).join() === 'about-credit,about-credit fd-contact' && /^Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete\.$/.test(flat(credit.querySelector('.about-credit'))) &&
+     /^Questions or corrections\? Email ideasteam@economicsecurityproject\.org\.$/.test(flat(credit.querySelector('.fd-contact'))) &&
+     [...d.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href') + '|' + a.textContent).join() === 'mailto:ideasteam@economicsecurityproject.org|ideasteam@economicsecurityproject.org' &&
+     !all.includes('ideasteam@economicsecurityproject.org') && !all.includes('Created and maintained'));   // and no longer in the About page's own text
   const fb = load('index.html', '#fact-bank').d, bar = fb.querySelector('#factBankArea .intro-bar');
   ok('the Fact Bank has no Pilot release notice: its masthead is the question and the one paragraph under it, and that paragraph carries the closing hairline in the stylesheet, as the other tabs’ mastheads end',
      !/Pilot release|take-note wording/.test(fb.getElementById('factBankArea').textContent) && !fb.querySelector('#factBankArea .intro-note, #factBankArea .about-note') &&
@@ -262,26 +268,26 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
 /* ── Brief (view key agenda): Becky Chao's brief ─────────────────────────────────────────────────────────────────────────────────────
    The tab, called Agenda until 2026-11-19 (its view key and internal names still say agenda), is an excerpt of "Ideas for Shared Economic Prosperity in the AI Transition" (April 2026), drawn by src/js/35-agenda.js from data/agenda-data.js. What is pinned:
    the page says what the data says, character for character (the words are the author's, so every check compares the page with the data file and never with a sentence typed here); the data is whole (four pathways
-   in the Landscape's four areas, eight ideas, every note cited once, in order, every opening line a real prefix, every "On the Landscape" pointer a real card); the page does what it offers (ideas open and
-   close, a footnote number opens its source under its paragraph, the Sources list leads back, a pointer opens the policy dialog, each section has an address); and with no data file the tab says so instead of throwing. */
+   in the Landscape's four areas, eight ideas, every note cited once, in order, every opening line a real prefix, every "related" pointer a real card); the page does what it offers (since the owner's mockup of 2026-12-15 a pathway is a band with a mark and an idea
+   is a tile with its title, the first paragraph of the brief's text for it and a pill to the Landscape; a footnote number opens its source under its paragraph, the Sources list, the one accordion, leads back, each section has an address); and with no data file the tab says so instead of throwing. */
 {
   const fs = require('fs'), path = require('path');
   const { w, d, errors } = load('index.html', '#brief');
   const A = w.eval('AGENDA_DATA'), POL = w.eval('POLICY_DATA'), AREAS = w.eval('Object.keys(MERGED_POLICY_CATEGORIES)');
-  // The cards the Sheet has archived (data/policy-map.js). A pointer in the Brief's data may name one: the page drops it from its row (agRelatedHTML) and it
-  // comes back by itself when the card does, so the data keeps it (docs/agenda.md) and the checks below allow for it. onSite: a card the page shows.
+  // The cards the Sheet has archived (data/policy-map.js). A pointer in the Brief's data may name one (the page draws no pointers since 2026-12-15, but the data keeps them: docs/agenda.md), so the data check below allows for it. onSite: a card the page shows.
   const ARCH = JSON.parse(w.eval('JSON.stringify((typeof POLICY_MAP !== "undefined" && POLICY_MAP && POLICY_MAP.archived) || [])'));
   const onSite = id => POL.some(p => p.id === id), shownRel = ids => ids.filter(onSite);
   const ideas = A.pathways.flatMap(p => p.ideas);
   const plain = s => s.replace(/\*/g, '').replace(/\[\^(\d+)\]/g, '$1');          // the data's markup as the page shows it: the marks gone, a footnote mark as its number
   const noMarks = s => s.replace(/\*/g, '').replace(/\[\^\d+\]/g, '');
+  const shownNotes = ideas.flatMap(i => (i.blocks[0].p.match(/\[\^(\d+)\]/g) || []).map(m => +m.slice(2, -1)));   // the notes cited by the paragraphs the page draws (each idea's first)
   const spell = n => { const o = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], t = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']; return n < 20 ? o[n] : t[Math.floor(n / 10)] + (n % 10 ? '-' + o[n % 10] : ''); };
   const urlsOf = s => (s.replace(/\*/g, '').match(/https?:\/\/\S+/g) || []).map(u => u.replace(/[.,;]+$/, ''));
   const idea = id => d.getElementById('ag-' + id);
-  const isOpen = id => idea(id).classList.contains('is-open') && idea(id).querySelector('.ag-idea-btn').getAttribute('aria-expanded') === 'true' && !idea(id).querySelector('.ag-idea-body').hidden;
   const fire = (el, type = 'click', init = {}) => { const ev = new w.MouseEvent(type, Object.assign({ bubbles: true, cancelable: true }, init)); el.dispatchEvent(ev); return ev; };
   const ref = n => d.querySelector('#agendaRoot .ag-ref[data-note="' + n + '"]');
   const drawer = n => d.getElementById('ag-src-' + n);
+  const card0 = () => d.getElementById('ag-sources-card');
   const openDrawers = () => [...d.querySelectorAll('#agendaRoot .ag-source:not([hidden])')];
 
   /* ── the data is whole ── */
@@ -327,8 +333,8 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
   const mast = d.getElementById('headerTabDescText').textContent, lede = d.getElementById('headerTabDescLede').textContent.trim();
   ok('the masthead asks a question about what the brief is for, not the tab\'s name ("How do we make sure AI benefits everyone?", written 2026-11-19; it was "What is our policy agenda?")', lede === 'How do we make sure AI benefits everyone?' && lede.endsWith('?'), lede);
   const mastLink = d.querySelector('#headerTabDescText a');
-  ok('the standfirst is the owner\'s own sentence, "Pulled from <author>\'s April 2026 brief, <title>, below are <n> pathways, from modernizing the social contract to mitigating AI\'s role in exacerbating the affordability crisis. Open an idea to read it, and any footnote number to see its source.", with the brief\'s title linked to the full paper in a new tab and the count of pathways computed from the data',
-     mast === 'Pulled from ' + A.author + '\u2019s April 2026 brief, ' + A.title + ', below are ' + spell(A.pathways.length) + ' pathways, from modernizing the social contract to mitigating AI\u2019s role in exacerbating the affordability crisis. Open an idea to read it, and any footnote number to see its source.' &&
+  ok('the standfirst is the owner\'s own sentence (2026-12-15), "<title> details <n> pathways, from modernizing the social contract to mitigating AI\'s role in exacerbating the affordability crisis.", with the brief\'s title linked to the full paper in a new tab and the count of pathways computed from the data',
+     mast === A.title + ' details ' + spell(A.pathways.length) + ' pathways, from modernizing the social contract to mitigating AI\u2019s role in exacerbating the affordability crisis.' &&
      A.url === 'https://economicsecurityproject.org/resource/ai-transition/' && d.querySelectorAll('#headerTabDescText a').length === 1 && !!mastLink && mastLink.getAttribute('href') === A.url && mastLink.textContent === A.title && mastLink.target === '_blank' && /noopener/.test(mastLink.rel), mast);
   const agendaJs = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', '35-agenda.js'), 'utf8'), mastFn = agendaJs.slice(agendaJs.indexOf('function agendaMasthead'), agendaJs.indexOf('// ── the data\'s markup'));
   ok('the standfirst quotes no count of ideas or sources (the owner keeps counts out of mastheads; the Sources row shows that one), and the count of pathways is computed, not typed',
@@ -344,39 +350,40 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
   ok('and coming back to the Brief writes its standfirst, link and all, again', d.getElementById('headerTabDescText').innerHTML === before && !!d.querySelector('#headerTabDescText a'));
 
   /* ── what the page shows is what the data says ── */
-  ok('the page has no jump bar, no overview of the four pathways, no "How this page is built" note, no note box under the masthead, no introduction, no conclusion and no Expand all ideas button: the owner had each taken out (2026-11-19), so the page is the ideas alone: the first thing under the masthead is the first pathway',
-     !d.querySelector('#agBar, .ag-bar, #agendaArea .controls, .ag-overview, .ag-paths, .ag-path, .ag-excerpt, #agendaArea .about-note, #ag-conclusion, #ag-introduction, #ag-introduction-h, #agToggleAll, .ag-tools') &&
-     !/How this page is built|Four pathways|Jump to|\bIntroduction\b|\bConclusion\b|An excerpt\.|Expand all|Collapse all/.test(d.getElementById('agendaRoot').textContent) &&
-     d.querySelector('#agendaArea .ag-body').firstElementChild.id === 'ag-' + A.pathways[0].id && d.querySelector('#agendaArea .ag-body').lastElementChild.id === 'ag-sources');
+  ok('the page has no "How this page is built" note, no note box under the masthead, no introduction, no conclusion, no overview row, no open-all link and no policy pointers: the first thing in it is the first pathway band, the last is Sources',
+     !d.querySelector('#agBar, .ag-bar, #agendaArea .controls, .ag-paths, .ag-path, .ag-excerpt, #agendaArea .about-note, #ag-conclusion, #ag-introduction, #ag-introduction-h, #agToggleAll, .ag-overview, .ag-ov, .ag-openall, .ag-related, .ag-pol, .ag-li') &&
+     !/How this page is built|Four pathways|Jump to|\bIntroduction\b|\bConclusion\b|An excerpt\.|Expand all|Collapse all|Open all ideas|On the Landscape/.test(d.getElementById('agendaRoot').textContent) &&
+     d.querySelector('#agendaArea .ag-body').firstElementChild.id === 'agSwitch' && d.querySelector('#agendaArea .ag-body').children[1].id === 'ag-' + A.pathways[0].id && d.querySelector('#agendaArea .ag-body').lastElementChild.id === 'ag-sources');
+  ok('each pathway is a band with a mark beside its title (the mark is decorative: hidden from screen readers) and its ideas as tiles, in the data\'s order',
+     d.querySelectorAll('#agendaRoot .ag-pathway').length === 4 &&
+     A.pathways.every(p => { const sec = d.getElementById('ag-' + p.id); return sec.tagName === 'SECTION' && sec.getAttribute('aria-labelledby') === 'ag-' + p.id + '-h' && !!sec.querySelector('.ag-glyph[aria-hidden="true"] svg[aria-hidden="true"]') &&
+       [...sec.querySelectorAll('.ag-ideas > .ag-tile')].map(t => t.dataset.ag).join() === p.ideas.map(i => i.id).join(); }));
   const land = load('index.html', '#policy');
   const rowColor = {}, tileColor = {};
   land.d.querySelectorAll('.pol-cat-row').forEach(r => { rowColor[r.dataset.cat] = r.style.getPropertyValue('--cat-color'); r.querySelectorAll('.pol-cat-card-title').forEach(t => { tileColor[t.textContent.trim()] = rowColor[r.dataset.cat]; }); });
   ok('each pathway wears the colour of the Landscape row it is',
      A.pathways.every(p => d.getElementById('ag-' + p.id).style.getPropertyValue('--cat-color') === rowColor[p.area] && !!rowColor[p.area]),
      A.pathways.map(p => d.getElementById('ag-' + p.id).style.getPropertyValue('--cat-color') + '/' + rowColor[p.area]).join());
-  ok('every pathway heading, idea title and opening line is the data\'s, word for word',
-     A.pathways.every(p => d.querySelector('#ag-' + p.id + '-h > span:not(.ag-num)').textContent === p.title && p.ideas.every(i => idea(i.id).querySelector('.ag-idea-title').textContent === i.title && idea(i.id).querySelector('.ag-idea-lede').textContent === i.lede)));
-  ok('every idea\'s paragraphs are the data\'s, word for word, with each footnote mark reading as its number',
-     ideas.every(i => [...idea(i.id).querySelectorAll('.ag-idea-body > .ag-p')].map(p => p.textContent).join('\n') === i.blocks.filter(b => b.p).map(b => plain(b.p)).join('\n')));
-  ok('the four emerging ideas are the brief\'s list items: the bold run-in, a space, then the text, word for word',
-     [...idea(first.id).querySelectorAll('.ag-li-text')].map(p => p.textContent).join('\n') === list0.map(it => it.lead + ' ' + plain(it.text)).join('\n') &&
-     [...idea(first.id).querySelectorAll('.ag-li-text > strong.ag-lead')].map(s => s.textContent).join('|') === list0.map(it => it.lead).join('|'));
+  ok('every pathway heading and idea title is the data\'s, word for word, and an idea\'s opening line is its lede, set heavier, and the first words of its paragraph',
+     A.pathways.every(p => d.querySelector('#ag-' + p.id + '-h > span').textContent === p.title && p.ideas.every(i => idea(i.id).querySelector('.ag-tile-title').textContent === i.title && idea(i.id).querySelector('.ag-p > .ag-leadin').textContent === i.lede &&
+       idea(i.id).querySelector('.ag-p').firstElementChild.classList.contains('ag-leadin'))));
+  ok('every idea shows the first paragraph of the brief\'s text for it, whole and word for word, with each footnote mark reading as its number, and nothing else of the text: no later paragraph, and not the first idea\'s four emerging ideas',
+     ideas.every(i => [...idea(i.id).querySelectorAll('.ag-p')].map(p => p.textContent).join('\n') === plain(i.blocks[0].p)) && !d.querySelector('#agendaRoot .ag-tile ul, #agendaRoot .ag-tile li'));
+  ok('an idea is a tile you can be sent to: an article named by its title, focusable by script (tabindex -1), always drawn (no accordion button, nothing hidden)',
+     ideas.every(i => { const t = idea(i.id); return t.tagName === 'ARTICLE' && t.getAttribute('tabindex') === '-1' && t.getAttribute('aria-labelledby') === 'ag-' + i.id + '-h' && !t.querySelector('.ag-idea-btn') && !t.hidden; }));
+  ok('under each idea is one pill, "Explore the Policy Landscape", a plain link to the Landscape (#policy) whose name says which idea it is under and still contains the words it shows',
+     ideas.every(i => { const a = [...idea(i.id).querySelectorAll('a.ag-explore')]; return a.length === 1 && a[0].getAttribute('href') === '#policy' && a[0].textContent.replace(/\s+/g, ' ').trim().startsWith('Explore the Policy Landscape') && a[0].getAttribute('aria-label') === 'Explore the Policy Landscape: ' + i.title; }));
   const ours = [...A.pathways.map(p => p.label), lede, mast, d.getElementById('ag-sources-card').querySelector('.ag-idea-lede').textContent];
   ok('nothing we wrote on the page has an em-dash', !ours.some(s => s.includes('—')), ours.filter(s => s.includes('—')).join(' | '));
 
-  /* ── ideas open and close ── */
-  ok('every idea starts closed, its button saying so and its text hidden, and so does the Sources list',
-     ideas.every(i => !isOpen(i.id)) && !d.getElementById('ag-sources-card').classList.contains('is-open'));
-  fire(idea(first.id).querySelector('.ag-idea-btn'));
-  ok('pressing an idea\'s title opens it, and only it', isOpen(first.id) && ideas.slice(1).every(i => !isOpen(i.id)));
-  fire(idea(first.id).querySelector('.ag-idea-btn'));
-  ok('pressing it again closes it', !isOpen(first.id));
+  /* ── the Sources row is the one accordion ── */
+  ok('the Sources list starts closed, its button saying so and its text hidden, and no other row on the page is an accordion',
+     !card0().classList.contains('is-open') && card0().querySelector('.ag-idea-btn').getAttribute('aria-expanded') === 'false' && card0().querySelector('.ag-idea-body').hidden && d.querySelectorAll('#agendaRoot .ag-idea-btn').length === 1);
 
   /* ── footnotes: a number opens its source under its paragraph ── */
   const refs = [...d.querySelectorAll('#agendaRoot .ag-ref')];
-  ok('the brief\'s footnote numbers that are left in are buttons in the text, in order, each named "Source n" and closed',
-     refs.map(r => +r.dataset.note).join() === noteNums.join() && refs.every(r => r.tagName === 'BUTTON' && r.getAttribute('aria-label') === 'Source ' + r.dataset.note && r.getAttribute('aria-expanded') === 'false'), refs.length + ' refs');
-  fire(idea('resiliency').querySelector('.ag-idea-btn'));
+  ok('the footnote numbers on the page, those in the paragraphs it shows, are buttons in the text, in order, each named "Source n" and closed',
+     refs.length > 0 && refs.map(r => +r.dataset.note).join() === shownNotes.join() && refs.every(r => r.tagName === 'BUTTON' && r.getAttribute('aria-label') === 'Source ' + r.dataset.note && r.getAttribute('aria-expanded') === 'false'), refs.length + ' refs');
   fire(ref(14));
   ok('a footnote number opens its source in a drawer right under the paragraph that cites it, and says so (aria-expanded, aria-controls)',
      !!drawer(14) && !drawer(14).hidden && drawer(14).previousElementSibling === ref(14).closest('.ag-p') && ref(14).getAttribute('aria-expanded') === 'true' && ref(14).getAttribute('aria-controls') === 'ag-src-14');
@@ -396,14 +403,6 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
   fire(ref(14));
   fire(drawer(14).querySelector('.ag-source-close'));
   ok('the drawer\'s Close button closes it and returns focus to the number', openDrawers().length === 0 && d.activeElement === ref(14));
-  fire(ref(14));
-  fire(idea('resiliency').querySelector('.ag-idea-btn'));
-  ok('closing an idea closes a source open under it', !isOpen('resiliency') && openDrawers().length === 0 && ref(14).getAttribute('aria-expanded') === 'false');
-  const emerging = ref(16);
-  fire(idea('resiliency').querySelector('.ag-idea-btn'));
-  fire(emerging);
-  ok('a number inside one of the four emerging ideas opens its source under that item', !drawer(16).hidden && drawer(16).previousElementSibling === emerging.closest('.ag-li-text') && drawer(16).parentElement.matches('li.ag-li'));
-  fire(emerging);
 
   /* ── the Sources list ── */
   const card = d.getElementById('ag-sources-card');
@@ -418,28 +417,17 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
   fire(card.querySelector('.ag-idea-btn'));
   ok('the Sources row opens like an idea', card.classList.contains('is-open') && !card.querySelector('.ag-idea-body').hidden);
   fire(card.querySelector('.ag-idea-btn'));
+  const backs = [...d.querySelectorAll('#ag-sources .ag-back')].map(b => +b.dataset.note);
+  ok('"See in the text" is on exactly the notes whose passage is on the page (the notes cited by the hidden paragraphs have none)', backs.join() === shownNotes.join() && noteEls.filter(li => !li.querySelector('.ag-back')).length === noteNums.length - shownNotes.length);
   const back = d.querySelector('.ag-back[data-note="30"]');
   fire(back);
   const p30 = ref(30).closest('.ag-p');
-  ok('"See in the text" on a source opens the idea that cites it, opens the source under its paragraph, and marks the paragraph for a moment',
-     isOpen('public-ai') && !!drawer(30) && !drawer(30).hidden && p30.classList.contains('ag-flash') && back.getAttribute('aria-label') === 'See source 30 in the text');
+  ok('"See in the text" on a source opens the source under its paragraph and marks the paragraph for a moment',
+     !!drawer(30) && !drawer(30).hidden && p30.classList.contains('ag-flash') && back.getAttribute('aria-label') === 'See source 30 in the text');
 
-  /* ── "On the Landscape" ── */
-  ideas.forEach(i => { if (!isOpen(i.id)) fire(idea(i.id).querySelector('.ag-idea-btn')); });   // every idea open for the next checks ('public-ai' already is)
-  const got = i => [...idea(i.id).querySelectorAll('.ag-idea-body > .ag-related .ag-pol')].map(b => b.dataset.pol);
-  ok('each idea\'s "On the Landscape" row has the data\'s pointers (less any card the Sheet has archived), in the data\'s order, and an idea with none has no row', ideas.every(i => got(i).join() === shownRel(i.related).join()) && !idea('energy-costs').querySelector('.ag-related'),
-     ideas.map(i => got(i).join('+') + '/' + shownRel(i.related).join('+')).join(' ; '));
-  ok('each of the four emerging ideas has its own pointers: unemployment insurance and its reskilling, health coverage, an income floor, the shorter workweek',
-     [...idea('resiliency').querySelectorAll('.ag-li')].map(li => [...li.querySelectorAll('.ag-pol')].map(b => b.dataset.pol).join('+')).join('|') === list0.map(it => shownRel(it.related).join('+')).join('|'));
-  const pols = [...d.querySelectorAll('#agendaRoot .ag-pol')];
-  ok('a pointer is labelled with the card\'s own title and carries the colour of the Landscape row that card is in',
-     pols.length === shownRel(rel).length && pols.every(b => b.textContent === POL.find(p => p.id === b.dataset.pol).title && b.style.getPropertyValue('--cat-color') === tileColor[b.textContent]),
-     pols.filter(b => b.style.getPropertyValue('--cat-color') !== tileColor[b.textContent]).map(b => b.textContent + ' ' + b.style.getPropertyValue('--cat-color') + '/' + tileColor[b.textContent]).join(' ; '));
-  fire(idea('public-ai').querySelector('.ag-pol'));
-  ok('pressing a pointer opens that policy\'s dialog over the page, and the page stays on the Brief',
-     d.getElementById('polModal').classList.contains('open') && d.getElementById('polModalTitle').textContent === POL.find(p => p.id === 'public-ai-compute').title && bodyView(d) === 'agenda');
-  fire(d.getElementById('polModalClose'));
-  ok('closing the dialog leaves the Brief as it was', !d.getElementById('polModal').classList.contains('open') && isOpen('public-ai'));
+  /* ── the Landscape is the pill's, not the page's ── */
+  ok('the page itself draws no policy: no card title from the Landscape is on it (a pill is a link, the Landscape shows the cards), and the data\'s pointers are kept for a later use (docs/agenda.md)',
+     !d.querySelector('#agendaRoot [data-pol]') && rel.length > 0);
 
   /* ── jumping: a source drawer's link to the Sources, and motion ── */
   const hist = w.history.length, calls = [];
@@ -455,22 +443,22 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
   const mod = fire(toSources(), 'click', { ctrlKey: true });
   ok('a modified click (a new tab) is left to the browser, with nothing scrolled', !mod.defaultPrevented && calls.length === 2);
   click(w, d, 'viewPolicy'); click(w, d, 'viewAgenda');
-  ok('leaving the tab and coming back keeps what was built: it is drawn once, with its ideas as the reader left them', d.querySelectorAll('.ag-idea').length === 9 && d.querySelectorAll('#agendaRoot .ag-body').length === 1 && isOpen('public-ai') && w.location.hash === '#brief');
+  ok('leaving the tab and coming back keeps what was built: it is drawn once, with the Sources row as the reader left it', d.querySelectorAll('.ag-tile').length === 8 && d.querySelectorAll('.ag-idea').length === 1 && d.querySelectorAll('#agendaRoot .ag-body').length === 1 && w.location.hash === '#brief');
 
   /* ── addresses of its own ── */
   {
     const r = load('index.html', '#brief/workers');
-    ok('#brief/workers (a pathway) opens the Agenda, keeps its address, and opens no idea', bodyView(r.d) === 'agenda' && r.w.location.hash === '#brief/workers' && r.d.querySelectorAll('.ag-idea.is-open').length === 0 && r.errors.length === 0, `${bodyView(r.d)} ${r.w.location.hash}`);
+    ok('#brief/workers (a pathway) opens the Agenda, keeps its address, and marks no idea', bodyView(r.d) === 'agenda' && r.w.location.hash === '#brief/workers' && r.d.querySelectorAll('.ag-tile.ag-flash').length === 0 && r.errors.length === 0, `${bodyView(r.d)} ${r.w.location.hash}`);
     const q = load('index.html', '#brief/wage-setting');
-    ok('#brief/<an idea> opens that idea, and only it', bodyView(q.d) === 'agenda' && q.w.location.hash === '#brief/wage-setting' && [...q.d.querySelectorAll('.ag-idea.is-open')].map(e => e.dataset.ag).join() === 'wage-setting');
+    ok('#brief/<an idea> opens the Brief on that idea: it keeps its address, puts focus on that tile and marks it, and only it', bodyView(q.d) === 'agenda' && q.w.location.hash === '#brief/wage-setting' && q.d.activeElement.id === 'ag-wage-setting' && [...q.d.querySelectorAll('.ag-tile.ag-flash')].map(e => e.dataset.ag).join() === 'wage-setting');
     const s = load('index.html', '#brief/sources');
     ok('#brief/sources opens the Sources list', s.d.getElementById('ag-sources-card').classList.contains('is-open') && s.w.location.hash === '#brief/sources');
     const x = load('index.html', '#brief/not-a-section');
-    ok('a section the Brief does not have is a stale link: the Brief opens anyway, and the address goes back to #brief', bodyView(x.d) === 'agenda' && x.w.location.hash === '#brief' && x.errors.length === 0 && x.d.querySelectorAll('.ag-idea.is-open').length === 0, x.w.location.hash);
+    ok('a section the Brief does not have is a stale link: the Brief opens anyway, and the address goes back to #brief', bodyView(x.d) === 'agenda' && x.w.location.hash === '#brief' && x.errors.length === 0 && x.d.querySelectorAll('.ag-tile.ag-flash, .ag-idea.is-open').length === 0, x.w.location.hash);
     const old1 = load('index.html', '#agenda'), old2 = load('index.html', '#agenda/workers'), old3 = load('index.html', '#agenda/wage-setting'), old4 = load('index.html', '#agenda/not-a-section');
     ok('the old address still works: #agenda lands on the Brief and the address bar is rewritten to #brief', bodyView(old1.d) === 'agenda' && old1.w.location.hash === '#brief' && old1.errors.length === 0 && old1.d.getElementById('viewAgenda').classList.contains('active'), old1.w.location.hash);
     ok('and so do the old section addresses: #agenda/<section> opens that section and is rewritten to #brief/<section> (a section it does not have goes back to #brief)',
-       old2.w.location.hash === '#brief/workers' && [...old3.d.querySelectorAll('.ag-idea.is-open')].map(e => e.dataset.ag).join() === 'wage-setting' && old3.w.location.hash === '#brief/wage-setting' && old4.w.location.hash === '#brief' &&
+       old2.w.location.hash === '#brief/workers' && old3.d.activeElement.id === 'ag-wage-setting' && old3.w.location.hash === '#brief/wage-setting' && old4.w.location.hash === '#brief' &&
        [old2, old3, old4].every(r => bodyView(r.d) === 'agenda' && r.errors.length === 0), [old2, old3, old4].map(r => r.w.location.hash).join(' '));
     const y = load('index.html', '#brief/INTRODUCTION');
     ok('an address in capitals does not match a section either (ids are lower-case)', y.w.location.hash === '#brief' && bodyView(y.d) === 'agenda');
@@ -491,13 +479,9 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
        more.errors.length === 0 && new RegExp('All ' + total + ' sources').test(more.d.getElementById('ag-sources-card').textContent) && more.d.querySelectorAll('#ag-sources .ag-note').length === total);
     const noUrl = load('index.html', '#brief', { transform: html => html.replace('url: "https://economicsecurityproject.org/resource/ai-transition/",', '') });
     const nuMast = noUrl.d.getElementById('headerTabDescText');
-    ok('with no url in the data the standfirst is the same sentence with the title as plain text, and nothing throws', noUrl.errors.length === 0 && !nuMast.querySelector('a') && /^Pulled from /.test(nuMast.textContent) && nuMast.textContent.includes(', ' + noUrl.w.eval('AGENDA_DATA.title') + ', below are '));
+    ok('with no url in the data the standfirst is the same sentence with the title as plain text, and nothing throws', noUrl.errors.length === 0 && !nuMast.querySelector('a') && nuMast.textContent.startsWith(noUrl.w.eval('AGENDA_DATA.title') + ' details '));
     const n2 = load('index.html', '#brief/workers', { transform: noData });
     ok('and an address on a section opens the tab all the same, back at #brief', n2.errors.length === 0 && bodyView(n2.d) === 'agenda' && n2.w.location.hash === '#brief');
-    const gone = load('index.html', '#brief', { transform: html => html.replace('related: ["ui-reform", "reskilling-accounts"]', 'related: ["zz-gone", "reskilling-accounts"]').replace('related: ["public-ai-compute"]', 'related: ["zz-gone"]') });
-    const items = [...gone.d.querySelectorAll('#ag-resiliency .ag-li')];
-    ok('a pointer to a card that is gone is left out of its row, and a row with none left is not drawn (the page does not throw)',
-       gone.errors.length === 0 && [...items[0].querySelectorAll('.ag-pol')].map(b => b.dataset.pol).join() === 'reskilling-accounts' && !gone.d.querySelector('#ag-public-ai .ag-related'));
   }
 
   /* ── the styles ── */
@@ -506,7 +490,7 @@ const bodyView = d => (d.body.className.match(/([\w-]+)-view/) || [])[1] || null
     ok('nothing on the page animates: the styles hold transitions (and a reduced-motion rule), no keyframes and no animation property', !/@keyframes|\banimation\s*:|\banimation-[a-z-]+\s*:/.test(css));
     ok('a passage the reader was sent to fades its mark in only for a reader who has not asked for less motion', /@media \(prefers-reduced-motion: no-preference\)\s*\{[^}]*\.ag-flash|@media \(prefers-reduced-motion: no-preference\)\s*\{[^}]*transition: background/.test(css));
     const phone = css.indexOf('@media (max-width: 700px)') < 0 ? '' : css.slice(css.indexOf('@media (max-width: 700px)'));
-    ok('a phone gets tighter padding in an open idea and in the first idea\'s list items', /\.ag-idea-body \{ padding: 12px 13px 14px; \}/.test(phone) && /\.ag-li \{ padding: 10px 12px 11px; \}/.test(phone));
+    ok('a phone gets tighter padding in a band and in a tile', /\.ag-section \{ padding: 20px 14px 22px;/.test(phone) && /\.ag-tile \{ padding: 18px 16px; \}/.test(phone));
     ok('the Brief\'s type is the site\'s: no font-size outside the sizes the other tabs use (11, 12, 13, 14, 15 and 20px, and the footnote mark\'s 0.72em)',
        [...css.matchAll(/font-size:\s*([^;]+);/g)].every(m => ['11px', '12px', '13px', '14px', '15px', '20px', '0.72em'].includes(m[1].trim())), [...css.matchAll(/font-size:\s*([^;]+);/g)].map(m => m[1].trim()).join(' '));
   }
@@ -1319,197 +1303,133 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
   const areaNames = [...d.querySelectorAll('#policyArea .pol-cat-row-title')].map(t => t.textContent.trim());
   const titlesByArea = [...d.querySelectorAll('#policyArea .pol-cat-row')].map(r => [...r.querySelectorAll('.pol-cat-card-title')].map(t => t.textContent.trim()));
   ok('the All view lists its areas alphabetically by name', areaNames.length > 1 && inOrder(areaNames), areaNames.join(' | '));
-  ok('and the policies in each area alphabetically by title', titlesByArea.length === areaNames.length && titlesByArea.every(t => t.length > 0 && inOrder(t)), titlesByArea.map(t => t.length).join());
+  ok('and the policies in each area alphabetically by title (featured ones too)', titlesByArea.length === areaNames.length && titlesByArea.every(t => t.length > 0 && inOrder(t)), titlesByArea.map(t => t.length).join());
 }
 
-/* ── Landscape: the Links view follows the links from one policy ──────────────────────────────────────────────────────────
-   2026-11-24, the owner, from four sketches: a view that "starts from one policy and lets you browse outward: compatible neighbours on the left, competing ones on the right, with reasons below.
-   Click any neighbour to move to it." (src/js/30-policy-links.js, docs/adr/0008-policy-links-view-follow-the-links.md; it replaced the force graph). What to expect is worked out here from the cards
-   themselves, with code of its own: a link written on either card is a link between the two, an id that is no policy (or the policy itself) is nothing, and a policy's own entries come first, then the
-   policies that name it, so these checks hold whatever the authors record. jsdom has no layout, so the columns are checked as markup, and the lines with a width given to the stage. */
-const linksFacts = pg => JSON.parse(pg.w.eval(`JSON.stringify((() => {
-  const live = new Set(POLICY_DATA.map(p => p.id));
-  const own = field => Object.fromEntries(POLICY_DATA.map(p => [p.id, (p[field] || []).filter(l => live.has(l.id) && l.id !== p.id)]));
-  const rel = {}, why = {};
-  [['pair', 'pairsWith'], ['riv', 'competesWith']].forEach(([kind, field]) => {
-    const o = own(field), out = {};
-    POLICY_DATA.forEach(p => { out[p.id] = o[p.id].map(l => l.id).filter((x, i, a) => a.indexOf(x) === i); });
-    POLICY_DATA.forEach(p => o[p.id].forEach(l => { if (!out[l.id].includes(p.id)) out[l.id].push(p.id); }));
-    rel[kind] = out;
-    why[kind] = {};
-    POLICY_DATA.forEach(p => o[p.id].forEach(l => { why[kind][p.id + '|' + l.id] = l.why || ''; }));
-  });
-  return {
-    order: POLICY_DATA.map(p => p.id),
-    title: Object.fromEntries(POLICY_DATA.map(p => [p.id, p.title])),
-    area: Object.fromEntries(POLICY_DATA.map(p => [p.id, CATEGORY_MERGE_MAP[p.category]])),
-    areas: Object.entries(MERGED_POLICY_CATEGORIES).sort((a, b) => a[1].localeCompare(b[1])),   // the order the Landscape lists the areas in: alphabetical by name (the owner, 2026-12-03)
-    pair: rel.pair, riv: rel.riv, why,
-  };
-})())`));
-// The reasons the page should show for a policy and a neighbour: each author's, once when the two wrote the same.
-const linksReasons = (F, kind, a, b) => [F.why[kind][a + '|' + b], F.why[kind][b + '|' + a]].filter((w, i, all) => w && all.indexOf(w) === i);
-// Where the view opens: the policy with the most neighbours (partners and rivals, each counted once), ties by title.
-const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[id]]).size; return F.order.slice().sort((a, b) => reach(b) - reach(a) || F.title[a].localeCompare(F.title[b]))[0]; };
+/* ── Landscape: the Links view is gone ──────────────────────────────────────────────────────────────────────────────────────
+   2026-12-15, the owner: "remove the links view in landscape". The Landscape's switch is Compare and All, nothing of the third view is left in the page, its script or its styles, and the two addresses it
+   had (#links and #links/<policy-id>, which a link that was sent may still hold) land on the Landscape on All, with the address bar rewritten to #policy and nothing from the address reaching the page
+   (docs/adr/0012-links-view-removed.md). What the view checked that was not its own is checked where it lives now: how a link written on one card counts for both, the authors' reasons and the ids that
+   are no policy, in the Compare block; Copy Draft and Print, in theirs. */
 {
+  const fs = require('fs'), path = require('path');
+  const root = path.join(__dirname, '..');
   const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const open = pg => { click(pg.w, pg.d, 'polSubviewLinks'); return pg; };
-  const all = (pg, s) => [...pg.d.querySelectorAll(s)];
-  const middle = pg => pg.d.querySelector('.pol-links-name').textContent;
-  const goIds = (pg, s) => all(pg, s).map(t => t.dataset.go);
-  const pick = (pg, id) => { const m = pg.d.getElementById('polLinksPick'); m.value = id; m.dispatchEvent(new pg.w.Event('change', { bubbles: true })); };
-  const press = (pg, el) => el.dispatchEvent(new pg.w.MouseEvent('click', { bubbles: true }));
-  const pathText = pg => all(pg, '#polLinksPath .kw-pill, #polLinksPath .pol-links-here').map(e => e.textContent);
-  const menuValue = pg => pg.d.getElementById('polLinksPick').value;
-
-  const pg = open(load('index.html', '#policy'));
-  const F = linksFacts(pg), start = linksStart(F);
-  ok('the Links view opens on the policy with the most links, with a menu, a path, the two columns, the policy in the middle and the reasons, and logs no error',
-     middle(pg) === F.title[start] && menuValue(pg) === start && !!pg.d.getElementById('polLinksPath') && !!pg.d.getElementById('polLinksPartners') && !!pg.d.getElementById('polLinksRivals') && !!pg.d.getElementById('polLinksCard') && !!pg.d.getElementById('polLinksWhy') && pg.errors.length === 0,
-     `${middle(pg)} vs ${F.title[start]} | ${pg.errors.join(' | ')}`);
-  ok('the old graph is gone: no graph function, no svg of nodes and edges', pg.w.eval('typeof renderPolicyLinksGraph') === 'undefined' && !pg.d.querySelector('.pol-links-svg, .pol-links-node, .pol-links-edge'), '');
-
-  const groups = all(pg, '#polLinksPick optgroup'), wantGroups = F.areas.filter(([a]) => F.order.some(id => F.area[id] === a));
-  ok('the menu lists every policy once, under its area, in the order the All view lists them: the areas in their order, the policies alphabetically',
-     sameList(groups.map(g => g.label), wantGroups.map(([, label]) => label)) &&
-     sameList(groups.map(g => [...g.querySelectorAll('option')].map(o => o.value)), wantGroups.map(([a]) => F.order.filter(id => F.area[id] === a).sort((x, y) => F.title[x].localeCompare(F.title[y])))) &&
-     all(pg, '#polLinksPick option').length === F.order.length, `${groups.map(g => g.label)}`);
-
-  // Every policy in turn, from the menu: the columns, the counts, the middle and the reasons.
-  const wrongCols = [], wrongRows = [], wrongMid = [];
-  F.order.forEach(id => {
-    pick(pg, id);
-    if (!sameList(goIds(pg, '#polLinksPartners .pol-links-tile'), F.pair[id]) || !sameList(goIds(pg, '#polLinksRivals .pol-links-tile'), F.riv[id]) ||
-        pg.d.querySelector('#polLinksPartners .pol-links-hd').textContent !== `Works well with · ${F.pair[id].length}` || pg.d.querySelector('#polLinksRivals .pol-links-hd').textContent !== `Competes with · ${F.riv[id].length}`) wrongCols.push(F.title[id]);
-    const rows = all(pg, '.pol-links-row'), want = F.pair[id].map(q => ['pair', q]).concat(F.riv[id].map(q => ['riv', q]));
-    if (rows.length !== want.length || want.some(([kind, q], i) => rows[i].querySelector('.pol-links-go').dataset.go !== q || rows[i].classList.contains('pol-links-row--rival') !== (kind === 'riv') ||
-        !sameList([...rows[i].querySelectorAll('.pol-links-text')].map(p => p.textContent), linksReasons(F, kind, id, q)))) wrongRows.push(F.title[id]);
-    const area = F.areas.find(([a]) => a === F.area[id]);
-    if (middle(pg) !== F.title[id] || !pg.d.getElementById('polLinksCard').textContent.includes(area[1]) || menuValue(pg) !== id) wrongMid.push(F.title[id]);
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const pg = load('index.html', '#policy');
+  const labels = [...pg.d.querySelectorAll('#policyArea .pol-subview-btn')].map(b => b.textContent.trim());
+  ok('the Landscape\'s switch is Map, Compare and All, and nothing of a Links view is in the page: no button, no room for its menu and pills beside the switch, no area, no tile, no column',
+     sameList(labels, ['Map', 'Compare', 'All']) && !pg.d.getElementById('polSubviewLinks') && !pg.d.getElementById('polLinksSlot') && !pg.d.getElementById('polLinksArea') && !pg.d.querySelector('[id^="polLinks"], [class*="pol-links"]') && pg.errors.length === 0,
+     `${labels} | ${pg.errors.join(' | ')}`);
+  const sources = ['src/index.template.html', 'index.html'].concat(['src/js', 'src/styles', 'src/views'].flatMap(dir => fs.readdirSync(path.join(root, dir)).map(f => dir + '/' + f)));
+  const stray = sources.filter(f => /polLinks|pol-links|renderPolicyLinks|POL_LINKS|30-policy-links/.test(read(f)));
+  ok('the Links view\'s script is gone, and nothing in the page\'s sources or the built page names it, its ids, its classes or its functions (a leftover would be a rule or an include for nothing)',
+     !fs.existsSync(path.join(root, 'src', 'js', '30-policy-links.js')) && stray.length === 0, stray.join(', ') || 'none');
+  const first = JSON.parse(pg.w.eval('JSON.stringify(POLICY_DATA[0].id)'));
+  const retired = [['the bare address', '#links'], ['a policy', '#links/' + first], ['an id that is no policy', '#links/zz-no-such-policy'], ['markup where the id goes', '#links/' + encodeURIComponent('<img src=x onerror=alert(1)>')]];
+  const landed = retired.map(([what, hash]) => {
+    const x = load('index.html', hash);
+    const allBtn = x.d.getElementById('polSubviewAll'), area = x.d.getElementById('policyArea');
+    return { what, view: bodyView(x.d), hash: x.w.location.hash, all: allBtn ? allBtn.getAttribute('aria-pressed') : '(no switch)', echoed: !!area && /onerror|zz-no-such/.test(area.innerHTML), errors: x.errors.length };
   });
-  ok('for every policy, the left column is exactly what works well with it and the right column exactly what competes with it, in the order of the cards, each headed with its count',
-     wrongCols.length === 0, `${wrongCols.length} of ${F.order.length} wrong: ${wrongCols.slice(0, 3).join('; ')}`);
-  ok('for every policy, under the columns each neighbour comes again as a row, partners then rivals, with the authors\' reasons as written (a paragraph for each author) and the dashed rule on a rival\'s row',
-     wrongRows.length === 0, `${wrongRows.length} wrong: ${wrongRows.slice(0, 3).join('; ')}`);
-  ok('for every policy, the middle names it and its area and the menu shows it', wrongMid.length === 0, wrongMid.slice(0, 3).join('; '));
-
-  pick(pg, start);
-  const tiles = all(pg, '.pol-links-tile');
-  ok('a neighbour is a button, in a column that is a group named for how it is linked to the policy in the middle',
-     tiles.length > 0 && tiles.every(t => t.tagName === 'BUTTON' && t.type === 'button' && t.getAttribute('aria-label')) &&
-     pg.d.getElementById('polLinksPartners').getAttribute('role') === 'group' && pg.d.getElementById('polLinksPartners').getAttribute('aria-label') === 'Works well with ' + F.title[start] &&
-     pg.d.getElementById('polLinksRivals').getAttribute('role') === 'group' && pg.d.getElementById('polLinksRivals').getAttribute('aria-label') === 'Competes with ' + F.title[start], `${tiles.length} tiles`);
-  ok('a partner\'s tile has a solid outline and a rival\'s a dashed one (the class the styles read), and the two columns are told apart by shape and not by colour alone',
-     all(pg, '#polLinksPartners .pol-links-tile').every(t => t.classList.contains('pol-links-tile--partner') && !t.classList.contains('pol-links-tile--rival')) && all(pg, '#polLinksRivals .pol-links-tile').every(t => t.classList.contains('pol-links-tile--rival')), '');
-
-  // Walking: a start A, a neighbour B of it, and a neighbour C of B that is not A (the data has one: the policies are linked in groups of at least two, and a group of two has no C, so the search goes on until it finds a longer one).
-  const near = id => F.pair[id].concat(F.riv[id]);
-  const A = [start].concat(F.order).find(a => near(a).some(b => near(b).some(c => c !== a))), B = near(A).find(b => near(b).some(c => c !== A)), C = near(B).find(c => c !== A);
-  if (!A) throw new Error('the Links walk checks need three policies in a row: A linked to B, B linked to C');
-  pick(pg, A);
-  press(pg, all(pg, '.pol-links-tile').find(t => t.dataset.go === B));
-  ok('clicking a neighbour moves to it: it is in the middle, the path has one more step ending in it, the menu follows, the focus is on the card, and a screen reader is told',
-     middle(pg) === F.title[B] && sameList(pathText(pg), [F.title[A], F.title[B]]) && menuValue(pg) === B && pg.d.activeElement === pg.d.getElementById('polLinksCard') &&
-     pg.d.getElementById('polLinksStatus').textContent.startsWith('Showing ' + F.title[B]),
-     `${middle(pg)} | ${pathText(pg)} | ${pg.d.activeElement && pg.d.activeElement.id} | ${pg.d.getElementById('polLinksStatus').textContent}`);
-  press(pg, all(pg, '.pol-links-go').find(b => b.dataset.go === C));
-  ok('the name of a neighbour in the list of reasons moves to it too', middle(pg) === F.title[C] && sameList(pathText(pg), [F.title[A], F.title[B], F.title[C]]), `${middle(pg)} | ${pathText(pg)}`);
-  press(pg, all(pg, '.pol-links-tile').find(t => t.dataset.go === B));
-  ok('stepping to the policy you came from is a step back: the path gets shorter instead of longer', middle(pg) === F.title[B] && sameList(pathText(pg), [F.title[A], F.title[B]]), `${middle(pg)} | ${pathText(pg)}`);
-
-  // A walk along the links that never steps straight back. Each step takes the first neighbour that is not the policy just left AND from which the walk can
-  // still go on for the steps that are left (goOn). "The first neighbour that is not the policy just left" is not enough: it can be a policy linked to
-  // nothing else, a dead end that a longer walk goes round, and which policies those are moves with the cards (the Sheet archived two cards on 2026-12-03 and the
-  // first neighbour of the starting policy became one). The check still says so when no such walk exists at all.
-  const goOn = (() => {
-    const memo = new Map();
-    const f = (cur, prev, n) => {
-      if (n === 0) return true;
-      const key = `${cur}|${prev}|${n}`;
-      if (!memo.has(key)) memo.set(key, near(cur).some(x => x !== prev && f(x, cur, n - 1)));
-      return memo.get(key);
-    };
-    return f;
-  })();
-  const walk = n => {
-    for (let i = 0; i < n; i++) {
-      const before = pathText(pg).slice(-2, -1)[0], here = menuValue(pg);
-      const t = all(pg, '.pol-links-tile').find(x => x.querySelector('.pol-links-tile-title').textContent !== before && goOn(x.dataset.go, here, n - i - 1));
-      if (!t) throw new Error(`no walk of ${n} steps that never steps straight back goes on from step ${i}, at ${middle(pg)}`);
-      press(pg, t);
-    }
+  ok('the addresses the Links view had, bare, on a policy, on an id that is no policy and with markup where the id goes, land on the Landscape on All, the address bar says #policy, nothing from the address reaches the page, and nothing logs an error',
+     landed.every(r => r.view === 'policy' && r.hash === '#policy' && r.all === 'true' && !r.echoed && r.errors === 0), JSON.stringify(landed));
+  linksRemovedTests = async () => {
+    const hideCards = html => { const m = 'let policyCardsHidden = false;'; if (!html.includes(m)) throw new Error('policyCardsHidden is no longer declared as the test expects'); return html.replace(m, 'let policyCardsHidden = true;'); };
+    const typed = load('index.html', '#compare'); await settle(10);
+    typed.w.location.hash = '#links/' + first; await settle(5);
+    ok('typed while Compare is showing, an old Links address puts the Landscape back on All and the address bar says #policy',
+       bodyView(typed.d) === 'policy' && (typed.d.getElementById('polSubviewAll') || { getAttribute: () => '' }).getAttribute('aria-pressed') === 'true' && (typed.d.getElementById('polCompareArea') || { style: {} }).style.display === 'none' && (typed.d.getElementById('polCatRows') || { style: { display: 'none' } }).style.display !== 'none' && typed.w.location.hash === '#policy' && typed.errors.length === 0,
+       `${typed.w.location.hash} ${typed.errors.join(' | ')}`);
+    const hid = load('index.html', '#links/' + first, { transform: hideCards }); await settle(10);
+    ok('while the policy cards are hidden (policyCardsHidden) an old Links address opens the tab on its notice, with no error, and the address is the tab\'s own',
+       /temporarily unavailable/.test(hid.d.getElementById('policyArea').textContent) && hid.w.location.hash === '#policy' && bodyView(hid.d) === 'policy' && hid.errors.length === 0, `${hid.w.location.hash} ${hid.errors[0] || ''}`);
   };
-  pick(pg, start);
-  walk(3);
-  press(pg, all(pg, '#polLinksPath [data-step]')[0]);
-  ok('an earlier step of the path is a button that goes back to it and drops the steps after it', sameList(pathText(pg), [F.title[start]]) && middle(pg) === F.title[start] && menuValue(pg) === start, `${pathText(pg)}`);
-
-  // The path keeps the last 12 steps and shows the latest 5: the first of the pills it shows is step 7 of the 12 kept.
-  pick(pg, start);
-  walk(14);
-  const steps = all(pg, '#polLinksPath [data-step]');
-  ok('the path remembers 12 steps and shows the latest 5, with an ellipsis before them', pathText(pg).length === 5 && steps.length === 4 && steps[0].dataset.step === '7' && /…/.test(pg.d.getElementById('polLinksPath').textContent), `${pathText(pg).length} shown, first step ${steps[0] && steps[0].dataset.step}`);
-  const other = F.order.find(id => id !== menuValue(pg));
-  pick(pg, other);
-  ok('choosing a policy from the menu starts a new path from it', pathText(pg).length === 1 && middle(pg) === F.title[other] && all(pg, '#polLinksPath [data-step]').length === 0, `${pathText(pg)}`);
-
-  press(pg, pg.d.querySelector('#polLinksCard [data-open]'));
-  ok('the button in the middle opens that policy\'s dialog', pg.d.getElementById('polModalTitle').textContent === F.title[other], pg.d.getElementById('polModalTitle').textContent);
-
-  // Wide enough for three columns the lines are drawn; narrower they are not. (jsdom has no layout: the stage is given a width.)
-  pick(pg, start);
-  const stage = pg.d.getElementById('polLinksStage'), width = w => { Object.defineProperty(stage, 'clientWidth', { configurable: true, get: () => w }); pg.w.dispatchEvent(new pg.w.Event('resize')); };
-  width(900);
-  const nP = F.pair[start].length, nR = F.riv[start].length;
-  ok('given the width for three columns, a line joins each neighbour to the middle: solid for each that works well with it, dashed for each that competes with it',
-     !stage.classList.contains('is-stacked') && all(pg, '.pol-links-line').length === nP + nR && all(pg, '.pol-links-line--partner').length === nP && all(pg, '.pol-links-line--rival').length === nR, `${all(pg, '.pol-links-line').length} lines for ${nP} + ${nR}`);
-  width(400);
-  ok('narrower than that the columns stack and no line is drawn', stage.classList.contains('is-stacked') && all(pg, '.pol-links-line').length === 0, `${all(pg, '.pol-links-line').length} lines`);
-  // The menu's place and the pills beside it (the owner, 2026-11-24): "Start from" is in line with the views, there is no line of instructions, the headings are the dialog's own label, and Randomize and Refresh are as on Compare.
-  const slotEl = pg.d.getElementById('polLinksSlot'), cmpSlotEl = pg.d.getElementById('polCmpSlot'), barEl = pg.d.querySelector('.pol-subview-bar'), menuEl = pg.d.getElementById('polLinksPick'), slotStates = [], pinStates = [];
-  const seeSlots = () => { slotStates.push(slotEl.hidden); pinStates.push(barEl.classList.contains('is-pinned')); };
-  click(pg.w, pg.d, 'polSubviewAll'); seeSlots(); click(pg.w, pg.d, 'polSubviewCompare'); seeSlots(); click(pg.w, pg.d, 'polSubviewLinks'); seeSlots();
-  ok('"Start from" is on the same row as the switch, in line with the views: the menu is in the slot beside the three view buttons and not in the view under them, and the slot shows only while Links is on',
-     !!barEl && barEl.contains(slotEl) && !!barEl.querySelector('.pol-subview-toggle') && slotEl.contains(menuEl) && !pg.d.getElementById('polLinksArea').contains(menuEl) && sameList(slotStates, [true, true, false]), JSON.stringify(slotStates));
-  ok('the row is marked pinned (it sticks under the top of a wide window, policy.css) only while Compare is showing: not on All, not on Links',
-     sameList(pinStates, [false, true, false]), JSON.stringify(pinStates));
-  ok('the two views have a slot each on that row, Links\' and Compare\'s, and exactly the slot of the view showing is shown (none for All)',
-     !!cmpSlotEl && barEl.contains(cmpSlotEl) && slotEl !== cmpSlotEl && !!slotEl.hidden === false && cmpSlotEl.hidden === true, `links hidden ${slotEl.hidden}, compare hidden ${cmpSlotEl.hidden}`);
-  ok('there is no line of instructions in the view: "Click any policy on either side to move to it." is gone (the owner, 2026-11-24)', !/Click any policy/.test(pg.d.getElementById('policyArea').textContent) && !pg.d.querySelector('.pol-links-hint'), '');
-  const heads = all(pg, '#polLinksPartners .pol-links-hd, #polLinksRivals .pol-links-hd');
-  ok('the headings over the two columns are the dialog\'s own label, as Compare\'s row labels are (15.5px bold), so the same words are the same type in both views',
-     heads.length === 2 && heads.every(h => h.classList.contains('pol-modal-label') && h.getAttribute('role') === 'heading'), heads.map(h => h.className).join(' | '));
-  const pillWords = [...slotEl.querySelectorAll('.kw-pill')].map(b => b.textContent);
-  ok('beside the menu are the Back, Copy Draft, Copy link, Print, Randomize and Refresh pills, in alphabetical order (the owner, 2026-11-24), as one unit, and there is no Add button (she took it out the same day)',
-     sameList(pillWords, ['Back', 'Copy Draft', 'Copy link', 'Print', 'Randomize', 'Refresh']) && sameList(pillWords, pillWords.slice().sort((x, y) => x.localeCompare(y))) && slotEl.querySelectorAll('.pol-subview-pills').length === 1 && !pg.d.getElementById('polLinksAdd') && !/\bAdd\b/.test(slotEl.textContent), pillWords.join());
-  const slotKids = [...slotEl.children];
-  ok('the menu comes first in the slot and the pills after it, each as a unit (the owner, 2026-11-24: "the policy selections should be before" the buttons): the menu is the first thing after the switch, and the six pills follow it',
-     slotKids.length === 2 && slotKids[0].classList.contains('pol-subview-pick') && slotKids[1].classList.contains('pol-subview-pills') && slotKids[0].contains(menuEl) && sameList([...slotKids[1].children].map(b => b.id), ['polLinksBack', 'polLinksCopyDraft', 'polLinksCopy', 'polLinksPrint', 'polLinksRandom', 'polLinksRefresh']), slotKids.map(k => k.className).join(' | '));
-
-  // Randomize and Refresh. The check sets the random numbers, so it knows which policy they choose (the page picks the one at the place a number names in the order of the cards).
-  const idAt = x => F.order[Math.floor(x * F.order.length)], stub = values => { const q = values.slice(); pg.w.Math.random = () => q.length ? q.shift() : 0.5; };
-  const n1 = [0.2, 0.4, 0.6, 0.8].find(x => idAt(x) !== start), n2 = [0.1, 0.3, 0.5, 0.7, 0.9].find(x => idAt(x) !== idAt(n1));
-  pick(pg, start);
-  stub([n1]); press(pg, pg.d.getElementById('polLinksRandom'));
-  ok('Randomize goes to a policy at random and starts a new path there: the number ' + n1 + ' chooses the policy at that place, the menu follows, and the path is that policy alone',
-     middle(pg) === F.title[idAt(n1)] && menuValue(pg) === idAt(n1) && sameList(pathText(pg), [F.title[idAt(n1)]]), `${middle(pg)} | ${pathText(pg)}`);
-  stub([n1, n2]); press(pg, pg.d.getElementById('polLinksRandom'));
-  ok('and Randomize never picks the policy that is already in the middle: when the number would, it draws again', middle(pg) === F.title[idAt(n2)], `${middle(pg)}`);
-  walk(2); while (middle(pg) === F.title[start]) walk(1);
-  const awayFromStart = middle(pg) !== F.title[start] && pathText(pg).length > 1;
-  press(pg, pg.d.getElementById('polLinksRefresh'));
-  ok('Refresh takes the view back to where it opens, the policy with the most links, with a new path', awayFromStart && middle(pg) === F.title[start] && menuValue(pg) === start && sameList(pathText(pg), [F.title[start]]), `${middle(pg)} | ${pathText(pg)}`);
-  const histBefore = pg.w.history.length;
-  press(pg, pg.d.getElementById('polLinksRefresh'));
-  ok('and Refresh does nothing when the view is already there with no path behind it: no step is added', pg.w.history.length === histBefore && sameList(pathText(pg), [F.title[start]]), `${pg.w.history.length - histBefore} steps`);
-  ok('nothing logs an error through all of it', pg.errors.length === 0, pg.errors.join(' | '));
 }
 
-/* ── Landscape: the type matches across the three views (Links, Compare, All) ─────────────────────────────────────────────────
+/* ── Landscape: the Map view ──────────────────────────────────────────────────────────────────────────────────
+   2026-12-16, the owner: "set up another view called map that shows how all policies are linked together". Built one policy at a time, the layout she picked after sketches of a grid, a circle, a network and
+   four boxes joined by lines: a row of the areas, the chosen area's policies as a list, and the chosen policy's links as two plain lists, a linked policy's name moving the view to it and a Compare button
+   beside it opening the pair. 31-policy-linkmap.js reads the links through polCmpIndex, as Compare does; #map is its address; the switch is Map, Compare, All and opens on All. */
+{
+  const pg = load('index.html', '#map');
+  const hid = (p, id) => (p.d.getElementById(id) || { style: { display: 'none' } }).style.display === 'none';
+  const q = (p, sel) => [...p.d.querySelectorAll('#polMapArea ' + sel)];
+  ok('#map opens the Landscape on its Map view: the Map button is pressed, the map is showing, Compare and All are not, the address stays #map and nothing threw',
+     pg.d.body.className.includes('policy-view') && pg.d.getElementById('polSubviewMap').getAttribute('aria-pressed') === 'true' && !hid(pg, 'polMapArea') && hid(pg, 'polCompareArea') && hid(pg, 'polCatRows') && pg.w.location.hash === '#map' && pg.errors.length === 0,
+     `${pg.w.location.hash} | ${pg.errors.join(' | ')}`);
+  const truth = JSON.parse(pg.w.eval(`(() => {
+    const ids = new Set(POLICY_DATA.map(p => p.id)), area = {}; POLICY_DATA.forEach(p => { area[p.id] = CATEGORY_MERGE_MAP[p.category]; });
+    const links = {}; POLICY_DATA.forEach(p => { links[p.id] = { p: new Set(), r: new Set() }; });
+    POLICY_DATA.forEach(p => [['pairsWith', 'p'], ['competesWith', 'r']].forEach(([f, k]) => (p[f] || []).forEach(l => { if (!ids.has(l.id) || l.id === p.id) return; links[p.id][k].add(l.id); links[l.id][k].add(p.id); })));
+    const out = {}; Object.keys(links).forEach(id => { out[id] = { p: [...links[id].p], r: [...links[id].r], area: area[id] }; });
+    return JSON.stringify(out);
+  })()`));
+  const title = id => JSON.parse(pg.w.eval(`JSON.stringify(POLICY_DATA.find(p => p.id === ${JSON.stringify(id)}).title)`));
+  const areaBtns = [...pg.d.querySelectorAll('#polMapSlot .pol-map-areabtn')];
+  ok('the row of areas is on the switch\'s row, in line with Map, Compare and All: it is in the slot inside the same bar, shown on Map, and not in the map\'s own area',
+     !!pg.d.getElementById('polMapSlot') && pg.d.getElementById('polMapSlot').parentElement === pg.d.getElementById('polSubviewMap').closest('.pol-subview-bar') && !pg.d.getElementById('polMapSlot').hidden && !q(pg, '.pol-map-areabtn').length, '');
+  ok('the map opens with the first area and its first policy chosen, so it is never empty: four area buttons, one pressed, that area\'s policies listed, one of them pressed',
+     areaBtns.length === 4 && areaBtns.filter(b => b.getAttribute('aria-pressed') === 'true').length === 1 && areaBtns[0].getAttribute('aria-pressed') === 'true' && q(pg, '.pol-map-pol').length > 0 && q(pg, '.pol-map-pol[aria-pressed="true"]').length === 1,
+     `${areaBtns.length} areas, ${q(pg, '.pol-map-pol').length} policies`);
+  const policiesIn = id => Object.keys(truth).filter(k => truth[k].area === id).length;
+  ok('the list holds each policy of the chosen area once', q(pg, '.pol-map-pol').length === policiesIn(areaBtns[0].dataset.area), `${q(pg, '.pol-map-pol').length} / ${policiesIn(areaBtns[0].dataset.area)}`);
+  const shown = () => { const id = q(pg, '.pol-map-pol[aria-pressed="true"]')[0].dataset.id, subs = q(pg, '.pol-map-sub'); const lists = q(pg, '.pol-map-panel ul.pol-map-links, .pol-map-panel .pol-map-none');
+    return { id, title: q(pg, '.pol-map-title')[0].textContent, w: q(pg, '.pol-map-panel .pol-map-sub')[0].nextElementSibling.querySelectorAll('.pol-map-go').length, r: q(pg, '.pol-map-panel .pol-map-sub')[1].nextElementSibling.querySelectorAll('.pol-map-go').length, subs: subs.map(s => s.textContent) }; };
+  let s0 = shown();
+  ok('the panel shows the chosen policy and its links as the cards record them: its title, then "Works well with" and "Competes with", each as many names as the data has',
+     s0.title === title(s0.id) && s0.subs.join() === 'Works well with,Competes with' && s0.w === truth[s0.id].p.length && s0.r === truth[s0.id].r.length, JSON.stringify([s0, truth[s0.id].p.length, truth[s0.id].r.length]));
+  const all = q(pg, '.pol-map-pol').map(b => b.dataset.id);
+  const bigger = q(pg, '.pol-map-pol').find(b => truth[b.dataset.id].p.length + truth[b.dataset.id].r.length > 0 && b.dataset.id !== s0.id) || q(pg, '.pol-map-pol')[1];
+  bigger.click();
+  const s1 = shown();
+  ok('choosing another policy in the list shows its links, and the list is not redrawn (the button stays the one clicked, so the keyboard focus stays)', s1.id === bigger.dataset.id && s1.w === truth[s1.id].p.length && s1.r === truth[s1.id].r.length && q(pg, '.pol-map-pol').includes(bigger), JSON.stringify(s1));
+  areaBtns[1].click();
+  ok('choosing another area lists its policies and shows the first of them, and presses that area\'s button',
+     q(pg, '.pol-map-pol').length === policiesIn(areaBtns[1].dataset.area) && areaBtns[1].getAttribute('aria-pressed') === 'true' && areaBtns[0].getAttribute('aria-pressed') === 'false' && shown().id === q(pg, '.pol-map-pol')[0].dataset.id,
+     `${q(pg, '.pol-map-pol').length} / ${policiesIn(areaBtns[1].dataset.area)}`);
+  // follow a link into another area, if the data has one
+  const from = Object.keys(truth).find(id => [...truth[id].p, ...truth[id].r].some(o => truth[o].area !== truth[id].area));
+  const target = [...truth[from].p, ...truth[from].r].find(o => truth[o].area !== truth[from].area);
+  areaBtns.find(b => b.dataset.area === truth[from].area).click();
+  q(pg, '.pol-map-pol').find(b => b.dataset.id === from).click();
+  const goBtn = q(pg, '.pol-map-go').find(b => b.dataset.id === target);
+  ok('a link to a policy in another area names that area beside it', !!goBtn && goBtn.parentElement.querySelector('.pol-map-in') && goBtn.parentElement.querySelector('.pol-map-in').textContent.length > 0, target);
+  goBtn.click();
+  ok('choosing a linked policy moves the map to it, into its own area if it is in another: the title is its, its area is the one pressed, and the heading has the focus',
+     shown().id === target && pg.d.querySelector('#polMapSlot .pol-map-areabtn[aria-pressed="true"]').dataset.area === truth[target].area && pg.d.activeElement === q(pg, '.pol-map-title')[0], `${shown().id} / ${target}`);
+  ok('a policy\'s card opens from the panel', (q(pg, '.pol-map-open')[0].click(), pg.d.getElementById('polModal').classList.contains('open')) && pg.errors.length === 0, pg.errors.join(' | '));
+  pg.w.eval(`document.getElementById('polModal').classList.remove('open'); document.body.classList.remove('pol-modal-open'); document.body.style.overflow = ''`);
+  const whyCase = JSON.parse(pg.w.eval(`(() => { const ids = new Set(POLICY_DATA.map(p => p.id)); for (const p of POLICY_DATA) for (const l of (p.pairsWith || [])) if (ids.has(l.id) && l.id !== p.id && l.why) return JSON.stringify({ id: p.id, area: CATEGORY_MERGE_MAP[p.category], why: l.why, kind: 'pair' }); return 'null'; })()`));
+  if (whyCase) {
+    pg.d.querySelectorAll('#polMapSlot .pol-map-areabtn').forEach(b => { if (b.dataset.area === whyCase.area) b.click(); });
+    q(pg, '.pol-map-pol').find(b => b.dataset.id === whyCase.id).click();
+    ok('under a link the authors\' reason for the pair is shown, exactly as the card wrote it and as plain text (the same blurb Compare shows under the two policies)',
+       q(pg, '.pol-map-why').some(e => e.textContent === whyCase.why) && !q(pg, '.pol-map-why').some(e => e.children.length), q(pg, '.pol-map-why').length + ' reasons');
+  }
+  const vc = q(pg, '.pol-map-card')[0], vcId = vc.dataset.id;
+  vc.click();
+  ok('the View card button beside a link opens that linked policy\'s card (not Compare): the dialog is open on its title, the Map is still the view behind it, and nothing threw',
+     pg.d.getElementById('polModal').classList.contains('open') && pg.d.getElementById('polModalTitle').textContent === title(vcId) && !hid(pg, 'polMapArea') && hid(pg, 'polCompareArea') && !q(pg, '.pol-map-cmp').length && pg.errors.length === 0,
+     `${pg.d.getElementById('polModalTitle').textContent} | ${pg.errors.join(' | ')}`);
+  pg.w.eval(`document.getElementById('polModal').classList.remove('open'); document.body.classList.remove('pol-modal-open'); document.body.style.overflow = ''`);
+  pg.w.eval(`history.replaceState(null, '', '#map')`);
+  const keptId = shown().id;
+  pg.d.getElementById('polSubviewCompare').click();
+  pg.d.getElementById('polSubviewMap').click();
+  ok('the Map button brings the map back from Compare at #map, with the masthead\'s own blurb, on the policy that was chosen',
+     !hid(pg, 'polMapArea') && pg.w.location.hash === '#map' && /how the policies are linked/i.test(pg.d.getElementById('headerTabDescText').textContent) && shown().id === keptId,
+     `${pg.w.location.hash} | ${pg.d.getElementById('headerTabDescText').textContent.slice(0, 40)}`);
+  const extra = load('index.html', '#map/anything');
+  ok('anything after #map/ is ignored: the Map opens and the address is #map', extra.d.getElementById('polSubviewMap').getAttribute('aria-pressed') === 'true' && extra.w.location.hash === '#map' && extra.errors.length === 0, extra.w.location.hash);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'js', '31-policy-linkmap.js'), 'utf8');
+  ok('the map script has no em-dash and reaches for no outside address', !/—/.test(src) && !/https?:\/\//.test(src));
+}
+
+/* ── Landscape: the type matches across the two views (Compare, All) ─────────────────────────────────────────────────
    The owner, 2026-11-24: "match the typography across all those views". Where the same thing appears in more than one view it is set in the same style. jsdom cannot resolve a stylesheet, so this reads the rules
    themselves (comments out) and compares the declarations of the selectors that stand for the same role, so that a change made to one and not to the others fails here. The sizes were also measured in a real browser,
-   view by view, on the day: the Links view's column headings were 12px labels where Compare sets the same words in the dialog's 15.5px label, and the policy in the middle was 15.5px where Compare and the All view
-   set a policy or an area as the subject in 20px. */
+   view by view, on the day. A third view, Links, was compared too until it was removed on 2026-12-15 (docs/adr/0012-links-view-removed.md); its roles went with it. */
 {
   const fs = require('fs'), path = require('path');
   const css = ['policy.css', 'cards.css', 'modals.css'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
@@ -1523,21 +1443,19 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   };
   const TILE = ['font-size', 'font-weight', 'line-height'], NAME = ['font-family', 'font-size', 'font-weight', 'letter-spacing', 'line-height'];
   const roles = [
-    ['a policy\'s title in a tile: the All view\'s tile, a Compare sample, a Links neighbour', '.pol-cat-card-title', ['.pol-cmp-sample-title', '.pol-links-tile-title'], TILE],
-    ['the policy that is the subject: an area\'s title in the All view, a policy\'s name over Compare\'s comparison, the policy in the middle of Links', '.pol-cat-row-title', ['.pol-cmp-name', '.pol-links-name'], NAME],
-    ['the authors\' reasons: Compare\'s samples and the Links list', '.pol-cmp-sample-why', ['.pol-links-text'], ['font-size', 'line-height', 'color']],
-    ['the area under a title: Compare\'s name boxes and head cells, a Links neighbour', '.pol-cmp-areaname', ['.pol-cmp-area', '.pol-links-tile-area'], ['font-size', 'color']],
-    ['a line of notes with nothing in it: Compare\'s "No recorded partners" and the Links empty column', '.pol-cmp-none', ['.pol-links-none'], ['font-size', 'color']],
+    ['a policy\'s title in a tile: the All view\'s tile and a Compare sample', '.pol-cat-card-title', ['.pol-cmp-sample-title'], TILE],
+    ['the policy that is the subject: an area\'s title in the All view and a policy\'s name over Compare\'s comparison', '.pol-cat-row-title', ['.pol-cmp-name'], NAME],
+    ['the area under a title: Compare\'s name boxes and head cells', '.pol-cmp-areaname', ['.pol-cmp-area'], ['font-size', 'color']],
   ];
   const wrong = [];
   roles.forEach(([what, base, others, props]) => others.forEach(o => props.forEach(p => { const a = declsOf(base)[p], b = declsOf(o)[p]; if (a === undefined || b === undefined || a !== b) wrong.push(`${what}: ${p} is ${a} on ${base} and ${b} on ${o}`); })));
-  ok('the type matches across the three views: the same role has the same family, size, weight, spacing, line height and colour wherever it appears (a title in a tile, the policy that is the subject, the authors\' reasons, the area under a title, a line of notes)',
+  ok('the type matches across the two views: the same role has the same family, size, weight, spacing, line height and colour wherever it appears (a title in a tile, the policy that is the subject, the area under a title)',
      wrong.length === 0, wrong.slice(0, 4).join(' | '));
 }
 
 /* ── Landscape: the cards the Sheet's policy map tab archives are left out ──────────────────────────────────────────────────────
    data/policy-map.js (generated by tools/policy_map.py from the tab; docs/policy-doc-sync.md) lists the ids of the archived cards, and the page
-   takes them out of POLICY_DATA before anything reads it, so the Landscape, its counts, the Links view and the dialogs all leave them out. These
+   takes them out of POLICY_DATA before anything reads it, so the Landscape, its counts, the Compare view and the dialogs all leave them out. These
    checks lay a POLICY_MAP of their own over the shipped file, so they hold whichever cards the tab archives. */
 {
   const fs = require('fs'), path = require('path');
@@ -1550,7 +1468,7 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   const idsOf = pg => JSON.parse(pg.w.eval('JSON.stringify(POLICY_DATA.map(p => p.id))'));
   const shown = pg => pg.d.querySelectorAll('#policyArea .pol-cat-card').length;
   const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const open = pg => { const b = [...pg.d.querySelectorAll('.pol-subview-btn')].find(x => /^links/i.test(x.textContent.trim())); b.dispatchEvent(new pg.w.MouseEvent('click', { bubbles: true })); return pg; };
+  const open = pg => { click(pg.w, pg.d, 'polSubviewCompare'); return pg; };
   const none = load('index.html', '#policy', { transform: withMap('const POLICY_MAP = { archived: [] };') });
   const every = idsOf(none);
   const real = load('index.html', '#policy');
@@ -1567,64 +1485,16 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   ok('a {{pol:}} token that names an archived card is not a data problem (the page prints its words as plain text), and one that names no card at all still is',
      toArchived.errors.length === 0 && toNothing.errors.some(e => /data validation: 1 problem/.test(e)), `archived: [${toArchived.errors.join(' | ')}]; no card: [${toNothing.errors.join(' | ')}]`);
   const syn = open(load('index.html', '#policy', { transform: withMap('const POLICY_MAP = { archived: ["min-wage-indexing", "no-such-card"] };') }));
-  const menuIds = [...syn.d.querySelectorAll('#polLinksPick option')].map(o => o.value), neighbours = [...syn.d.querySelectorAll('.pol-links-tile')].map(t => t.dataset.go);
-  ok('an archived card is not in the Links view\'s menu, a card that pointed at it has no tile for it, an id that is no card is ignored, and nothing logs an error',
+  const menuIds = [...syn.d.querySelectorAll('#polCmpA option')].map(o => o.value), neighbours = [...syn.d.querySelectorAll('.pol-cmp-sample')].map(t => t.dataset.id);
+  ok('an archived card is not in Compare\'s menus, a card that pointed at it has no sample for it, an id that is no card is ignored, and nothing logs an error',
      sameList(idsOf(syn), every.filter(id => id !== 'min-wage-indexing')) && sameList(menuIds.slice().sort(), idsOf(syn).slice().sort()) && !neighbours.includes('min-wage-indexing') && neighbours.every(id => menuIds.includes(id)) && syn.errors.length === 0,
-     `${menuIds.length} in the menu (${every.length - 1} expected), ${neighbours.length} neighbours`);
+     `${menuIds.length} in the menu (${every.length - 1} expected), ${neighbours.length} samples`);
   const missing = load('index.html', '#policy', { transform: withMap('') });
   ok('with no policy map file the page shows every card', sameList(idsOf(missing), every) && missing.errors.length === 0, `${idsOf(missing).length} of ${every.length}`);
 }
 
-/* ── Landscape: the Links view shows a link whichever card wrote it ──────────────────────────────────────────────────────────
-   Its neighbours come from each card's pairsWith, read the way the Compare view reads them: a link written on one card is a link between the two, an id that is no policy (or the policy itself) is nothing,
-   and when both cards write a reason both are shown. The card's dialog stopped listing them when its "How it interacts" section was removed (2026-11-17), so the Landscape is the one place they show. Each
-   check lays a statement over the cards before the page reads them, so it holds whichever links the authors record. */
-{
-  const fs = require('fs'), path = require('path');
-  const inl = f => f.replace(/<\/script/gi, '<\\/script');
-  const shippedMap = inl(fs.readFileSync(path.join(__dirname, '..', 'data', 'policy-map.js'), 'utf8'));
-  const afterMap = js => html => {
-    if (!html.includes(shippedMap)) throw new Error('data/policy-map.js is not inlined as the test expects');
-    return html.replace(shippedMap, () => shippedMap + '\n' + inl(js));
-  };
-  const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const open = pg => { click(pg.w, pg.d, 'polSubviewLinks'); return pg; };
-  const all = (pg, s) => [...pg.d.querySelectorAll(s)];
-  const pick = (pg, id) => { const m = pg.d.getElementById('polLinksPick'); m.value = id; m.dispatchEvent(new pg.w.Event('change', { bubbles: true })); };
-  const goIds = (pg, s) => all(pg, s).map(t => t.dataset.go);
-  const reasonOf = (pg, id) => { const r = all(pg, '.pol-links-row').find(x => x.querySelector('.pol-links-go').dataset.go === id); return r ? [...r.querySelectorAll('.pol-links-text')].map(p => p.textContent) : null; };
-
-  const real = open(load('index.html', '#policy'));
-  const F = linksFacts(real);
-  const linked = (a, b) => F.pair[a].includes(b) || F.riv[a].includes(b);
-  const X = F.order.find(a => F.order.some(b => b !== a && !linked(a, b))), Y = F.order.find(b => b !== X && !linked(X, b));
-  if (!X || !Y) throw new Error('the one-sided link checks need two policies with no link between them');
-  const add = (id, field, link) => `POLICY_DATA.find(p => p.id === ${JSON.stringify(id)}).${field} = (POLICY_DATA.find(p => p.id === ${JSON.stringify(id)}).${field} || []).concat([${JSON.stringify(link)}]);`;
-
-  const one = open(load('index.html', '#policy', { transform: afterMap(add(X, 'pairsWith', { id: Y, why: 'ONE-SIDED REASON' })) }));
-  pick(one, Y);
-  ok('a link written on one card only is a link between the two: the other policy lists it, and the reason is shown',
-     goIds(one, '#polLinksPartners .pol-links-tile').includes(X) && sameList(reasonOf(one, X), ['ONE-SIDED REASON']) && one.errors.length === 0, `${goIds(one, '#polLinksPartners .pol-links-tile')} | ${reasonOf(one, X)}`);
-  pick(one, X);
-  ok('and the card that wrote it lists the other, with the same reason', goIds(one, '#polLinksPartners .pol-links-tile').includes(Y) && sameList(reasonOf(one, Y), ['ONE-SIDED REASON']), `${reasonOf(one, Y)}`);
-
-  const two = open(load('index.html', '#policy', { transform: afterMap(add(X, 'pairsWith', { id: Y, why: 'REASON FROM X' }) + add(Y, 'pairsWith', { id: X, why: 'REASON FROM Y' })) }));
-  pick(two, X);
-  const fromX = reasonOf(two, Y);
-  pick(two, Y);
-  const fromY = reasonOf(two, X);
-  ok('when both cards write a reason about the same pair each is shown, the policy\'s own first, as a paragraph apiece', sameList(fromX, ['REASON FROM X', 'REASON FROM Y']) && sameList(fromY, ['REASON FROM Y', 'REASON FROM X']) && two.errors.length === 0, `${fromX} | ${fromY}`);
-  const same = open(load('index.html', '#policy', { transform: afterMap(add(X, 'pairsWith', { id: Y, why: 'THE SAME REASON' }) + add(Y, 'pairsWith', { id: X, why: 'THE SAME REASON' })) }));
-  pick(same, X);
-  ok('and when they wrote the same sentence it is shown once', sameList(reasonOf(same, Y), ['THE SAME REASON']), `${reasonOf(same, Y)}`);
-
-  const bogus = open(load('index.html', '#policy', { transform: afterMap([X, Y].map(id => add(id, 'pairsWith', { id: 'no-such-policy', why: 'x' }) + add(id, 'pairsWith', { id, why: 'itself' }) + add(id, 'competesWith', { id: 'no-such-policy', why: 'x' }) + add(id, 'competesWith', { id, why: 'itself' })).join('\n')) }));
-  const same2 = F.order.every(id => { pick(bogus, id); return sameList(goIds(bogus, '#polLinksPartners .pol-links-tile'), F.pair[id]) && sameList(goIds(bogus, '#polLinksRivals .pol-links-tile'), F.riv[id]); });
-  ok('an id that is no policy, and a policy that lists itself, draw nothing in either column, and nothing logs an error', same2 && bogus.errors.length === 0, bogus.errors.join(' | '));
-}
-
-/* ── Landscape: the All / Links / Compare switch, and the Featured label ───────────────────────────────────────────────────
-   The Landscape has three views (the owner, 2026-11-19: all policies, how the policies are related to one another, and a Compare view). A policy the owner has featured is not a
+/* ── Landscape: the Compare / All switch, and the Featured label ───────────────────────────────────────────────────
+   The Landscape has two views, all the policies and a Compare view (the owner asked on 2026-11-19 for a third, on how the policies are related to one another, the Links view; she had it removed on 2026-12-15). A policy the owner has featured is not a
    view of its own (there was a Featured view for part of that day, and the owner replaced it with this): it carries a "Featured" label on its tile in the All view, and the only
    thing that makes one is the `featured` list in data/policy-map.js, which tools/policy_map.py writes from the `featured` column of the Sheet's policy map tab (the owner, 2026-11-19:
    "whatever's labeled on the google sheet"). These checks set that list themselves, by laying a statement over the shipped file before the page reads it, so they hold whichever
@@ -1641,10 +1511,10 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const byTitle = (a, b) => a.localeCompare(b);
   const labels = pg => [...pg.d.querySelectorAll('#policyArea .pol-subview-btn')].map(b => b.textContent.trim());
-  const pressed = pg => ['polSubviewAll', 'polSubviewLinks', 'polSubviewCompare'].map(id => pg.d.getElementById(id).getAttribute('aria-pressed'));
+  const pressed = pg => ['polSubviewAll', 'polSubviewCompare'].map(id => pg.d.getElementById(id).getAttribute('aria-pressed'));
   const tiles = pg => [...pg.d.querySelectorAll('#policyArea .pol-cat-card-title')].map(t => t.textContent);
   const flagged = pg => [...pg.d.querySelectorAll('#policyArea .pol-cat-card')].filter(c => c.querySelector('.pol-cat-card-flag')).map(c => c.querySelector('.pol-cat-card-title').textContent);
-  const counts = pg => [...pg.d.querySelectorAll('#policyArea .pol-cat-row-count')].map(c => c.textContent.trim());
+  const counts = pg => [...pg.d.querySelectorAll('#policyArea .pol-cat-row')].map(r => r.querySelectorAll('.pol-cat-card').length);
   const hidden = (pg, id) => pg.d.getElementById(id).style.display === 'none';
 
   const none = load('index.html', '#policy', { transform: features([]) });
@@ -1654,8 +1524,8 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   const picks = [inArea(areas[0])[0], inArea(areas[0])[1], inArea(areas[2])[0]];   // two in the first area and one in the third
   if (!picks.every(Boolean)) throw new Error('the Featured label test needs two policies in the first area and one in the third');
 
-  ok('the Landscape has three views, Links, Compare and All in that order (the owner, 2026-11-24: "order the views like Links Compare All"), and still opens on All, the last of them, with every policy; there is no Featured view',
-     sameList(labels(none), ['Links', 'Compare', 'All']) && sameList(pressed(none), ['true', 'false', 'false']) && tiles(none).length === all.length && !none.d.getElementById('polSubviewFeatured') && none.errors.length === 0,
+  ok('the Landscape has three views, Map, Compare and All in that order (the owner, 2026-11-24: "order the views like Links Compare All", before she had Links removed; the Map was added 2026-12-16), and opens on All, the last of them, with every policy; there is no Links view and no Featured view',
+     sameList(labels(none), ['Map', 'Compare', 'All']) && sameList(pressed(none), ['true', 'false']) && none.d.getElementById('polSubviewMap').getAttribute('aria-pressed') === 'false' && tiles(none).length === all.length && !none.d.getElementById('polSubviewFeatured') && !none.d.getElementById('polSubviewLinks') && none.errors.length === 0,
      `${labels(none)} | pressed ${pressed(none)} | ${tiles(none).length} of ${all.length} policies`);
   ok('with no policy featured, no tile carries a label and the page says nothing about it', flagged(none).length === 0 && !/Featured/i.test(none.d.getElementById('policyArea').textContent), flagged(none).join());
 
@@ -1682,11 +1552,15 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   featuredTile.dispatchEvent(new pg.w.MouseEvent('click', { bubbles: true }));
   ok('clicking a featured tile opens its policy, titled as the policy and not as the label', picks.map(p => p.title).includes(pg.d.getElementById('polModalTitle').textContent) && pg.d.getElementById('polModalTitle').textContent === featuredTile.querySelector('.pol-cat-card-title').textContent, pg.d.getElementById('polModalTitle').textContent);
 
-  click(pg.w, pg.d, 'polSubviewLinks');
-  ok('Links hides the rows and shows its view, with every policy in the menu', hidden(pg, 'polCatRows') && !hidden(pg, 'polLinksArea') && pg.d.querySelectorAll('#polLinksPick option').length === all.length && sameList(pressed(pg), ['false', 'true', 'false']),
-     `${pg.d.querySelectorAll('#polLinksPick option').length} policies in the menu, pressed ${pressed(pg)}`);
+  const bar = pg.d.querySelector('#policyArea .pol-subview-bar'), cmpSlot = pg.d.getElementById('polCmpSlot');
+  click(pg.w, pg.d, 'polSubviewCompare');
+  ok('Compare hides the rows and shows its view, with every policy in both menus', hidden(pg, 'polCatRows') && !hidden(pg, 'polCompareArea') && ['A', 'B'].every(w => pg.d.querySelectorAll(`#polCmp${w} option`).length === all.length) && sameList(pressed(pg), ['false', 'true']),
+     `${pg.d.querySelectorAll('#polCmpA option').length} policies in the menu, pressed ${pressed(pg)}`);
+  const onCompare = [bar.classList.contains('is-pinned'), cmpSlot.hidden];
   click(pg.w, pg.d, 'polSubviewAll');
-  ok('coming back to All shows the rows again with the same labels, and hides the Links view', !hidden(pg, 'polCatRows') && hidden(pg, 'polLinksArea') && sameList(flagged(pg).slice().sort(byTitle), picks.map(p => p.title).sort(byTitle)) && sameList(pressed(pg), ['true', 'false', 'false']), flagged(pg).join());
+  ok('coming back to All shows the rows again with the same labels, and hides the Compare view', !hidden(pg, 'polCatRows') && hidden(pg, 'polCompareArea') && sameList(flagged(pg).slice().sort(byTitle), picks.map(p => p.title).sort(byTitle)) && sameList(pressed(pg), ['true', 'false']), flagged(pg).join());
+  ok('the row with the switch is marked pinned (it sticks under the top of a wide window, policy.css) and shows Compare\'s menus and pills only while Compare is showing: neither on All',
+     sameList(onCompare, [true, false]) && !bar.classList.contains('is-pinned') && cmpSlot.hidden, `on Compare: pinned ${onCompare[0]}, slot hidden ${onCompare[1]}; on All: pinned ${bar.classList.contains('is-pinned')}, slot hidden ${cmpSlot.hidden}`);
 
   const real = load('index.html', '#policy');
   const listed = JSON.parse(real.w.eval('JSON.stringify(POLICY_MAP.featured)'));
@@ -1698,291 +1572,9 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
      sameList(flagged(real).slice().sort(byTitle), listed.filter(id => id in titleOf).map(id => titleOf[id]).sort(byTitle)) && real.errors.length === 0, `${listed.length} listed, ${flagged(real).length} labelled, own flags: ${ownFlags}`);
 }
 
-/* ── Landscape: the Links view puts the policies that compete with a policy on the right, dashed ─────────────────────────────
-   Each card's competesWith (a substitute or alternative approach: a job guarantee against a shorter workweek) is shown in the right column, as a tile with a dashed outline, a dashed line to the policy in the middle
-   and a row with a dashed rule in the list of reasons: the same kind of mark three times, so what competes is told apart from what works well with it by shape and not by colour alone. */
-{
-  const fs = require('fs'), path = require('path');
-  const inl = f => f.replace(/<\/script/gi, '<\\/script');
-  const shippedMap = inl(fs.readFileSync(path.join(__dirname, '..', 'data', 'policy-map.js'), 'utf8'));
-  const afterMap = js => html => {
-    if (!html.includes(shippedMap)) throw new Error('data/policy-map.js is not inlined as the test expects');
-    return html.replace(shippedMap, () => shippedMap + '\n' + inl(js));
-  };
-  const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const open = pg => { click(pg.w, pg.d, 'polSubviewLinks'); return pg; };
-  const all = (pg, s) => [...pg.d.querySelectorAll(s)];
-  const pick = (pg, id) => { const m = pg.d.getElementById('polLinksPick'); m.value = id; m.dispatchEvent(new pg.w.Event('change', { bubbles: true })); };
-  const goIds = (pg, s) => all(pg, s).map(t => t.dataset.go);
-
-  const real = open(load('index.html', '#policy'));
-  const F = linksFacts(real);
-  const both = F.order.filter(id => F.pair[id].some(q => F.riv[id].includes(q)));
-  ok('no two policies are authored as both pairing with and competing with each other (a neighbour would be in both columns: it should be one or the other)', both.length === 0, both.map(id => F.title[id]).join(', '));
-
-  const rivalPairs = new Set(F.order.flatMap(a => F.riv[a].map(b => [a, b].sort().join('|'))));
-  let dashed = 0, dashedRows = 0, solidInRival = 0;
-  F.order.forEach(id => { pick(real, id); dashed += all(real, '#polLinksRivals .pol-links-tile--rival').length; dashedRows += all(real, '.pol-links-row--rival').length; solidInRival += all(real, '#polLinksRivals .pol-links-tile--partner').length; });
-  ok('each pair of policies that compete is a dashed tile on the right of both of them, and a dashed row in the reasons of both',
-     rivalPairs.size > 0 && dashed === 2 * rivalPairs.size && dashedRows === 2 * rivalPairs.size && solidInRival === 0, `${dashed} dashed tiles, ${dashedRows} dashed rows for ${rivalPairs.size} pairs`);
-  // the policy to archive is a rival that no card's text points at with a {{pol:...}} reference (archiving one that is pointed at is a data mistake the validator rightly reports, which is another test's business)
-  const polText = real.w.eval('JSON.stringify(POLICY_DATA)'), unpointed = id => !polText.includes('{{pol:' + id + '|');
-  const [a, b] = [...rivalPairs].map(k => k.split('|')).map(([x, y]) => unpointed(y) ? [x, y] : unpointed(x) ? [y, x] : null).find(Boolean);
-  pick(real, a);
-  const stage = real.d.getElementById('polLinksStage');
-  Object.defineProperty(stage, 'clientWidth', { configurable: true, get: () => 900 });
-  real.w.dispatchEvent(new real.w.Event('resize'));
-  ok('the line from the policy in the middle to a rival is dashed, and one to a partner is not', all(real, '.pol-links-line--rival').length === F.riv[a].length && all(real, '.pol-links-line--partner').length === F.pair[a].length, `${all(real, '.pol-links-line--rival').length} dashed for ${F.riv[a].length}`);
-
-  const gone = b;
-  const arch = open(load('index.html', '#policy', { transform: afterMap(`POLICY_MAP.archived.push(${JSON.stringify(gone)});`) }));
-  pick(arch, a);
-  ok('a rival that is archived is in neither column, nor the menu, nor the reasons, and nothing logs an error',
-     !goIds(arch, '.pol-links-tile').includes(gone) && !goIds(arch, '.pol-links-go').includes(gone) && !all(arch, '#polLinksPick option').some(o => o.value === gone) && sameList(goIds(arch, '#polLinksRivals .pol-links-tile'), F.riv[a].filter(q => q !== gone)) && arch.errors.length === 0, `${goIds(arch, '#polLinksRivals .pol-links-tile')}`);
-
-  const bare = open(load('index.html', '#policy', { transform: afterMap('POLICY_DATA.forEach(p => { p.competesWith = []; });') }));
-  let noneSaid = 0, anyDashed = 0;
-  const said1 = (pg, sel) => (pg.d.querySelector(sel) || {}).textContent;
-  F.order.forEach(id => { pick(bare, id); anyDashed += all(bare, '.pol-links-tile--rival, .pol-links-row--rival').length; if (said1(bare, '#polLinksRivals .pol-links-none') === 'No recorded competing policies.') noneSaid++; });
-  ok('with no rival policies recorded the right column says so for every policy, nothing is dashed, and nothing logs an error', noneSaid === F.order.length && anyDashed === 0 && bare.errors.length === 0, `${noneSaid} of ${F.order.length} say so, ${anyDashed} dashed`);
-
-  // Where the view opens counts rivals as links too: give one policy (not the one it opens on) a rival in every other policy, and it has the most.
-  const start0 = linksStart(F), many = F.order.find(id => id !== start0), others = F.order.filter(id => id !== many);
-  const rivalrous = open(load('index.html', '#policy', { transform: afterMap(`(() => { const z = POLICY_DATA.find(p => p.id === ${JSON.stringify(many)}); z.competesWith = (z.competesWith || []).concat(${JSON.stringify(others.map(id => ({ id, why: 'a rival' })))}); })();`) }));
-  ok('the view opens on the policy with the most links, rivals counted as links too',
-     many !== start0 && rivalrous.d.querySelector('.pol-links-name').textContent === F.title[many] && rivalrous.errors.length === 0, `${rivalrous.d.querySelector('.pol-links-name').textContent} (wanted ${F.title[many]}, not ${F.title[start0]})`);
-
-  const none = open(load('index.html', '#policy', { transform: afterMap('POLICY_DATA.forEach(p => { p.pairsWith = []; p.competesWith = []; });') }));
-  const byTitle = F.order.slice().sort((x, y) => F.title[x].localeCompare(F.title[y]))[0];
-  let said = 0;
-  F.order.forEach(id => { pick(none, id); if (said1(none, '#polLinksPartners .pol-links-none') === 'No recorded partners.' && said1(none, '#polLinksRivals .pol-links-none') === 'No recorded competing policies.' && none.d.getElementById('polLinksWhy').textContent.trim() === 'No links are recorded for this policy.') said++; });
-  const fresh = open(load('index.html', '#policy', { transform: afterMap('POLICY_DATA.forEach(p => { p.pairsWith = []; p.competesWith = []; });') }));
-  ok('with no links recorded at all every policy says so in both columns and under them, the view opens on the first policy by title, and nothing logs an error',
-     said === F.order.length && fresh.d.querySelector('.pol-links-name').textContent === F.title[byTitle] && none.errors.length === 0 && fresh.errors.length === 0, `${said} of ${F.order.length}; opens on ${fresh.d.querySelector('.pol-links-name').textContent} (wanted ${F.title[byTitle]})`);
-}
-
-/* ── Landscape: each policy in the Links view has an address, and the browser's Back and Forward walk the path ────────────────────────
-   2026-11-24, the owner's "Yes, add it", as Compare has: the policy in the middle is the address (#links/<policy-id>), a link opens Links on it (40-router.js), and each move the reader makes (a neighbour, a name in the
-   list, a step of the path, the menu, Randomize, Refresh) adds ONE step to the browser's history, which remembers the whole path in history.state, so Back and Forward bring the path back with the policy. A Copy link
-   pill copies the address. The rest of the site still only rewrites the address: the switch under the masthead, the tabs and the policy dialog. The checks that wait for the browser (a Back finishes a moment after it is
-   made) are in one async function, which the last async block at the end of the file runs in order after the others. docs/adr/0009-links-policy-addresses.md */
-{
-  const fs = require('fs'), path = require('path');
-  const inl = f => f.replace(/<\/script/gi, '<\\/script');
-  const shippedMap = inl(fs.readFileSync(path.join(__dirname, '..', 'data', 'policy-map.js'), 'utf8'));
-  const afterMap = js => html => {
-    if (!html.includes(shippedMap)) throw new Error('data/policy-map.js is not inlined as the test expects');
-    return html.replace(shippedMap, () => shippedMap + '\n' + inl(js));
-  };
-  const sameList = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  linksAddressTests = async () => {
-    const baseline = load('index.html', '#policy'); await settle(5);
-    const F = linksFacts(baseline), start = linksStart(F), near = id => F.pair[id].concat(F.riv[id]);
-    const hashFor = id => '#links/' + id, stepsOf = x => x.w.history.length;
-    const midOf = x => (x.d.querySelector('.pol-links-name') || { textContent: '(no view)' }).textContent;
-    const menuOf = x => (x.d.getElementById('polLinksPick') || { value: '(no menu)' }).value;
-    const pathOf = x => [...x.d.querySelectorAll('#polLinksPath .kw-pill, #polLinksPath .pol-links-here')].map(e => e.textContent);
-    const tileFor = (x, id) => [...x.d.querySelectorAll('.pol-links-tile')].find(t => t.dataset.go === id);
-    const nameFor = (x, id) => [...x.d.querySelectorAll('.pol-links-go')].find(b => b.dataset.go === id);
-    const press = (x, el) => el.dispatchEvent(new x.w.MouseEvent('click', { bubbles: true }));
-    const pickIn = (x, id) => { const m = x.d.getElementById('polLinksPick'); m.value = id; m.dispatchEvent(new x.w.Event('change', { bubbles: true })); };
-    const trailOf = x => { const s = x.w.history.state; return s && s.polLinks ? s.polLinks.trail : null; };
-    const attrOf = (x, id, a) => { const e = x.d.getElementById(id); return e ? e.getAttribute(a) : '(no #' + id + ')'; };
-    const areaHidden = x => { const e = x.d.getElementById('polLinksArea'); return !e || e.style.display === 'none'; };
-    const snap = x => JSON.stringify({ mid: midOf(x), menu: menuOf(x), path: pathOf(x), hash: x.w.location.hash });
-    const idAt = x => F.order[Math.floor(x * F.order.length)];
-    // A check that cannot run (a mutation took the view away, say) fails by name instead of throwing in the section after it.
-    const section = async (what, fn) => { try { await fn(); } catch (e) { ok(`${what}: the checks could not finish (${e.message})`, false, String(e.stack || e).split('\n').slice(0, 3).join(' | ')); } };
-    // Three policies in a row, as the walking checks above find them: A, a neighbour B of it, and a neighbour C of B that is not A; and one more, for the menu.
-    const A = [start].concat(F.order).find(a => near(a).some(b => near(b).some(c => c !== a))), B = near(A).find(b => near(b).some(c => c !== A)), C = near(B).find(c => c !== A);
-    const other = F.order.find(id => id !== A && id !== B && id !== C);
-
-    await section('an address opens Links on the policy it names', async () => {
-      const X = F.order.find(id => id !== start);
-      const lk = load('index.html', hashFor(X)); await settle(10);
-      ok('an address for a policy opens the Landscape on Links with it in the middle (the Policy tab current, Links pressed, the menu and the path), adds no step to the history, and logs no error',
-         lk.d.getElementById('viewPolicy').getAttribute('aria-selected') === 'true' && attrOf(lk, 'polSubviewLinks', 'aria-pressed') === 'true' && !areaHidden(lk) && midOf(lk) === F.title[X] && menuOf(lk) === X && sameList(pathOf(lk), [F.title[X]]) &&
-         lk.w.location.hash === hashFor(X) && stepsOf(lk) === 1 && lk.errors.length === 0, `${lk.w.location.hash} ${midOf(lk)} ${pathOf(lk)} steps ${stepsOf(lk)} ${lk.errors[0] || ''}`);
-      const bare0 = load('index.html', '#links'); await settle(10);
-      ok('#links opens Links on the policy it opens with (the one with the most links), and the address is rewritten to name it, with no step added',
-         midOf(bare0) === F.title[start] && bare0.w.location.hash === hashFor(start) && stepsOf(bare0) === 1 && bare0.errors.length === 0, `${bare0.w.location.hash} ${midOf(bare0)}`);
-    });
-
-    await section('an address that does not name a policy on the page', async () => {
-      // (a policy whose text comes from a Google Doc is not the one to archive here: the page's data check reports synced text for a card that is gone, which is a different check)
-      const synced = JSON.parse(baseline.w.eval('JSON.stringify(Object.keys(POLICY_TEXT))')), goneId = F.order.find(i => i !== start && !synced.includes(i));
-      const inj = encodeURIComponent('<img src=x onerror=alert(1)>'), inj2 = encodeURIComponent('"]\'[x');
-      const badLinks = [
-        ['an id that is no policy', '#links/zz-no-such-policy'],
-        ['an id in capitals', '#links/' + start.toUpperCase()],
-        ['markup where the id goes', '#links/' + inj],
-        ['quotes where the id goes', '#links/' + inj2],
-        ['a policy the Sheet has archived', hashFor(goneId), afterMap(`POLICY_MAP.archived.push(${JSON.stringify(goneId)});`)],
-      ];
-      const badOut = [];
-      for (const [what, h, transform] of badLinks) {
-        const x = load('index.html', h, transform ? { transform } : undefined); await settle(10);
-        const there = linksFacts(x), want = transform ? linksStart(there) : start;   // archiving a policy can change which one has the most links
-        badOut.push([what, midOf(x) === there.title[want], x.w.location.hash === hashFor(want), stepsOf(x) === 1, x.errors.length === 0, !x.d.querySelector('img[src="x"]')]);
-      }
-      ok('an address that does not name a policy on the page (an id that is no policy, capitals, markup, quotes, a policy the Sheet has archived) opens Links on its first policy, the address is rewritten to say so, no step is added, nothing from the address reaches the page, and nothing logs an error',
-         badOut.length === 5 && badOut.every(r => r.slice(1).every(Boolean)), badOut.filter(r => !r.slice(1).every(Boolean)).map(r => JSON.stringify(r)).join(' | '));
-      const extra = load('index.html', hashFor(A) + '/extra/parts'); await settle(10);
-      ok('parts after the id are dropped from the address', midOf(extra) === F.title[A] && extra.w.location.hash === hashFor(A) && extra.errors.length === 0, `${extra.w.location.hash}`);
-    });
-
-    await section('a move adds one step, however it is made', async () => {
-      const st = load('index.html', hashFor(A)); await settle(10);
-      const rows = [], st0 = stepsOf(st);
-      const rnd = vals => { const q = vals.slice(); st.w.Math.random = () => q.length ? q.shift() : 0.5; };
-      const doStep = (what, fn) => {
-        const n = stepsOf(st); fn();
-        const now = menuOf(st), tr = trailOf(st);
-        rows.push([what, stepsOf(st) - n === 1, st.w.location.hash === hashFor(now), !!tr && tr[tr.length - 1] === now, !!tr && sameList(tr.slice(-5).map(id => F.title[id]), pathOf(st))]);
-      };
-      doStep('a neighbour', () => press(st, tileFor(st, B)));
-      doStep('a name in the list', () => press(st, nameFor(st, C)));
-      doStep('an earlier step of the path', () => press(st, st.d.querySelector('#polLinksPath [data-step="0"]')));
-      doStep('the menu', () => pickIn(st, other));
-      const aim = [0.2, 0.4, 0.6, 0.8].find(x => idAt(x) !== other && idAt(x) !== start);
-      doStep('Randomize', () => { rnd([aim]); press(st, st.d.getElementById('polLinksRandom')); });
-      doStep('Refresh', () => press(st, st.d.getElementById('polLinksRefresh')));
-      const sameBefore = [stepsOf(st), st.w.location.hash];
-      press(st, st.d.getElementById('polLinksRefresh'));
-      ok('every move adds exactly one step to the history, at the policy\'s address, and the step remembers the path: a neighbour, a name in the list, an earlier step of the path, the menu, Randomize, and Refresh; Refresh on the policy the view opens on, with no path behind it, adds nothing',
-         rows.length === 6 && rows.every(r => r.slice(1).every(Boolean)) && sameList([stepsOf(st), st.w.location.hash], sameBefore) && stepsOf(st) === st0 + 6 && st.errors.length === 0, JSON.stringify(rows.filter(r => !r.slice(1).every(Boolean))) + ` steps ${st0} -> ${stepsOf(st)}`);
-      const keptSteps = stepsOf(st), keptPath = pathOf(st), keptMid = midOf(st);
-      click(st.w, st.d, 'viewCards'); const awayHash = st.w.location.hash;
-      click(st.w, st.d, 'viewPolicy');
-      ok('leaving the tab and coming back keeps the policy, its path and its address, and adds no step: Papers is #papers, and the Policy tab is Links on the same policy again',
-         awayHash === '#papers' && st.w.location.hash === hashFor(menuOf(st)) && midOf(st) === keptMid && sameList(pathOf(st), keptPath) && stepsOf(st) === keptSteps && st.errors.length === 0, `${awayHash} ${st.w.location.hash} steps ${keptSteps}/${stepsOf(st)}`);
-    });
-
-    await section('Back and Forward walk the path', async () => {
-      const bf = load('index.html', hashFor(A)); await settle(10);
-      const bf0 = stepsOf(bf), seen = [snap(bf)];
-      press(bf, tileFor(bf, B)); seen.push(snap(bf));
-      press(bf, nameFor(bf, C)); seen.push(snap(bf));
-      pickIn(bf, other); seen.push(snap(bf));
-      const bfSteps = stepsOf(bf), walked = [];
-      for (let i = seen.length - 2; i >= 0; i--) { bf.w.history.back(); await settle(3); walked.push(['back', snap(bf) === seen[i], stepsOf(bf) === bfSteps]); }
-      for (let i = 1; i < seen.length; i++) { bf.w.history.forward(); await settle(3); walked.push(['forward', snap(bf) === seen[i], stepsOf(bf) === bfSteps]); }
-      ok('the browser\'s Back and Forward walk the path: each policy is drawn in full again with the path that led to it (the middle, the menu, the path and the address), and neither adds a step',
-         seen.length === 4 && bfSteps === bf0 + 3 && walked.length === 6 && walked.every(r => r[1] && r[2]) && bf.errors.length === 0, JSON.stringify(walked) + ` ${bf0}/${bfSteps}`);
-    });
-
-    await section('the Back pill walks back through the policies', async () => {
-      const bk = load('index.html', hashFor(A)); await settle(10);
-      const backBtn = bk.d.getElementById('polLinksBack'), startsOff = backBtn.disabled;
-      press(bk, tileFor(bk, B)); const onAfter = !backBtn.disabled, tip = backBtn.title, atB = midOf(bk);
-      press(bk, nameFor(bk, C)); const atC = midOf(bk);
-      pickIn(bk, other); const atOther = midOf(bk);
-      const aimBack = [0.2, 0.4, 0.6, 0.8].find(x => idAt(x) !== other), qb = [aimBack]; bk.w.Math.random = () => qb.length ? qb.shift() : 0.5;
-      press(bk, bk.d.getElementById('polLinksRandom')); const atRandom = midOf(bk);
-      // The pill presses the browser's Back, which finishes a moment later: wait for it, as a reader's next glance would.
-      const back = [];
-      for (let i = 0; i < 4; i++) { backBtn.click(); await settle(3); back.push(midOf(bk)); }
-      ok('Back is off until a move has been made, names the policy it goes back to, and then undoes each move in turn, whatever made it (a neighbour, a name in the list, the menu, Randomize), until it is at the first policy and off again',
-         startsOff && onAfter && tip === 'Back to ' + F.title[A] && atRandom === F.title[idAt(aimBack)] && sameList(back, [atOther, atC, atB, F.title[A]]) && backBtn.disabled && bk.errors.length === 0, JSON.stringify([startsOff, onAfter, tip, atRandom, back]));
-    });
-
-    await section("the Back pill is the browser's Back, and an address typed in", async () => {
-      const arr = load('index.html', '#about'); await settle(10);
-      arr.w.location.hash = hashFor(B); await settle(5);
-      const backBtn = () => arr.d.getElementById('polLinksBack');
-      const arrOff = backBtn().disabled, arr1 = stepsOf(arr);
-      press(arr, tileFor(arr, C));
-      const arrOn = !backBtn().disabled, arrTip = backBtn().title, arr2 = stepsOf(arr);
-      backBtn().click(); await settle(3);
-      ok('a page opened on a policy by an address starts with Back off, even with history behind it (the step an address makes remembers no earlier policy); after a move it is on and names the policy; pressing it is the browser\'s Back: the policy and its address come back, no step is added, and it is off again',
-         arr1 === 2 && arrOff && arrOn && arrTip === 'Back to ' + F.title[B] && arr2 === arr1 + 1 && midOf(arr) === F.title[B] && arr.w.location.hash === hashFor(B) && stepsOf(arr) === arr2 && backBtn().disabled && arr.errors.length === 0,
-         `${arr1} ${arrOff} ${arrOn} ${arrTip} ${arr2}/${stepsOf(arr)} ${arr.w.location.hash}`);
-      // leaving for another view and coming back: the pill follows the step the page is on now
-      press(arr, tileFor(arr, C));
-      const onBefore = !backBtn().disabled;
-      click(arr.w, arr.d, 'polSubviewAll'); click(arr.w, arr.d, 'polSubviewLinks');
-      ok('the Back pill still follows the step after the Landscape\'s switch has been used (the switch rewrites the address and keeps the step)', onBefore && !backBtn().disabled && backBtn().title === 'Back to ' + F.title[B] && arr.errors.length === 0, backBtn().title);
-    });
-
-    await section('the path a step remembers, and a step that cannot be trusted', async () => {
-      const rs = load('index.html', hashFor(A)); await settle(10);
-      const apply = async state => { rs.w.history.replaceState(state, '', hashFor(C)); rs.w.dispatchEvent(new rs.w.HashChangeEvent('hashchange')); await settle(3); return pathOf(rs); };
-      const good = await apply({ polLinks: { trail: [A, B, C] } });
-      const twelve = [A, B, A, B, A, B, A, B, A, B, A, C], thirteen = [B].concat(twelve);
-      const longGood = await apply({ polLinks: { trail: twelve } });
-      const bads = [];
-      for (const state of [{ polLinks: { trail: [A, B] } }, { polLinks: { trail: [A, 'zz-no-such-policy', C] } }, { polLinks: { trail: thirteen } }, { polLinks: { trail: 'abc' } }, { polLinks: {} }, null, { polCmp: { prev: [A, B] } }]) bads.push(sameList(await apply(state), [F.title[C]]));
-      ok('an address restores the path its step remembers (a reload, Back, Forward) when the path ends at that policy and every policy in it is on the page, keeping at most twelve steps; a step that remembers a path that ends elsewhere, names a policy that is not there, is too long, is not a list, or is another view\'s, starts a new path at the policy',
-         sameList(good, [A, B, C].map(id => F.title[id])) && sameList(longGood, twelve.slice(-5).map(id => F.title[id])) && bads.length === 7 && bads.every(Boolean) && rs.errors.length === 0, JSON.stringify([good, longGood, bads]));
-    });
-
-    await section('a policy dialog opened from Links', async () => {
-      const dlg = load('index.html', hashFor(A)); await settle(10);
-      press(dlg, tileFor(dlg, B));
-      const dlgSteps = stepsOf(dlg), dlgTrail = trailOf(dlg);
-      press(dlg, dlg.d.querySelector('#polLinksCard [data-open]'));
-      const whileOpen = [dlg.w.location.hash, stepsOf(dlg)];
-      dlg.d.getElementById('polModalClose').click();
-      const afterClose = [dlg.w.location.hash, stepsOf(dlg), sameList(trailOf(dlg), dlgTrail)];
-      ok('a policy dialog opened from Links is #policy/<id> while it is open and gives the policy its address back when it closes; the step is rewritten, not added, and still remembers the path',
-         whileOpen[0] === '#policy/' + B && whileOpen[1] === dlgSteps && afterClose[0] === hashFor(B) && afterClose[1] === dlgSteps && afterClose[2] && dlg.errors.length === 0, JSON.stringify([whileOpen, afterClose]));
-    });
-
-    await section('Copy link', async () => {
-      const cp = load('index.html', hashFor(A)); await settle(10);
-      const copied = [];
-      cp.w.document.execCommand = () => { const t = cp.w.document.querySelector('textarea'); copied.push(t && t.value); return true; };
-      const copyBtn = cp.d.getElementById('polLinksCopy');
-      copyBtn.click();
-      const flash = copyBtn.textContent;
-      press(cp, tileFor(cp, B));
-      copyBtn.click();
-      ok('Copy link copies the address of the policy on screen, built from the page\'s own location, says it has ("Copied"), and follows the policy when it changes',
-         sameList(copied, [`https://example.org/${hashFor(A)}`, `https://example.org/${hashFor(B)}`]) && flash === 'Copied ✓' && cp.errors.length === 0, JSON.stringify(copied));
-    });
-
-    await section('Refresh on the policy the view opens on, with a path behind it', async () => {
-      // A way out from the policy the view opens on and back to it that never steps straight back (a step straight back shortens the path, which is not what this sets up), the shortest there is, found over
-      // (policy, the one before it). Where the opening policy sits in a ring of three, as it did when this check was written, that ring; where it does not it is a longer way round (out to a ring and back, say), and which it is moves with
-      // the cards: the Sheet archived two on 2026-12-03, the view then opened on another policy, and that one is in no ring of three.
-      const loop = (() => {
-        const queue = [{ cur: start, prev: null, trail: [start] }], seen = new Set();
-        while (queue.length) {
-          const s = queue.shift();
-          for (const x of near(s.cur)) {
-            if (x === s.prev) continue;
-            const trail = s.trail.concat(x);
-            if (x === start && trail.length > 2) return trail;
-            const key = `${x}|${s.cur}`;
-            if (!seen.has(key)) { seen.add(key); queue.push({ cur: x, prev: s.cur, trail }); }
-          }
-        }
-        return null;
-      })();
-      if (!loop) throw new Error('this check needs a way out from the policy the view opens on and back to it that never steps straight back');
-      const pathBefore = loop.slice(0, -1), latest5 = ids => ids.slice(-5).map(id => F.title[id]);   // the path one step before the walk ends; the page shows the latest 5 steps of a path
-      const rf = load('index.html', hashFor(start)); await settle(10);
-      loop.slice(1).forEach(id => press(rf, tileFor(rf, id)));
-      const long = pathOf(rf).length, before = stepsOf(rf);
-      press(rf, rf.d.getElementById('polLinksRefresh'));
-      const afterRefresh = [pathOf(rf).length, stepsOf(rf), sameList(trailOf(rf), [start]), rf.w.location.hash];
-      rf.w.history.back(); await settle(3);
-      ok('Refresh, when the policy in the middle is already the one the view opens on but a path is behind it, shortens the path and rewrites the step instead of adding one (two steps with one address would make Back fire no hashchange and change nothing); Back then goes to the policy before',
-         long === latest5(loop).length && afterRefresh[0] === 1 && afterRefresh[1] === before && afterRefresh[2] && afterRefresh[3] === hashFor(start) && midOf(rf) === F.title[pathBefore[pathBefore.length - 1]] && sameList(pathOf(rf), latest5(pathBefore)) && rf.errors.length === 0, JSON.stringify([long, afterRefresh, midOf(rf), pathOf(rf)]));
-    });
-
-    await section('no switch while the cards are hidden', async () => {
-      const hideCards = html => { const m = 'let policyCardsHidden = false;'; if (!html.includes(m)) throw new Error('policyCardsHidden is no longer declared as the test expects'); return html.replace(m, 'let policyCardsHidden = true;'); };
-      const hid = load('index.html', hashFor(A), { transform: hideCards }); await settle(10);
-      ok('while the policy cards are hidden (policyCardsHidden) there is no Links view to put an address on: an address for a policy opens the tab on its notice, with no error, and the address is the tab\'s own',
-         /temporarily unavailable/.test(hid.d.getElementById('policyArea').textContent) && hid.w.location.hash === '#policy' && bodyView(hid.d) === 'policy' && hid.errors.length === 0, `${hid.w.location.hash} ${hid.errors[0] || ''}`);
-    });
-  };
-}
-
-/* ── Landscape: Copy Draft and Print, on the Links row and on the Compare row ────────────────────────────────────────────────
-   2026-11-24, the owner: 'Add "Add", "Copy Draft", and "Print" buttons', then "remove the add button" (src/js/32-policy-draft.js). What is left acts on what is on screen: on Links the policy in the middle, on Compare the two being compared, A
-   then B. Copy Draft is the dialog's own "Copy as draft" for each (so these checks compare it with what the dialog itself copies, not with a copy of its code), a rule between two; Print fills a sheet that is shown only when printing, each
+/* ── Landscape: Copy Draft and Print, on the Compare row ────────────────────────────────────────────────
+   2026-11-24, the owner: 'Add "Add", "Copy Draft", and "Print" buttons', then "remove the add button" (src/js/32-policy-draft.js). What is left acts on what is on screen: on Compare the two being compared, A
+   then B (the Links view, where they took the policy in the middle, was removed on 2026-12-15). Copy Draft is the dialog's own "Copy as draft" for each (so these checks compare it with what the dialog itself copies, not with a copy of its code), a rule between two; Print fills a sheet that is shown only when printing, each
    policy from a page of its own, in the dialog's words. jsdom has no clipboard and no print dialog: the text is caught where the page falls back to a hidden textarea, and window.print is a stand-in that notes what the page looked like when it was called. */
 {
   const fs = require('fs'), path = require('path');
@@ -2008,48 +1600,12 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   };
   const sheetSections = (pg, k) => labelled(all(pg, '#polDraftSheet .pol-draft-doc')[k]);
 
-  // ── Links: one policy ──
-  const lk = load('index.html', '#policy');
-  click(lk.w, lk.d, 'polSubviewLinks');
-  const F = linksFacts(lk), middle = () => lk.d.querySelector('.pol-links-name').textContent;
-  const lkCopied = copies(lk), lkPrinted = prints(lk), P = policies(lk);
-  const titleOf = id => P.find(p => p.id === id).title;
-  press(lk, lk.d.getElementById('polLinksCopyDraft'));
-  const here = linksStart(F), viaDialog = dialogOf(lk, titleOf(here), lkCopied);
-  ok('on Links, Copy Draft copies the policy in the middle exactly as the dialog\'s own "Copy as draft" does, and says it has ("Copied")',
-     lkCopied.length === 2 && lkCopied[0] === viaDialog.draft && /^# /.test(lkCopied[0]) && lkCopied[0].includes('# ' + titleOf(here)) && lk.d.getElementById('polLinksCopyDraft').textContent === 'Copied ✓', `${lkCopied.length} copies, first line "${(lkCopied[0] || '').split('\n')[0]}"`);
-  // a step along the links (a neighbour's tile): the path is now two steps long and the policy in the middle is the second, not the one the path began with
-  const firstTile = lk.d.querySelector('.pol-links-tile'), stepTo = firstTile ? firstTile.dataset.go : null, nA = lkCopied.length;
-  if (firstTile) press(lk, firstTile);
-  press(lk, lk.d.getElementById('polLinksCopyDraft'));
-  ok('after a step along the links Copy Draft copies the policy now in the middle, not the one the path began with',
-     !!stepTo && stepTo !== here && lkCopied.length === nA + 1 && sameList((lkCopied[nA] || '').match(/^# .*/gm), ['# ' + titleOf(stepTo)]) && lk.d.querySelector('.pol-links-name').textContent === titleOf(stepTo), (lkCopied[nA] || '(no copy)').split('\n')[0]);
-  const other = F.order.find(id => id !== here);
-  const menu = lk.d.getElementById('polLinksPick'); menu.value = other; menu.dispatchEvent(new lk.w.Event('change', { bubbles: true }));
-  const n0 = lkCopied.length;
-  press(lk, lk.d.getElementById('polLinksCopyDraft'));
-  ok('and it follows the policy in the middle: after a move it copies the new one, and only that one (no rule, no second document)',
-     lkCopied.length === n0 + 1 && /^# /.test(lkCopied[n0]) && lkCopied[n0].startsWith('# ' + titleOf(other)) && !/\n---\n/.test(lkCopied[n0]) && (lkCopied[n0].match(/^# /gm) || []).length === 1, (lkCopied[n0] || '').split('\n')[0]);
-  press(lk, lk.d.getElementById('polLinksPrint'));
-  const dlg = dialogOf(lk, titleOf(other), lkCopied), sheet1 = sheetSections(lk, 0);
-  ok('on Links, Print fills a sheet with the policy in the middle alone, and shows it for printing: the page is marked while the print dialog is open',
-     lkPrinted.length === 1 && lkPrinted[0].docs === 1 && sameList(lkPrinted[0].titles, [titleOf(other)]) && /\bpol-draft-printing\b/.test(lkPrinted[0].cls), JSON.stringify(lkPrinted[0]));
-  ok('the sheet says what the dialog says: the same sections in the same order, the same words under each (the dialog always shows What it is and The challenge; the sheet leaves one out only when the card has no words for it)',
-     sheet1.length > 0 && sameList(sheet1, dlg.sections), `${sheet1.map(s => s[0])} against ${dlg.sections.map(s => s[0])}`);
-  const docEl = all(lk, '#polDraftSheet .pol-draft-doc')[0], areaOf = P.find(p => p.id === other).area;
-  ok('each policy on the sheet leads with its name and its area, and ends with where it is on the site (its address, built from the page\'s own location)',
-     !!docEl && docEl.querySelector('h1').textContent === titleOf(other) && (docEl.querySelector('.pol-draft-area') ? docEl.querySelector('.pol-draft-area').textContent === areaOf : !areaOf) && docEl.querySelector('.pol-draft-foot').textContent.includes(`https://example.org/#policy/${other}`), '');
-  lk.w.dispatchEvent(new lk.w.Event('afterprint'));
-  ok('when the print dialog closes the page is put back: the mark is off and the sheet is empty (so a later print of the dialog is the dialog)',
-     !/pol-draft-printing/.test(lk.d.body.className) && lk.d.getElementById('polDraftSheet').innerHTML === '', lk.d.body.className);
-  ok('there is no Add button on Links, and no count of a draft, and Copy Draft and Print are always on', !lk.d.getElementById('polLinksAdd') && !lk.d.querySelector('.pol-draft-count') && !lk.d.getElementById('polLinksCopyDraft').disabled && !lk.d.getElementById('polLinksPrint').disabled, '');
-  ok('the Links page logged no error', lk.errors.length === 0, lk.errors.join(' | '));
-
   // ── Compare: two policies ──
-  const [a, b] = [F.order[0], F.order[1]], cm = load('index.html', `#compare/${a}/${b}`);
+  const P = policies(load('index.html', '#policy')), titleOf = id => P.find(p => p.id === id).title;
+  const [a, b] = [P[0].id, P[1].id], cm = load('index.html', `#compare/${a}/${b}`);
   const cmCopied = copies(cm), cmPrinted = prints(cm);
   const cmKids = [...cm.d.getElementById('polCmpSlot').children];
-  ok('on Compare the two menus come first in the slot, as a unit, and the six pills after them (the owner, 2026-11-24: "the policy selections should be before" the buttons), as on Links',
+  ok('on Compare the two menus come first in the slot, as a unit, and the six pills after them (the owner, 2026-11-24: "the policy selections should be before" the buttons)',
      cmKids.length === 2 && cmKids[0].classList.contains('pol-subview-pick') && cmKids[1].classList.contains('pol-subview-pills') && sameList([...cmKids[1].children].map(b => b.id), ['polCmpBack', 'polCmpCopyDraft', 'polCmpCopy', 'polCmpPrint', 'polCmpRandom', 'polCmpRefresh']) &&
      sameList([...cmKids[0].querySelectorAll('select')].map(m => m.id), ['polCmpA', 'polCmpB']), cmKids.map(k => k.className).join(' | '));
   press(cm, cm.d.getElementById('polCmpCopyDraft'));
@@ -2066,24 +1622,19 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   ok('on Compare, Print fills the sheet with both policies, in the order on screen, and marks the page while the print dialog is open',
      cmPrinted.length === 1 && cmPrinted[0].docs === 2 && sameList(cmPrinted[0].titles, [titleOf(b), titleOf(a)]) && /\bpol-draft-printing\b/.test(cmPrinted[0].cls), JSON.stringify(cmPrinted[0]));
   ok('each of the two says what its dialog says (the same words under the same labels)', dB.sections.length > 0 && sameList(s0, dB.sections) && sameList(s1, dA.sections), `${s0.length} and ${s1.length} sections`);
+  const docEl = all(cm, '#polDraftSheet .pol-draft-doc')[0], areaOf = P.find(p => p.id === b).area;
+  ok('each policy on the sheet leads with its name and its area, and ends with where it is on the site (its address, built from the page\'s own location)',
+     !!docEl && docEl.querySelector('h1').textContent === titleOf(b) && (docEl.querySelector('.pol-draft-area') ? docEl.querySelector('.pol-draft-area').textContent === areaOf : !areaOf) && docEl.querySelector('.pol-draft-foot').textContent.includes(`https://example.org/#policy/${b}`), '');
   press(cm, cm.d.getElementById('polCmpPrint'));
   ok('pressing Print again does not stack a second copy on the sheet: it is filled anew each time', cmPrinted.length === 2 && all(cm, '#polDraftSheet .pol-draft-doc').length === 2, `${all(cm, '#polDraftSheet .pol-draft-doc').length} documents`);
   cm.w.dispatchEvent(new cm.w.Event('afterprint'));
+  ok('when the print dialog closes the page is put back: the mark is off and the sheet is empty (so a later print of the dialog is the dialog)',
+     !/pol-draft-printing/.test(cm.d.body.className) && cm.d.getElementById('polDraftSheet').innerHTML === '', cm.d.body.className);
   swap('polCmpA', a); swap('polCmpB', a);
   const sameN = cmCopied.length;
   press(cm, cm.d.getElementById('polCmpCopyDraft')); press(cm, cm.d.getElementById('polCmpPrint'));
   ok('with the same policy in both menus the policy is taken once, by Copy Draft and by Print', cmCopied.length === sameN + 1 && cmCopied[sameN] === dA.draft && cmPrinted.length === 3 && cmPrinted[2].docs === 1, `${cmPrinted[2] && cmPrinted[2].docs} document(s) on the sheet`);
   ok('there is no Add button on Compare either, and no count of a draft; the Compare page logged no error', !cm.d.getElementById('polCmpAdd') && !cm.d.querySelector('.pol-draft-count') && cm.errors.length === 0, cm.errors.join(' | '));
-
-  // The Back pill follows the step the page is on, also after the other view has moved on: a Randomize on Compare makes a step with a pair before it; a move on Links is a step of its own, with no pair before it, so back on Compare
-  // there is nothing to go back to and the pill says so (it stayed on, and did nothing, before the switch re-checked it).
-  const sw = load('index.html', `#compare/${a}/${b}`), backPill = () => sw.d.getElementById('polCmpBack');
-  press(sw, sw.d.getElementById('polCmpRandom'));
-  const backAfterRandom = !backPill().disabled;
-  click(sw.w, sw.d, 'polSubviewLinks');
-  const lpick = sw.d.getElementById('polLinksPick'); lpick.value = F.order.find(id => id !== linksStart(F)); lpick.dispatchEvent(new sw.w.Event('change', { bubbles: true }));
-  click(sw.w, sw.d, 'polSubviewCompare');
-  ok('the Back pill on Compare follows the step the page is on: on after a Randomize, off again when the page is back on Compare after a move on Links', backAfterRandom && backPill().disabled && sw.errors.length === 0, `on after Randomize: ${backAfterRandom}; disabled after the move on Links: ${backPill().disabled}; ${sw.errors.join(' | ')}`);
 
   // ── the dialog's own Print is left alone, and the sheet's styles ──
   const css = ['policy.css', 'cards.css'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
@@ -2096,7 +1647,7 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
 }
 
 /* ── Landscape: the Compare view ───────────────────────────────────────────────────────────────────────────────────────────
-   The second view, after Links (the owner, 2026-11-19: "a main view comparing policies with sample complementary policies and sample conflicting policies" and "a fun graphic of the two
+   The Landscape's view for two policies side by side (the owner, 2026-11-19: "a main view comparing policies with sample complementary policies and sample conflicting policies" and "a fun graphic of the two
    policies fighting each other"). Two policies sit side by side under a ring: a fight when the cards record them as rivals (competesWith), a tag team when they record them as
    partners (pairsWith), gloves held apart when they record nothing. Under each is the card in the dialog's own words and up to three samples of what works well with it and what
    competes with it, with the authors' reasons. What to expect is derived here from the cards themselves (a link written on either card is a link between the two), so these
@@ -2151,8 +1702,8 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   const rivals = distinctPairs(facts.riv), teams = distinctPairs(facts.pair);
   const most = m => facts.order.slice().sort((x, y) => partnersIn(m, y).length - partnersIn(m, x).length)[0];
 
-  ok('Compare is the second view: opening it hides the rows and the Links view, builds the view, and nothing logs an error',
-     pg.d.getElementById('polSubviewCompare').getAttribute('aria-pressed') === 'true' && hidden(pg, 'polCatRows') && hidden(pg, 'polLinksArea') && !hidden(pg, 'polCompareArea') && pg.d.querySelectorAll('#polCmpCols .pol-cmp-row-head .pol-cmp-cell').length === 2 && pg.errors.length === 0, `${pg.d.querySelectorAll('#polCmpCols .pol-cmp-row-head .pol-cmp-cell').length} columns`);
+  ok('opening Compare hides the rows, builds the view, and nothing logs an error',
+     pg.d.getElementById('polSubviewCompare').getAttribute('aria-pressed') === 'true' && hidden(pg, 'polCatRows') && !hidden(pg, 'polCompareArea') && pg.d.querySelectorAll('#polCmpCols .pol-cmp-row-head .pol-cmp-cell').length === 2 && pg.errors.length === 0, `${pg.d.querySelectorAll('#polCmpCols .pol-cmp-row-head .pol-cmp-cell').length} columns`);
   ok('it opens on the first fight the cards record, in the order of the cards, both menus showing it',
      rivals.length > 0 && menu(pg, 'A') === rivals[0][0] && menu(pg, 'B') === rivals[0][1] && ring(pg) === 'pol-cmp-fight' && sameList(['a', 'b'].map(s => head(pg, s).querySelector('.pol-cmp-name').textContent), [facts.title[rivals[0][0]], facts.title[rivals[0][1]]]),
      `${menu(pg, 'A')} / ${menu(pg, 'B')} / ${ring(pg)}`);
@@ -2204,8 +1755,8 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
 
   const idle = (() => { for (let i = 0; i < facts.order.length; i++) for (let j = i + 1; j < facts.order.length; j++) { const a = facts.order[i], b = facts.order[j]; if (!linkedIn(facts.riv, a, b) && !linkedIn(facts.pair, a, b)) return [a, b]; } return null; })();
   pick(pg, idle[0], 'A'); pick(pg, idle[1], 'B');
-  ok('two policies the cards record nothing between are not staged as a fight or a team: the picture is a grey burst and the view says so',
-     ring(pg) === 'pol-cmp-idle' && /No recorded link between these two/.test(reason(pg)) && pg.d.querySelectorAll('#polCmpRing .pol-cmp-burst').length === 1 && pg.d.querySelectorAll('#polCmpRing .pol-cmp-gl, #polCmpRing .pol-cmp-gr').length === 0, `${ring(pg)} | ${reason(pg)}`);
+  ok('two policies the cards record nothing between are not staged as a fight or a team: the mark is a plain pill saying No link, and the view says so',
+     ring(pg) === 'pol-cmp-idle' && /No recorded link between these two/.test(reason(pg)) && pg.d.querySelectorAll('#polCmpRing .pol-cmp-pill').length === 1 && pg.d.querySelectorAll('#polCmpRing .pol-cmp-gl, #polCmpRing .pol-cmp-gr').length === 0, `${ring(pg)} | ${reason(pg)}`);
   pick(pg, idle[0], 'B');
   ok('the same policy twice asks for two different ones', ring(pg) === 'pol-cmp-same' && /Pick two different policies\./.test(reason(pg)), ring(pg));
 
@@ -2251,6 +1802,23 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   ok('a link written on one card only counts for both: the fight shows from either side, and the policy that was named lists the one that named it, with that reason',
      fromWriter && ring(oneSided) === 'pol-cmp-fight' && back.titles.includes(facts.title[lone[0]]) && back.whys.includes('A one-sided reason, for the test.'), JSON.stringify(back));
 
+  // What the Links view checked through the same index (a reason written on both cards, the same sentence once, an id that is no policy and a card that lists itself): Compare reads the cards the same way, so the
+  // checks are here now (the Links view was removed on 2026-12-15).
+  const lkAdd = (id, field, link) => `(() => { const p = POLICY_DATA.find(x => x.id === ${JSON.stringify(id)}); p.${field} = (p.${field} || []).concat([${JSON.stringify(link)}]); })();`;
+  const lkWhys = x => x.d.getElementById('polCmpReason').innerHTML.replace(/^<span class="pol-cmp-lead">[^<]*<\/span> /, '').split('<br>');
+  const lkBoth = openCmp({ transform: afterMap(lkAdd(lone[0], 'pairsWith', { id: lone[1], why: 'REASON FROM X' }) + lkAdd(lone[1], 'pairsWith', { id: lone[0], why: 'REASON FROM Y' })) });
+  pick(lkBoth, lone[0], 'A'); pick(lkBoth, lone[1], 'B');
+  const lkFromX = lkWhys(lkBoth);
+  pick(lkBoth, lone[1], 'A'); pick(lkBoth, lone[0], 'B');
+  const lkFromY = lkWhys(lkBoth);
+  ok('when both cards write a reason about the same pair each is shown, the policy on the left\'s own first, a line apiece', sameList(lkFromX, ['REASON FROM X', 'REASON FROM Y']) && sameList(lkFromY, ['REASON FROM Y', 'REASON FROM X']) && lkBoth.errors.length === 0, `${lkFromX} | ${lkFromY}`);
+  const lkSame = openCmp({ transform: afterMap(lkAdd(lone[0], 'pairsWith', { id: lone[1], why: 'THE SAME REASON' }) + lkAdd(lone[1], 'pairsWith', { id: lone[0], why: 'THE SAME REASON' })) });
+  pick(lkSame, lone[0], 'A'); pick(lkSame, lone[1], 'B');
+  ok('and when they wrote the same sentence it is shown once', sameList(lkWhys(lkSame), ['THE SAME REASON']), `${lkWhys(lkSame)}`);
+  const lkBogus = openCmp({ transform: afterMap([lone[0], lone[1]].map(id => lkAdd(id, 'pairsWith', { id: 'no-such-policy', why: 'x' }) + lkAdd(id, 'pairsWith', { id, why: 'itself' }) + lkAdd(id, 'competesWith', { id: 'no-such-policy', why: 'x' }) + lkAdd(id, 'competesWith', { id, why: 'itself' })).join('\n')) });
+  const lkAsRecorded = facts.order.every(id => { pick(lkBogus, id, 'A'); return [['pair', 'Works well with'], ['riv', 'Competes with']].every(([kind, label]) => sameList(samplesOf(lkBogus, 'a', label).titles, partnersIn(facts[kind], id).slice(0, 3).map(q => facts.title[q]))); });
+  ok('an id that is no policy, and a policy that lists itself, give no sample under either policy, and nothing logs an error', lkAsRecorded && lkBogus.errors.length === 0, lkBogus.errors.join(' | '));
+
   const gone = rivals[0][1];
   const arch = openCmp({ transform: afterMap(`POLICY_MAP.archived.push(${JSON.stringify(gone)});`) });
   const archAll = [...arch.d.querySelectorAll('#polCmpA option')].map(o => o.value);
@@ -2282,10 +1850,8 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
 
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'policy.css'), 'utf8');
   const sect = css.slice(css.indexOf('Landscape: the Compare view'));
-  const motion = /@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n  \}/.exec(sect);
-  const outside = motion ? sect.replace(motion[0], '') : sect;
-  ok('the fight graphic moves only for a reader who has not asked their device for less motion: every animation in the Compare styles sits inside a no-preference media query',
-     !!motion && /animation:/.test(motion[1]) && !/animation\s*:|animation-[a-z]+\s*:/.test(outside), motion ? 'an animation sits outside the media query' : 'no no-preference media query');
+  ok('nothing in the Compare styles animates (the fight graphic once moved only for a reader who had not asked for less motion; since 2026-12-16 it does not move at all)',
+     !/animation\s*:|animation-[a-z]+\s*:|@keyframes/.test(sect), '');
 
   /* ── "address this" (2026-11-23): one check for each problem the reading of the view found ────────────────────────────────────── */
   const cmpCss = sect.slice(0, sect.indexOf('.pol-subview-toggle')), bare = cmpCss.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -2310,12 +1876,8 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
 
   // 2 and 3. the picture: it plays and rests, and says in words what it shows
   const nocomments = bare;
-  const anim = [...nocomments.matchAll(/animation:\s*[\w-]+\s+([\d.]+)s\s+[\w-]+\s+(\d+)/g)].map(m => [+m[1], +m[2]]);
-  const longest = Math.max(...anim.map(([dur, n]) => dur * n));
-  ok('the picture plays and then rests: no animation loops for ever and none runs longer than five seconds (three pops of the burst, for a competing pair and for a pair that works well together), where it looped for as long as the page was open and could not be stopped',
-     anim.length >= 2 && !/infinite/.test(nocomments) && longest > 0 && longest <= 5 && /\.pol-cmp-team \.pol-cmp-burst \{ animation: pol-cmp-pop 1s ease-in-out 3;/.test(nocomments) && !/pol-cmp-shake|pol-cmp-bump/.test(nocomments), JSON.stringify([anim, longest]));
-  ok('and it ends where it rests: the pop starts and ends at full size, so the burst does not jump when it stops',
-     /@keyframes pol-cmp-pop \{ 0%, 100% \{ transform: scale\(1\); \}/.test(nocomments), '');
+  ok('the picture is still: the VS, + and ? marks have no animation and no keyframes (they popped three times whenever a pair was drawn; the owner asked for the movement to be removed, 2026-12-16)',
+     !/animation\s*:|@keyframes/.test(nocomments) && !/pol-cmp-pop|pol-cmp-shake|pol-cmp-bump/.test(nocomments), '');
   const caps = [], announces = [], caption = () => (pg.d.getElementById('polCmpRing').getAttribute('aria-label') || '').split(': ').pop(), announce = () => [...pg.d.querySelectorAll('.pol-cmp-announce')].map(e => e.textContent).join('/');
   const uiWords = () => [...pg.d.querySelectorAll('.pol-cmp-announce, .pol-cmp-lead, .pol-cmp-vs, .pol-cmp-rowlabel, .pol-cmp-who, #polCmpRandom, #polCmpBack, #polCmpCopy, .pol-cmp-none, .pol-cmp-note')].map(e => e.textContent).join(' | ');
   pick(pg, rivals[0][0], 'A'); pick(pg, rivals[0][1], 'B'); caps.push(caption()); announces.push(announce());
@@ -2335,10 +1897,10 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   const picture = () => {
     const q = sel => [...pg.d.querySelectorAll('#polCmpRing ' + sel)], svg = pg.d.querySelector('#polCmpRing svg'), shake = pg.d.querySelector('#polCmpRing .pol-cmp-shake');
     return {
-      gloves: q('.pol-cmp-gl, .pol-cmp-gr').length, burst: q('.pol-cmp-burst').length, burstText: (q('.pol-cmp-burst-text')[0] || { textContent: '' }).textContent,
+      gloves: q('.pol-cmp-gl, .pol-cmp-gr').length, burst: q('.pol-cmp-pill').length, burstText: (q('.pol-cmp-pill')[0] || { textContent: '' }).textContent,
       shake: q('.pol-cmp-shake').length, cuffsInShake: shake ? shake.querySelectorAll('.pol-cmp-cuff').length : 0, palmA: q('.pol-cmp-palm.pol-cmp-glove-a').length, palmB: q('.pol-cmp-palm.pol-cmp-glove-b').length,
       fingers: q('.pol-cmp-finger.pol-cmp-glove-b').length, thumb: q('.pol-cmp-thumb.pol-cmp-glove-a').length, marks: q('.pol-cmp-marks').length, marksOutside: q('.pol-cmp-marks').every(m => !m.closest('.pol-cmp-shake')),
-      hidden: !!svg && svg.getAttribute('aria-hidden') === 'true' && svg.getAttribute('viewBox') === '0 0 200 110',
+      hidden: !!pg.d.querySelector('#polCmpRing .pol-cmp-pill') && pg.d.querySelector('#polCmpRing .pol-cmp-pill').getAttribute('aria-hidden') === 'true',
     };
   };
   const pics = {};
@@ -2346,10 +1908,10 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   pick(pg, teams[0][0], 'A'); pick(pg, teams[0][1], 'B'); pics.team = picture();
   pick(pg, idle[0], 'A'); pick(pg, idle[1], 'B'); pics.idle = picture();
   pick(pg, idle[0], 'B'); pics.same = picture();
-  ok('a pair that works well together is drawn as a + burst, and a competing pair as a VS burst, with no gloves (the owner, 2026-11-25: VS for policies that compete, + for policies that work well together), the picture hidden from a screen reader and the size it always was',
-     pics.team.gloves === 0 && pics.team.burst === 1 && pics.team.burstText === '+' && pics.fight.gloves === 0 && pics.fight.burst === 1 && pics.fight.burstText === 'VS' && pics.team.hidden && pics.fight.hidden, JSON.stringify([pics.team, pics.fight]));
-  ok('no state draws gloves or hands any more (the owner, 2026-11-25: marks only): and a pair with no recorded link gets a grey ? (the owner, 2026-11-25), as does the same policy twice',
-     ['fight', 'team', 'idle', 'same'].every(k => pics[k].shake === 0 && pics[k].fingers === 0 && pics[k].thumb === 0 && pics[k].marks === 0) && pics.idle.burstText === '?' && pics.same.burstText === '?', JSON.stringify(['fight', 'team', 'idle', 'same'].map(k => [k, pics[k].gloves, pics[k].burst, pics[k].burstText])));
+  ok('a pair that works well together is marked by a plain pill saying Works with, and a competing pair by one saying Competes with, with no gloves (the owner, 2026-11-25: VS for policies that compete, + for policies that work well together), the mark hidden from a screen reader',
+     pics.team.gloves === 0 && pics.team.burst === 1 && pics.team.burstText === 'Works with' && pics.fight.gloves === 0 && pics.fight.burst === 1 && pics.fight.burstText === 'Competes with' && pics.team.hidden && pics.fight.hidden, JSON.stringify([pics.team, pics.fight]));
+  ok('no state draws gloves or hands any more (the owner, 2026-11-25: marks only): and a pair with no recorded link gets a pill saying No link, as does the same policy twice',
+     ['fight', 'team', 'idle', 'same'].every(k => pics[k].shake === 0 && pics[k].fingers === 0 && pics[k].thumb === 0 && pics[k].marks === 0) && pics.idle.burstText === 'No link' && pics.same.burstText === 'No link', JSON.stringify(['fight', 'team', 'idle', 'same'].map(k => [k, pics[k].gloves, pics[k].burst, pics[k].burstText])));
   pick(pg, teams[0][0], 'A'); pick(pg, teams[0][1], 'B');
   ok('the blurb on why the pair competes or works well together is inside the ring, under Policy A and Policy B and after them in the markup, and is still the only element with that id', !!pg.d.querySelector('#polCmpRing #polCmpReason') && pg.d.querySelectorAll('#polCmpReason').length === 1 && pg.d.querySelector('#polCmpRing').lastElementChild.id === 'polCmpReason' && /^Why they work well together:/.test(pg.d.getElementById('polCmpReason').textContent), pg.d.getElementById('polCmpReason') && pg.d.getElementById('polCmpReason').textContent.slice(0, 60));
 
@@ -2397,8 +1959,8 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   const tokens = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'tokens.css'), 'utf8');
   const tok = name => { const all = [...tokens.matchAll(new RegExp('--' + name + ':\\s*(#[0-9a-fA-F]{6})', 'g'))]; return all.length ? all[all.length - 1][1] : null; };   // the last declaration wins, as in the page
   const vs = ratio(tok('headline'), tok('gold-deep')), qm = ratio('#ffffff', tok('muted'));
-  ok('the VS on the gold burst is readable: dark (the headline colour) on the gold, not white (2.6:1), at 4.5:1 or better, and the white on the grey burst is too (a pair that works well together has no burst, so no white on navy any more)',
-     /\.pol-cmp-fight \.pol-cmp-burst-text \{ fill: var\(--headline\); \}/.test(bare) && /\.pol-cmp-burst-text \{[^}]*fill: #fff/.test(bare) && /\.pol-cmp-team \.pol-cmp-burst-shape \{ fill: var\(--navy\); \}/.test(bare) && vs >= 4.5 && qm >= 4.5, `${vs.toFixed(2)} / ${qm.toFixed(2)}`);
+  const pillC = ratio(tok('headline'), tok('band') || tok('light-beige'));
+  ok('the pill between the two policies is readable: the headline colour on its shaded fill, 4.5:1 or better', /\.pol-cmp-pill \{[^}]*color: var\(--headline\)/.test(bare) && pillC >= 4.5, pillC.toFixed(2));
   const onBeige = ratio(tok('text'), tok('beige')), mutedOnBeige = ratio(tok('muted'), tok('beige')), mutedOnCard = ratio(tok('muted'), tok('light-beige'));
   ok('the small text on the beige name boxes is the body colour (8.7:1), which replaced a grey that was 4.3:1 there; the grey was darkened on 2026-12-09 and now clears 4.5:1 on the beige and on the card both, so wherever it is left it passes',
      /\.pol-cmp-announce \{[^}]*color: var\(--text\)/.test(bare) && /\.pol-cmp-areaname \{[^}]*color: var\(--text\)/.test(bare) && onBeige >= 4.5 && mutedOnBeige >= 4.5 && mutedOnCard >= 4.5, `${onBeige.toFixed(2)} / ${mutedOnBeige.toFixed(2)} / ${mutedOnCard.toFixed(2)}`);
@@ -2407,17 +1969,17 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
   ok('the keyboard focus ring is the site\'s navy, 2px, on the ring and on a sample (the green one was 2.6:1), and nothing in the Compare styles draws a green outline',
      /\.pol-cmp-ring:focus-visible \{ outline: 2px solid var\(--navy\)/.test(bare) && /\.pol-cmp-sample:focus-visible \{ outline: 2px solid var\(--navy\)/.test(bare) && !/outline[^;}]*var\(--green\)/.test(bare) && ratio(tok('navy'), tok('light-beige')) >= 3, '');
   const policyBare = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  ok('the menus and the pills are a unit each, the menus first: the slot goes under the switch when it has less than the 460px the six pills take; the menus are a unit that grows from 320px, the same on both views, so that on one line the pills keep their size and end the row at the same place on Links and on Compare, and a menu is at most 520px wide; the pills are one unit that wraps (to a line of their own under the menus) only when they do not fit beside them, and wrap among themselves only on a phone; no view has a basis of its own',
+  ok('the menus and the pills are a unit each, the menus first: the slot goes under the switch when it has less than the 460px the six pills take; the menus are a unit that grows from 320px, so that on one line the pills keep their size and end the row, and a menu is at most 520px wide; the pills are one unit that wraps (to a line of their own under the menus) only when they do not fit beside them, and wrap among themselves only on a phone; no view has a basis of its own',
      /\.pol-subview-slot\.controls \{[^}]*flex: 1 1 460px; min-width: 0;/.test(policyBare) && /\.pol-subview-slot \.pol-subview-pills \{[^}]*flex: 0 1 auto; min-width: 0; min-height: 32px;/.test(policyBare) && /\.pol-subview-pick \{[^}]*flex: 1 1 320px; min-width: 0;/.test(policyBare) &&
-     /\.pol-subview-pick \.ctl-pair \{ flex: 1 1 150px; min-width: 0; max-width: 520px; \}/.test(policyBare) && !/#polLinksSlot \.pol-subview-pick|#polCmpSlot \.pol-subview-pick|#polLinksSlot \.ctl-pair|#polCmpSlot \.ctl-pair/.test(policyBare) &&
+     /\.pol-subview-pick \.ctl-pair \{ flex: 1 1 150px; min-width: 0; max-width: 520px; \}/.test(policyBare) && !/#polCmpSlot \.pol-subview-pick|#polCmpSlot \.ctl-pair/.test(policyBare) &&
      /\.pol-subview-pick \.ctl-pair select \{[^}]*width: 100%/.test(policyBare) && /\.pol-subview-slot \.kw-pill \{ flex: none; \}/.test(policyBare) && !/pol-cmp-bar|pol-cmp-pills|pol-draft-count/.test(policyBare), '');
   const phone = /@media \(max-width: 700px\) \{([\s\S]*?)\n  \}/.exec(bare), narrow = /@media \(max-width: 780px\) \{([\s\S]*?)\n  \}/.exec(bare);
-  ok('the row with the switch and the menus sticks under the top of the window only while Compare is showing and the window is wide enough (above 780px, where the row is the switch and the menus with the pills under them, two lines, 91px, or one line from about 1125px, and not three): it takes the bar\'s background and rule so that what scrolls under it is covered, keeps the switch where it was, and the ring\'s scroll margin clears its measured height',
-     /\.pol-subview-bar\.is-pinned \{ position: sticky; top: 0; z-index: 100; margin-top: 10px; padding: 10px 0; background: var\(--beige\); border-bottom: 1px solid var\(--divider\); \}/.test(policyBare) &&
+  ok('the row with the switch and the menus sticks under the top of the window only while Compare is showing and the window is wide enough (above 780px, where the row is the switch and the menus with the pills under them, two lines, 91px, or one line from about 1125px, and not three): it takes the bar\'s background so that what scrolls under it is covered, keeps the switch where it was, and the ring\'s scroll margin clears its measured height',
+     /\.pol-subview-bar\.is-pinned \{ position: sticky; top: 0; z-index: 100; margin-top: 10px; padding: 10px 0; background: var\(--beige\); \}/.test(policyBare) &&
      !!narrow && /\.pol-subview-bar\.is-pinned \{ position: static; \}/.test(narrow[1]) && /\.pol-cmp-ring \{ scroll-margin-top: 12px; \}/.test(narrow[1]) && /\.pol-cmp-ring \{[^}]*scroll-margin-top: calc\(var\(--pol-bar-h, 76px\) \+ 10px\)/.test(bare), narrow ? '' : 'no 780px block');
   ok('on a phone the two cells of a row stack, the ring is only the picture and its words (the names are in the cells below), the row with the switch and the menus scrolls away instead of covering a third of the window, each menu has a line of its own, and the buttons, pills and menus are 44px tall; above that width a row is two columns',
-     !!phone && /\.pol-cmp-row \{ grid-template-columns: 1fr; \}/.test(phone[1]) && /\.pol-cmp-corner \{ display: none; \}/.test(phone[1]) && /\.pol-cmp-clash \{ width: 150px; height: 83px; \}/.test(phone[1]) && /\.pol-subview-bar\.is-pinned \{ margin-top: 16px; padding: 0 0 10px; \}/.test(phone[1]) &&
-     /\.pol-cmp \.pol-action-btn \{ min-height: 44px; \}/.test(phone[1]) && /\.pol-subview-slot select, \.pol-subview-slot \.kw-pill, [^{]*\{ min-height: 44px; \}/.test(policyBare) && /\.pol-subview-pick \.ctl-pair \{ flex-basis: 100%; max-width: none; \}/.test(phone[1]) &&
+     !!phone && /\.pol-cmp-row \{ grid-template-columns: 1fr; \}/.test(phone[1]) && /\.pol-cmp-corner \{ display: none; \}/.test(phone[1]) && /\.pol-subview-bar\.is-pinned \{ margin-top: 16px; padding: 0 0 10px; \}/.test(phone[1]) &&
+     /\.pol-cmp \.pol-action-btn \{ min-height: 44px; \}/.test(phone[1]) && /\.pol-subview-slot select, \.pol-subview-slot \.kw-pill \{ min-height: 44px; \}/.test(phone[1]) && /\.pol-subview-pick \.ctl-pair \{ flex-basis: 100%; max-width: none; \}/.test(phone[1]) &&
      /\.pol-cmp-row \{ display: grid; grid-template-columns: 1fr 1fr;/.test(bare), phone ? '' : 'no phone block');
   ok('the rows of recorded pairs left no styles behind: nothing in the Compare styles is for the competing-pair pills, the strip they sat in, the count of pairs or a row to swipe along', !/pol-cmp-scroll|pol-cmp-starts|pol-cmp-count/.test(bare), '');
 
@@ -2540,15 +2102,25 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
       const sw = load('index.html', '#policy'); await settle(10);
       const sw0 = stepsOf(sw), swHash = [];
       click(sw.w, sw.d, 'polSubviewCompare'); swHash.push(sw.w.location.hash);
-      click(sw.w, sw.d, 'polSubviewLinks'); swHash.push(sw.w.location.hash);
+      click(sw.w, sw.d, 'polSubviewAll'); swHash.push(sw.w.location.hash);
       click(sw.w, sw.d, 'polSubviewCompare'); swHash.push(sw.w.location.hash);
       click(sw.w, sw.d, 'polSubviewAll'); swHash.push(sw.w.location.hash);
       const swSteps = stepsOf(sw);
       click(sw.w, sw.d, 'polSubviewCompare');
       sw.w.location.hash = '#policy'; await settle(5);
-      ok('the Landscape\'s switch gives the address of what is on screen and adds no step (Compare is the pair it opens on, Links is the policy it opens on, All is #policy), and the address #policy, typed while Compare is showing, puts the Landscape back on All',
-         sameList(swHash, [cmpHash(rivals[0]), '#links/' + linksStart(linksFacts(sw)), cmpHash(rivals[0]), '#policy']) && swSteps === sw0 && attrOf(sw, 'polSubviewAll', 'aria-pressed') === 'true' && !isHidden(sw, 'polCatRows') && isHidden(sw, 'polCompareArea') && sw.w.location.hash === '#policy' && sw.errors.length === 0,
+      ok('the Landscape\'s switch gives the address of what is on screen and adds no step (Compare is the pair it opens on, All is #policy), and the address #policy, typed while Compare is showing, puts the Landscape back on All',
+         sameList(swHash, [cmpHash(rivals[0]), '#policy', cmpHash(rivals[0]), '#policy']) && swSteps === sw0 && attrOf(sw, 'polSubviewAll', 'aria-pressed') === 'true' && !isHidden(sw, 'polCatRows') && isHidden(sw, 'polCompareArea') && sw.w.location.hash === '#policy' && sw.errors.length === 0,
          `${swHash} steps ${sw0}/${swSteps} ${sw.w.location.hash}`);
+    });
+
+    await section("the Back pill follows the step after the Landscape's switch has been used", async () => {
+      // the switch rewrites the address and must keep the step the page is on (setHash), so a Back that was on stays on, naming the same pair
+      const bs = openCmp(); await settle(5);
+      pick(bs, teams[0][0], 'A'); pick(bs, teams[0][1], 'B'); await settle(5);   // a change of pair: a step with the pair before it
+      const onAfterChange = !backOf(bs).disabled, titleBefore = backOf(bs).title;
+      click(bs.w, bs.d, 'polSubviewAll'); click(bs.w, bs.d, 'polSubviewCompare');
+      ok('the Back pill still follows the step after the Landscape\'s switch has been used: on after a change of pair, and on again, naming the same pair, when Compare is back (the switch rewrites the address and keeps the step)',
+         onAfterChange && !backOf(bs).disabled && /^Back to /.test(backOf(bs).title) && backOf(bs).title === titleBefore && bs.errors.length === 0, `on after a change: ${onAfterChange}; after the switch: disabled ${backOf(bs).disabled}, "${backOf(bs).title}" (was "${titleBefore}")`);
     });
 
     await section('a change of pair adds one step, however it is made', async () => {
@@ -2674,8 +2246,8 @@ const linksStart = F => { const reach = id => new Set([...F.pair[id], ...F.riv[i
    Phase and Domain. The `level` and `category` fields stay in the data: the area is derived from the category.
 
    And the "How it interacts" section (a card's pairsWith and competesWith as Pairs with / Competes with lists of cross-links) was removed from
-   the dialog and from "Copy as draft" at the owner's request. The two fields stay in the data: pairsWith fills the Links view's left column and
-   competesWith its right one (checked above), and a cross-link written inside a card's own text still opens the card it names (checked at the end of this block).
+   the dialog and from "Copy as draft" at the owner's request. The two fields stay in the data: pairsWith fills Compare's "Works well with" samples and
+   competesWith its "Competes with" ones (checked in the Compare block; they filled the Links view's two columns too, until 2026-12-15), and a cross-link written inside a card's own text still opens the card it names (checked at the end of this block).
 
    Last, the `level` field (which of five stages of AI disruption a card addressed: Repair, Expand, Build, Restructure, Transform) and its
    DISRUPTION_LEVELS table were retired once nothing showed them. The one thing that still read them was a per-category column view that
@@ -2756,7 +2328,7 @@ for (const old of ['#sources', '#research', '#changelog']) {
   const row = d.querySelector('.src-row');
   const toggle = row && row.querySelector('.src-toggle');
   ok('paper rows render', !!row && !!toggle);
-  ok('a paper row shows no category: its meta line is the author in bold, then the institution and date, with no colored dot', !row.querySelector('.src-dot') && row.querySelector('.src-meta').children.length === 1 && row.querySelector('.src-meta > .src-author').textContent.trim().length > 0);
+  ok('a paper row shows no category: its meta line is the author in bold, then the institution and date, with no colored dot', !row.querySelector('.src-dot') && row.querySelector('.src-meta').children.length === 2 && row.querySelector('.src-meta > .src-when') && row.querySelector('.src-meta > .src-author').textContent.trim().length > 0);
   const body = row.querySelector('.src-body');
   ok('a row starts closed, with no body built', toggle.getAttribute('aria-expanded') === 'false' && body.hidden && !body.firstChild);
   toggle.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
@@ -4695,13 +4267,13 @@ const accessibilityTests = async () => {
     ok('the hint clears 4.5:1 on the field\'s fill', ratio(muted, fill) >= 4.5, `${ratio(muted, fill).toFixed(2)}:1`);
     const covered = '.controls select, .controls input[type="search"], .leg-select';
     const fields = [...d.querySelectorAll('select, input[type="search"]')];
-    ok('every dropdown and search box in the page is one of the kinds those rules cover (12 dropdowns and 4 search boxes before the Compare and Links pickers are drawn)',
-       fields.length === 16 && fields.every(f => f.matches(covered)), `${fields.length} fields; not covered: ${fields.filter(f => !f.matches(covered)).map(f => f.id).join(', ')}`);
-    // the pickers that the Compare and Links views draw
-    const cmp = load('index.html', '#compare'), lnk = load('index.html', '#links');
+    ok('every dropdown and search box in the page is one of the kinds those rules cover (11 dropdowns and 4 search boxes before the Compare picker is drawn)',
+       fields.length === 15 && fields.every(f => f.matches(covered)), `${fields.length} fields; not covered: ${fields.filter(f => !f.matches(covered)).map(f => f.id).join(', ')}`);
+    // the pickers that the Compare view draws
+    const cmp = load('index.html', '#compare');
     await settle(10);
-    const pickers = [...cmp.d.querySelectorAll('#polCmpA, #polCmpB'), ...lnk.d.querySelectorAll('#polLinksPick')];
-    ok('the Compare pair of menus and the Links "Start from" menu sit in a filter bar, so they get the same edge', pickers.length === 3 && pickers.every(p => p.matches('.controls select')), `${pickers.length} pickers`);
+    const pickers = [...cmp.d.querySelectorAll('#polCmpA, #polCmpB')];
+    ok('the Compare pair of menus sits in a filter bar, so they get the same edge', pickers.length === 2 && pickers.every(p => p.matches('.controls select')), `${pickers.length} pickers`);
   }
 
   // the map's shades and outlines (legislation.css): the owner chose them from a sketch on 2026-12-09 (WCAG 1.4.11; the three palest shades were 1.16:1 and 1.32:1 apart, and the outline of a state with no bills 1.39:1)
@@ -4746,8 +4318,8 @@ const accessibilityTests = async () => {
     const letters = Math.min(ratio(ink, none), ratio(ink, b1), ratio(ink, b2), ratio(light, b3));
     ok('the small-state buttons keep dark letters on the three paler shades and light letters on the darkest, and the weakest of them clears 4.5:1 (4.67:1 on the middle shade; 12px letters are not large text)',
        /color:\s*var\(--headline\)/.test(after('.leg-tile')) && /color:\s*var\(--light-beige\)/.test(after('.leg-tile.fill-b3')) && letters >= 4.5, `${f2(letters)}:1`);
-    // the stats bar under the Bills title and in a state's card shares the greens but not the map's new shades: its five stages have to keep getting darker, and the map's palest shade is darker than the committee green
-    const stage = n => colour(((new RegExp('\\.leg-stats \\[data-stage="' + n + '"\\]\\s*\\{\\s*background:\\s*([^;]+);').exec(css)) || [])[1] || '');
+    // (the anchor on a line start skips the navy totals card's own, lighter-on-navy ramp: `.leg-panel .leg-stats [data-stage]`) the stats bar under the Bills title and in a state's card shares the greens but not the map's new shades: its five stages have to keep getting darker, and the map's palest shade is darker than the committee green
+    const stage = n => colour(((new RegExp('\\n\\s*\\.leg-stats \\[data-stage="' + n + '"\\]\\s*\\{\\s*background:\\s*([^;]+);').exec(css)) || [])[1] || '');
     const stages = ['introduced', 'committee', 'one-chamber', 'both-chambers', 'enacted'].map(stage);
     ok('the stats bar still gets darker stage by stage, introduced to enacted, and none of its rules takes a shade from the map\'s new tokens',
        stages.every(Boolean) && stages.every((c, i) => !i || lum(stages[i - 1]) > lum(c)) && !/\.leg-stats[^{]*\{[^}]*--leg-map/.test(css), stages.join(' '));
@@ -4793,12 +4365,12 @@ const accessibilityTests = async () => {
     pg.d.getElementById('polModalClose').click();
     await settle(10);
     pg.w.document.execCommand = () => true;
-    pg.d.getElementById('polSubviewLinks').click();
+    pg.d.getElementById('polSubviewCompare').click();
     await settle(10);
-    const lc = pg.d.getElementById('polLinksCopy');
+    const lc = pg.d.getElementById('polCmpCopy');
     lc.focus(); lc.click();
     await wait(150);
-    ok('outside a dialog the page\'s own line speaks (Links, Copy link) and the dialog\'s stays empty', say('statusAnnounce') === 'Copied to the clipboard.' && say('polModalStatus') === '', `page "${say('statusAnnounce')}" | dialog "${say('polModalStatus')}"`);
+    ok('outside a dialog the page\'s own line speaks (Compare, Copy link) and the dialog\'s stays empty', say('statusAnnounce') === 'Copied to the clipboard.' && say('polModalStatus') === '', `page "${say('statusAnnounce')}" | dialog "${say('polModalStatus')}"`);
     ok('no console errors copying', pg.errors.length === 0, pg.errors[0]);
   }
   {
@@ -4826,17 +4398,69 @@ const accessibilityTests = async () => {
     const oneTarget = links => { const seen = {}; links.forEach(a => { (seen[a.textContent] = seen[a.textContent] || new Set()).add(a.getAttribute('href')); }); return Object.entries(seen).filter(([, hrefs]) => hrefs.size > 1).map(([n]) => n); };
     const pp = load('index.html', '#papers');
     await settle(40);
+    pp.d.querySelectorAll('#cardsGrid .src-toggle').forEach(b => b.click());   // the facts link is in the open card (2026-12-16)
     const facts = [...pp.d.querySelectorAll('#cardsGrid .src-facts:not([hidden])')];
     const titleOfRow = a => a.closest('.src-row').querySelector('.src-title').textContent.trim();
-    ok('every "N Facts →" link on a page of Papers is named for its paper after the visible words, and no name stands for two places (thirty-odd of them read "3 Facts →")',
-       facts.length > 20 && facts.every(a => /^\d+ Facts? →$/.test(a.firstChild.textContent) && a.textContent === a.firstChild.textContent + ' from ' + titleOfRow(a) && !!a.querySelector('.sr-only')) && oneTarget(facts).length === 0, `${facts.length} links; ${oneTarget(facts).slice(0, 2)}`);
+    ok('every "See N facts from this paper" link in an open card of Papers is named for its paper after the visible words, and no name stands for two places (thirty-odd of them read the same)',
+       facts.length > 20 && facts.every(a => /^See \d+ facts? from this paper$/.test(a.firstChild.textContent) && a.textContent === a.firstChild.textContent + ': ' + titleOfRow(a) && !!a.querySelector('.sr-only')) && oneTarget(facts).length === 0, `${facts.length} links; ${oneTarget(facts).slice(0, 2)}`);
+    {
+      // the facts link is a pop-out over the Papers list: one dialog with the paper's summary and its facts, and the address does not change
+      const first = facts[0], hashBefore = pp.w.location.hash;
+      const n = +first.textContent.match(/\d+/)[0] || 1;
+      first.click();
+      const m = pp.d.getElementById('paperModal');
+      ok('"See N facts from this paper" opens a pop-out with the paper\'s summary and that paper\'s facts, and leaves the address and the page where they were',
+         m.classList.contains('open') && m.querySelectorAll('.pm-fact').length === n && !!m.querySelector('.pol-modal-section .pol-modal-label') && !!m.querySelector('#paperModalActions button[data-fmt="summary"]') && !!m.querySelector('#paperModalActions a[href]') && !m.querySelector('.src-facts') && pp.w.location.hash === hashBefore && pp.d.getElementById('paperModalTitle').textContent.trim().length > 5,
+         `${m.querySelectorAll('.pm-fact').length} facts, wanted ${n}`);
+      {
+        let copied = null;
+        pp.w.HTMLTextAreaElement.prototype.select = function () { copied = this.value; };
+        pp.d.execCommand = () => true;
+        m.querySelector('#paperModalActions button[data-fmt]').click();
+        ok('the pop-out\'s Copy button copies the citation, the facts and the summary', !!copied && /^Source: /.test(copied) && copied.indexOf('Facts from this paper:') > 0 && copied.indexOf('Summary:\n') > copied.indexOf('Facts from this paper:') && (copied.match(/\n\d+\. "/g) || []).length === n, String(copied).slice(0, 120));
+      }
+      {
+        const row = pp.d.querySelector('#papersArea .src-row .src-head .src-sumlink');
+        ok('every Papers row has a "See full summary here" text link in its header, to its own paper', !!row && /^See full summary here/.test(row.textContent) && /^#entry\/\d+$/.test(row.getAttribute('href')) && pp.d.querySelectorAll('#papersArea .src-row').length === pp.d.querySelectorAll('#papersArea .src-row .src-head .src-sumlink').length);
+      }
+      await settle(30);
+      const labels = [...m.querySelectorAll('.pol-modal-label')].map(l => l.textContent);
+      ok('the pop-out has, inside each fact, its own Methods and sourcing and its surrounding paragraph (and the source citation once)',
+         m.querySelectorAll('.pm-ctx').length === n && m.querySelectorAll('.pm-box').length >= 3 * n - n && m.querySelectorAll('[data-pm-copy]').length === n && [...m.querySelectorAll('.pm-ctx-body')].every(e => e.textContent.length > 20 && !/^Loading/.test(e.textContent)) && !labels.some(l => /^Methods and sourcing$/.test(l)) && [...m.querySelectorAll('.pm-box > summary')].filter(x => /^Methods and sourcing$/.test(x.textContent)).length === n && labels.includes('Source'), labels.join(' | '));
+      pp.d.dispatchEvent(new pp.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      ok('Escape closes the pop-out', !m.classList.contains('open') && pp.d.body.style.overflow === '');
+    }
+    {
+      const fd = load('index.html', '#about');
+      await settle(30);
+      const calls = [];
+      fd.w.scrollTo = (...x) => calls.push(x.join(','));
+      fd.d.querySelector('.fd-tile-link[href="#papers"]').click();
+      await new Promise(r => setTimeout(r, 60));
+      ok('a tile link on the About page opens its tab at the top, not part-way down where the About page was scrolled', calls.includes('0,0') && fd.w.location.hash === '#papers', calls.join(' '));
+      const gv = load('index.html', '#about');
+      await settle(30);
+      const c2 = [];
+      gv.w.scrollTo = (...x) => c2.push(x.join(','));
+      gv.d.querySelector('a.about-link[href="#orders"]').click();
+      await new Promise(r => setTimeout(r, 60));
+      ok('a Government section link does the same', c2.includes('0,0') && gv.w.location.hash === '#orders', c2.join(' '));
+    }
     const fb = load('index.html', '#about');
     fb.d.getElementById('viewFactBank').click();
     await settle(20);
-    const sums = [...fb.d.querySelectorAll('#allFactsView a.act-btn')].filter(a => /^View Summary/.test(a.textContent));
+    const sums = [...fb.d.querySelectorAll('#allFactsView a.src-sumlink')];
     const paper = a => { const box = a.closest('.g-head') || a.closest('.fact-card'); return box.querySelector('.g-title, .fc-source-title').textContent.trim(); };
-    ok('every "View Summary →" in the Fact Bank (on a card, on a source band, on a source header) is named for its paper after the visible words, and no name stands for two places',
-       sums.length > 20 && sums.every(a => a.firstChild.textContent === 'View Summary →' && a.textContent === 'View Summary → of ' + paper(a) && !!a.querySelector('.sr-only')) && oneTarget(sums).length === 0, `${sums.length} links; ${oneTarget(sums).slice(0, 2)}`);
+    {
+      const link = sums[0], hb = fb.w.location.hash;
+      link.click();
+      const pm = fb.d.getElementById('paperModal');
+      ok('a Fact Bank "See full summary here" link opens the paper\'s summary in a pop-out and leaves the address alone', pm.classList.contains('open') && !!pm.querySelector('.pol-modal-section .pol-modal-text') && fb.w.location.hash === hb);
+      fb.d.getElementById('paperModalClose').click();
+      ok('the close button closes it', !pm.classList.contains('open'));
+    }
+    ok('every "See full summary here" in the Fact Bank (on a source band, on a source header) is named for its paper after the visible words, and no name stands for two places',
+       sums.length > 20 && sums.every(a => a.firstChild.textContent === 'See full summary here' && a.textContent === 'See full summary here of ' + paper(a) && !!a.querySelector('.sr-only')) && oneTarget(sums).length === 0, `${sums.length} links; ${oneTarget(sums).slice(0, 2)}`);
     const lg = load('index.html', '#legislation');
     await settle(40);
     const bills = [...lg.d.querySelectorAll('#legBillsTable tbody tr')].map(tr => ({ jur: tr.children[0].textContent.trim(), bill: tr.querySelector('.leg-num').textContent.trim(), a: tr.querySelector('td:last-child a') })).filter(r => r.a);
@@ -4856,7 +4480,7 @@ const accessibilityTests = async () => {
     const pg = load('index.html', '#about');
     await settle(5);
     const site = pg.d.title, titles = { about: site };
-    ok('About, the home page, keeps the site\'s name as its title', site === 'AI Tracker: Research and Policy', site);
+    ok('About, the home page, keeps the site\'s name as its title', site === 'Compass for the AI Economy', site);
     const routes = ['#papers', '#fact-bank', '#brief', '#policy', '#legislation', '#orders', '#enforcement', '#all'];
     for (const h of routes) {
       pg.w.location.hash = h;
@@ -4866,7 +4490,7 @@ const accessibilityTests = async () => {
       titles[h] = pg.d.title;
       if (pg.d.title !== name + ' | ' + site) titles['wrong ' + h] = `${pg.d.title} (the view announces "${name}")`;
     }
-    ok('every other view puts its own name before the site\'s ("Fact Bank | AI Tracker: Research and Policy"), the name a screen reader is told on a view change', !Object.keys(titles).some(k => /^wrong/.test(k)), JSON.stringify(titles));
+    ok('every other view puts its own name before the site\'s ("Fact Bank | Compass for the AI Economy"), the name a screen reader is told on a view change', !Object.keys(titles).some(k => /^wrong/.test(k)), JSON.stringify(titles));
     ok('so no two views have the same title', new Set(Object.values(titles)).size === Object.values(titles).length, JSON.stringify(titles));
     pg.w.location.hash = '#about';
     await wait(60);
@@ -4876,13 +4500,6 @@ const accessibilityTests = async () => {
 
   // the outline of headings (a screen reader's way down a page)
   {
-    const lk = load('index.html', '#links');
-    await settle(20);
-    const view = lk.d.querySelector('.pol-links');   // the stage and, under it, "Why they are linked"
-    const levels = [...view.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')].map(h => /^H\d$/.test(h.tagName) ? +h.tagName[1] : +h.getAttribute('aria-level'));
-    let prev = 2, skips = 0;   // the tab's own h2 (the question under the masthead) comes first
-    levels.forEach(l => { if (l > prev + 1) skips++; prev = l; });
-    ok('the Links view\'s headings are all level 3 under the tab\'s h2, and none skips a level: its column labels and "Why they are linked" as the policy\'s name in the middle (the labels were level 4, so a screen reader\'s heading list went h2, h4, h3)', levels.length >= 4 && skips === 0 && levels.every(l => l === 3), levels.join(','));
     const all = load('index.html', '#all');
     await settle(40);
     const titleOf = id => { const e = all.d.getElementById(id); return e ? e.tagName : 'missing'; };
@@ -4905,7 +4522,7 @@ const accessibilityTests = async () => {
        /\.src-h\s*\{[^}]*margin:\s*0[^}]*font:\s*inherit/.test(css) && /\.pol-cat-row-title\s*\{[^}]*margin:\s*0/.test(css), '');
     ok('a Fact Bank card\'s collapsed details are the containing block of what is positioned inside them (position:relative on .dinner): overflow:hidden clips an absolutely positioned child only that way, so without it the hidden words of the last card\'s View Summary link hung below the page and added 150px of empty scroll (found in the browser; jsdom has no layout, so the rule itself is pinned)',
        /#factBankArea \.details > \.dinner \{[^}]*position:\s*relative/.test(css), '');
-    ok('no console errors with the headings', [lk, all, ld, pp].every(p => p.errors.length === 0), [lk, all, ld, pp].map(p => p.errors[0]).filter(Boolean)[0]);
+    ok('no console errors with the headings', [all, ld, pp].every(p => p.errors.length === 0), [all, ld, pp].map(p => p.errors[0]).filter(Boolean)[0]);
   }
 
   // the arrow keys on the five view buttons (70-render.js): they say "tab", so the arrows have to work
@@ -4935,6 +4552,80 @@ const accessibilityTests = async () => {
     const typed = press('ArrowRight', {}, box);   // aimed at the box itself: a key pressed there has the box as its target
     ok('the arrows keep their ordinary job in a search box: they are not taken, and the focus is not moved to a view button', !!box && !typed.defaultPrevented && d.activeElement === kept, `${here()} | prevented ${typed.defaultPrevented}`);
   }
+
+  // the three misses of the 2026-12-15 site review, all found in Chrome (jsdom has no layout, so each rule itself is pinned): the Government tables and the Papers rows that scrolled the page sideways at phone widths, and the contrast of the Papers month label
+  {
+    const pg = load('index.html', '#all');
+    await settle(40);
+    const d = pg.d;
+    const css = [...d.querySelectorAll('style')].map(el => el.textContent).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = re => { const m = re.exec(css); return m ? m[1] : ''; };
+    const token = name => { const m = new RegExp('--' + name + ':\\s*(#[0-9a-fA-F]{6})\\b').exec(css); return m ? m[1].toLowerCase() : ''; };
+    const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const mix = (a, b, p) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * p + parseInt(b.slice(i, i + 2), 16) * (1 - p)).toString(16).padStart(2, '0')).join('');
+    const wrap = rule(/(?:^|[}\n])\s*\.leg-table-wrap\s*\{([^}]*)\}/);
+    ok('the scrolling wrapper of the Government tables is the containing block of the table\'s hidden words (position:relative on .leg-table-wrap): .sr-only is position:absolute, so without it the Source links\' hidden " for <title>" sat outside the box that scrolls and widened the page to 1192px on a 345px screen, a sideways scroll on all four sections at 360px and 768px',
+       /position:\s*relative/.test(wrap) && /overflow-x:\s*auto/.test(wrap), wrap.trim());
+    const hidden = d.querySelectorAll('.leg-table-wrap .sr-only');
+    ok('and there are hidden words in those wrappers to contain, so the rule is not guarding nothing', hidden.length > 0, `${hidden.length} hidden spans in ${d.querySelectorAll('.leg-table-wrap').length} wrappers`);
+    const row = rule(/(?:^|[}\n])\s*\.src-row\s*\{([^}]*)\}/);
+    ok('a Papers row can be as narrow as the screen (min-width:0 on .src-row): the list is a one-column grid whose 1fr column will not shrink below its widest row, about 390px with the date block, the right padding and the Facts button, so at 360px and 320px the page scrolled sideways and the Facts button and the arrow were cut off (it was clean on main, where the rows had no date block)',
+       /min-width:\s*0\b/.test(row), row.trim());
+    const passing = rule(/(?:^|[}\n])\s*#legPassingWrap\s*\{([^}]*)\}/);
+    ok('the Government action checkbox with the longest label ("Include bills that only lightly mention AI" and its count) may wrap and is never wider than its bar (white-space:normal, max-width:100% on #legPassingWrap): the bars\' checkboxes are nowrap (.ctl-check), and at 320px, 400% zoom, it ran 11px past the screen, so the page scrolled sideways (WCAG 1.4.10); the id beats the shared rule, so the short labels in the other bars keep theirs',
+       /white-space:\s*normal\b/.test(passing) && /max-width:\s*100%/.test(passing) && /\.controls \.ctl-check\s*\{[^}]*white-space:\s*nowrap/.test(css), passing.trim());
+    const label = rule(/(?:^|[}\n])\s*\.src-date-m\s*\{([^}]*)\}/);
+    const colour = /(?:^|[;\s])color:\s*(?:var\(--([a-z-]+)\)|(#[0-9a-fA-F]{6}))/.exec(label);
+    const ink = colour ? (colour[2] ? colour[2].toLowerCase() : token(colour[1])) : '';
+    const card = token('light-beige'), hoverRow = (/\.src-row:hover\s*\{[^}]*?background:\s*(#[0-9a-fA-F]{6})/.exec(css) || [])[1] || '';
+    const tint = /#papersArea \.src-row:not\(\.open\):hover \.src-head\s*\{[^}]*?background:\s*color-mix\(in srgb,\s*var\(--navy\)\s*(\d+)%,\s*var\(--light-beige\)\)/.exec(css);
+    const grounds = { 'a row': card, 'a hovered row': hoverRow, 'the head of a hovered closed row': tint ? mix(token('navy'), card, +tint[1] / 100) : '' };
+    const found = Object.entries(grounds).map(([k, g]) => [k, g && ink ? ratio(ink, g) : 0]).sort((a, b) => a[1] - b[1])[0];
+    ok('the month in a Papers row\'s date block (10.5px text) clears 4.5:1 on every surface it sits on, which are the row, the hovered row and the hovered closed row\'s head (it was --green-deep: 3.99:1, 3.89:1 and 3.72:1)',
+       !!ink && Object.values(grounds).every(Boolean) && found[1] >= 4.5, `${ink || 'no colour read'}: ${found[0]} at ${found[1].toFixed(2)}:1 | ${JSON.stringify(grounds)}`);
+    // the rest of that review's list, and the owner's request the same day
+    const fs = require('fs'), path = require('path');
+    // Government action's section switch wears its pills again ("return the pills view for the government action nav"): the redesign's text tabs are the Landscape's switch alone
+    const gov = d.getElementById('govSwitch');
+    ok('Government action\'s section switch has its four buttons and sits in no .pol-subview-bar, the box the Landscape\'s text-tab rules are written for (they had turned it into text tabs too, and the owner asked for the pills back)',
+       !!gov && gov.querySelectorAll('.pol-subview-btn').length === 4 && !gov.closest('.pol-subview-bar'), gov ? gov.parentElement.className : 'no #govSwitch');
+    const lp = load('index.html', '#policy');
+    await settle(10);
+    const lsw = lp.d.getElementById('polSubviewAll');
+    ok('the Landscape\'s switch does sit in one, so the text tabs still reach it', !!lsw && !!lsw.closest('.pol-subview-bar'), lsw ? lsw.parentElement.className : 'no switch');
+    const tabRules = ['.pol-subview-bar .pol-subview-toggle', '.pol-subview-bar .pol-subview-btn', '.pol-subview-bar .pol-subview-btn.active', '.pol-subview-bar .pol-subview-btn:hover:not(.active)'];
+    const bareTab = /(?:^|[}\n])\s*(?:\.pol-subview-toggle\s*\{[^}]*border-radius:\s*0\b|\.pol-subview-btn\s*\{[^}]*border-bottom:\s*3px|\.pol-subview-btn\.active\s*\{[^}]*border-bottom-color)/.test(css);
+    ok('the Landscape\'s switch is a pill like Government action\'s: no text-tab rule is left for .pol-subview-bar (the owner, 2026-12-15)', !/\.pol-subview-bar \.pol-subview-btn[^{]*\{[^}]*border-bottom: 3px/.test(css));
+    ok('and the pill rules are still there for Government action: the outlined capsule, and the navy active pill with a light word',
+       /\.pol-subview-toggle\s*\{[^}]*border:\s*1px solid var\(--navy\)[^}]*border-radius:\s*var\(--r-ctl-outer\)/.test(css) && /(?:^|[}\n])\s*\.pol-subview-btn\.active\s*\{\s*background:\s*var\(--navy\);\s*color:\s*#fff;\s*\}/.test(css));
+    // one name for the site
+    const lede = d.querySelector('#aboutArea .about-lede');
+    ok('the About page opens on a sentence that names the site and says what it tracks ("Welcome to our AI dashboard." called it a dashboard, and the title says Compass), and the README is titled with the same name',
+       !!lede && lede.textContent.startsWith('Compass for the AI Economy tracks') && !/dashboard/i.test(d.querySelector('#aboutArea .fd-hero').textContent) && fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8').split('\n')[0] === '# Compass for the AI Economy', lede && lede.textContent);
+    // the logo file
+    const png = fs.readFileSync(path.join(__dirname, '..', 'assets', 'esp-logo-beige.png')), pw = png.readUInt32BE(16), ph = png.readUInt32BE(20);
+    ok('the logo file is a size the page can use, 2x to 4x the footer\'s 135px and under 80 KB, not the 1080px master that weighed 164 KB for a mark shown 114px wide', pw >= 270 && pw <= 540 && png.length < 80 * 1024, `${pw}x${ph}, ${png.length} bytes`);
+    const marks = [d.querySelector('.header-logo'), d.querySelector('footer .footer-logo')];
+    ok('both logos say how big the picture is (a width and a height in its own proportions), so the page does not jump when they load: the footer\'s said nothing',
+       marks.every(i => !!i && +i.getAttribute('width') > 0 && +i.getAttribute('height') > 0 && Math.abs(i.getAttribute('width') / i.getAttribute('height') - pw / ph) < 0.05), marks.map(i => i && `${i.getAttribute('width')}x${i.getAttribute('height')}`).join(' | '));
+    // the tiles keep still
+    const tiles = [...d.querySelectorAll('#aboutArea .fd-tile')];
+    ok('the front-door tiles do not fade up one after another and do not lift on hover (the site review: the same motion on every card is the mark of a template): no fd-rise animation, no stagger index on a tile, no transform or shadow on a hovered tile',
+       tiles.length === 5 && !/fd-rise/.test(css) && !/calc\(var\(--i/.test(css) && tiles.every(t => !/--i\b/.test(t.getAttribute('style') || '')) && !/\.fd-tile:hover\s*\{[^}]*(?:transform|box-shadow)/.test(css), `${tiles.length} tiles`);
+    ok('a hovered tile still says so without moving: its edge goes to navy and its title is underlined', /\.fd-tile:hover\s*\{[^}]*border-color:\s*var\(--navy\)/.test(css) && /\.fd-tile:hover \.fd-tile-link\s*\{[^}]*text-decoration:\s*underline/.test(css));
+    // colours typed into rules are tokens
+    const without = re => css.replace(re, '');
+    ok('the colours the redesign typed into rules are tokens now, each set once in tokens.css: the grey on the navy panel, the white of a pressed link on it, the pressed navy of a featured tile, and the Facts button\'s dark green',
+       token('muted-on-navy') === '#b9bcd4' && token('white') === '#ffffff' && token('green-ink-strong') === '#1f4d3a' && /--navy-deep:\s*color-mix\(in srgb, var\(--navy\) 88%, #000\)/.test(css)
+       && !/#b9bcd4/.test(without(/--muted-on-navy:[^;]*;/)) && !/#1f4d3a/.test(without(/--green-ink-strong:[^;]*;/)) && !/\.leg-panel \.leg-more-link:hover\s*\{[^}]*#fff/.test(css)
+       && !/\.pol-cat-card:has\(\.pol-cat-card-flag\)[^{]*\{[^}]*#000/.test(css) && !/#papersArea \.src-facts\s*\{[^}]*#1f4d3a/.test(css));
+    const factsTint = mix(token('green'), token('light-beige'), 0.2);
+    ok('and the two text colours among them clear 4.5:1 where they sit: the dark green on the Facts button\'s green tint, and the grey on the navy panel',
+       ratio(token('green-ink-strong'), factsTint) >= 4.5 && ratio(token('muted-on-navy'), token('navy')) >= 4.5, `${ratio(token('green-ink-strong'), factsTint).toFixed(2)}:1 and ${ratio(token('muted-on-navy'), token('navy')).toFixed(2)}:1`);
+    ok('no console errors loading All', pg.errors.length === 0, pg.errors[0]);
+    ok('no console errors loading the Landscape', lp.errors.length === 0, lp.errors[0]);
+  }
 };
 
 /* ── the front door's tiles ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -4959,8 +4650,8 @@ const frontDoorTests = async () => {
      first.d.body.classList.contains('about-view') && area.classList.contains('fd-js') && [...area.querySelectorAll('.fd-more-btn')].length === 3 &&
      [...area.querySelectorAll('.fd-more-btn')].every(b => b.getAttribute('aria-expanded') === 'false' && first.d.getElementById(b.getAttribute('aria-controls')) === b.closest('.fd-more').querySelector('.fd-more-body')));
   ok('the tiles that need only the data already in the page are drawn before the first paint: the papers, the Brief, the Landscape, the executive orders and the cases, each a line of its own',
-     ['papersCount', 'brief', 'landscape', 'orders', 'cases'].every(k => !line(k).hidden && line(k).textContent.trim()) && !!host('split').children.length && host('newest').children.length === 2 && host('pathways').children.length === 4 && host('areas').children.length >= 1 &&
-     ['split', 'newest', 'pathways', 'areas'].every(k => !host(k).hidden), ['papersCount', 'brief', 'landscape', 'orders', 'cases'].map(k => k + ': ' + line(k).textContent).join(' | '));
+     ['papersCount', 'brief', 'landscape', 'orders', 'cases'].every(k => !line(k).hidden && line(k).textContent.trim()) && !!host('split').children.length && host('newest').children.length === 2 && host('areas').children.length >= 1 &&
+     ['split', 'newest', 'areas'].every(k => !host(k).hidden), ['papersCount', 'brief', 'landscape', 'orders', 'cases'].map(k => k + ': ' + line(k).textContent).join(' | '));
   ok('the two tiles whose data is a file away are only their title, question and link at first: no line, no chart, no map, and no caption left over an empty space (the Fact Bank’s topics, the Government action tile’s map and bills line)',
      ['factBank', 'legislation'].every(k => line(k).hidden && line(k).textContent === '') && ['topics', 'map'].every(k => host(k).hidden && host(k).children.length === 0) &&
      wrap('topics').hidden && area.querySelector('.fd-wide').classList.contains('fd-no-map') &&
@@ -5025,17 +4716,15 @@ const frontDoorTests = async () => {
   /* The Brief tile against the Brief tab. */
   {
     const { w, d } = load('index.html', '#brief');
-    const paths = [...d.querySelectorAll('.ag-pathway')], ideas = d.querySelectorAll('.ag-idea[data-ag-kind="idea"]').length, pills = [...host('pathways').querySelectorAll('a.about-link')];
-    ok('the Brief tile counts the pathways and the ideas the Brief tab shows, and says whose brief it is and when, as the tab’s masthead does',
-       line('brief').textContent === `Becky Chao’s April 2026 brief: ${paths.length} pathways, ${ideas} ideas` && flat(d.getElementById('headerTabDescText')).includes('Becky Chao’s April 2026 brief'), `${line('brief').textContent} | ${paths.length} pathways, ${ideas} ideas`);
-    ok('there is a pill for each pathway, in the Brief’s order, each a link to that pathway (#brief/<id>), whose section is on the Brief tab',
-       pills.length === paths.length && pills.every((a, i) => a.getAttribute('href') === '#brief/' + paths[i].dataset.ag && a.textContent.replace(/\s*→\s*$/, '').length > 3) && pills.every(a => a.querySelector('.fd-arrow[aria-hidden="true"]')), pills.map(a => a.getAttribute('href')).join());
+    const paths = [...d.querySelectorAll('.ag-pathway')], ideas = d.querySelectorAll('.ag-tile[data-ag-kind="idea"]').length;
+    ok('the Brief tile counts the pathways and the ideas the Brief tab shows, and says whose brief it is and when (the masthead now names the brief by its title, 2026-12-15)',
+       line('brief').textContent === `Ideas for shared economic prosperity: ${paths.length} pathways, ${ideas} ideas` && flat(d.getElementById('headerTabDescText')).startsWith(w.eval('AGENDA_DATA.title') + ' details '), `${line('brief').textContent} | ${paths.length} pathways, ${ideas} ideas`);
   }
 
   /* The Landscape tile against the Landscape tab. */
   {
     const { d } = load('index.html', '#policy');
-    const rows = [...d.querySelectorAll('.pol-cat-row')].map(r => `${flat(r.querySelector('.pol-cat-row-title'))}:${nums(r.querySelector('.pol-cat-row-count').textContent)[0]}`);
+    const rows = [...d.querySelectorAll('.pol-cat-row')].map(r => `${flat(r.querySelector('.pol-cat-row-title'))}:${r.querySelectorAll('.pol-cat-card').length}`);
     const bars = [...host('areas').children].map(li => `${li.querySelector('.fd-bar-label').textContent}:${li.querySelector('.fd-bar-n').textContent}`), sum = rows.reduce((t, r) => t + Number(r.split(':')[1]), 0);
     ok('the Landscape tile’s bars are the Landscape tab’s areas, in its order (by name), each with the tab’s own count of policies, and the line adds them up',
        rows.length > 0 && bars.join('|') === rows.join('|') && line('landscape').textContent === `${sum} policies in ${rows.length} areas`, `${bars.join('|')} vs ${rows.join('|')} | ${line('landscape').textContent}`);
@@ -5139,8 +4828,8 @@ const frontDoorTests = async () => {
        !a.querySelector('[data-line="papersCount"]').hidden && a.querySelectorAll('.fd-tile-link').length === 5 && dead.errors.every(e => /no-such/.test(e)), flat(a).slice(0, 160) + ' | ' + dead.errors.join(' / '));
     const none = load('index.html', '#about', { transform: html => html.replace('const AGENDA_DATA', 'const NOT_AGENDA_DATA') });
     const b = none.d.getElementById('aboutArea');
-    ok('without the Brief’s data its tile loses its line and its pathways (and their caption) and keeps its link; the other tiles are drawn',
-       b.querySelector('[data-line="brief"]').hidden && b.querySelector('[data-fd="pathways"]').hidden && b.querySelector('[data-fd="pathways"]').parentElement.hidden && !!b.querySelector('a.fd-tile-link[href="#brief"]') &&
+    ok('without the Brief’s data its tile loses its line and keeps its link; the other tiles are drawn',
+       b.querySelector('[data-line="brief"]').hidden && !!b.querySelector('a.fd-tile-link[href="#brief"]') &&
        !b.querySelector('[data-line="papersCount"]').hidden && !b.querySelector('[data-line="landscape"]').hidden && !/undefined|NaN|null|\[object/.test(flat(b)), flat(b).slice(0, 120));
     const noOrders = load('index.html', '#about', { transform: html => html.replace('const EXECUTIVE_ORDERS = [', 'const EXECUTIVE_ORDERS = []; const __REAL_ORDERS = [') });
     const c = noOrders.d.getElementById('aboutArea');
@@ -5163,7 +4852,7 @@ const frontDoorTests = async () => {
   await frontDoorTests();
   await policyGovTests();
   if (compareAddressTests) await compareAddressTests();   // the Compare checks that wait for the browser's Back or a typed address (set up in the Compare block)
-  if (linksAddressTests) await linksAddressTests();   // the Links checks that wait for the browser's Back or a typed address (set up in the Links address block)
+  if (linksRemovedTests) await linksRemovedTests();   // the checks of the old Links addresses that wait for the browser (set up in the block that checks the view is gone)
   await syncedTextTests();
   await accessibilityTests();
   const { w, d, errors } = load('index.html', '#about');
@@ -5182,23 +4871,15 @@ const frontDoorTests = async () => {
      d.querySelectorAll('#allFactsView .fact-card').length === d.querySelectorAll('#allFactsView .cwrap').length);
   ok('every fact card leads with its verbatim quote (after its source band, which a card under a source header hides)',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => [...c.children].filter(el => !el.classList.contains('fc-source'))[0].matches('blockquote.fact-quote')));
-  ok('every fact card shows its category pills up front, outside the expandable detail',
-     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => !!c.querySelector('.fc-chips .chip') && !c.querySelector('.details .fc-chips')));
+  ok('every fact card shows its evidence type and keywords as one plain line up front (no pills but the two warnings), outside the expandable detail, with the caveat and suggested use inside it',
+     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => { const k = c.querySelector('.fc-head .fc-kind') || c.querySelector('.fc-kind'); return !!k && !c.querySelector('.details .fc-kind') && !c.querySelector('.fc-kind .chip:not(.chip-caution):not(.chip-access)') && !!c.querySelector('.details .fact-caveat') && !c.querySelector('.fc-open') === false && !c.querySelector(':scope > .fc-open') && (!c.querySelector('.fc-usage') || !!c.querySelector('.details .fc-usage')); }));
   ok('every fact card carries a source band with its paper\'s title and its author or writer, in the card\'s first position; the card head has no byline of its own',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => c.firstElementChild.matches('.fc-source') && c.querySelector('.fc-source-title').textContent.trim().length > 0 &&
        !!c.querySelector('.fc-source-by .fc-author') && c.querySelector('.fc-source-by .fc-author').textContent.trim().length > 0 && !c.querySelector('.fc-head .fc-src')));
-  ok('every source band carries a View Summary button to its own paper (the button a source header has), the same link as the card\'s expanded actions',
-     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => { const b = c.querySelector('.fc-source > a.act-btn'), a = c.querySelector('.fc-actions a.act-btn'); return !!b && b.textContent.trim().startsWith('View Summary →') && !!a && b.getAttribute('href') === a.getAttribute('href'); }));
-  ok('every fact card shows both ratings as bars up front, with Truth amber only when it is 2 or lower',
-     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => {
-       const bars = c.querySelectorAll('.fc-head .fc-bar');
-       if (bars.length !== 2) return false;
-       if (c.querySelector('.fc-head .fc-rate-lbl').textContent !== 'Political noteworthiness') return false;
-       const pol = bars[0], tr = bars[1];
-       return /^[1-5] of 5$/.test(pol.getAttribute('aria-label')) && /^[1-5] of 5$/.test(tr.getAttribute('aria-label')) &&
-              !pol.classList.contains('is-low') &&
-              tr.classList.contains('is-low') === (parseInt(tr.getAttribute('aria-label'), 10) <= 2);
-     }));
+  ok('every source band carries a "See full summary here" text link to its own paper, and the card\'s footer has no summary link of its own',
+     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => { const b = c.querySelector('.fc-source a.src-sumlink'); return !!b && b.textContent.trim().startsWith('See full summary here') && /^#entry\/[^/]+$/.test(b.getAttribute('href')) && !c.querySelector('.fc-actions a.act-link[href^="#entry"]'); }));
+  ok('every fact card shows both ratings as words up front ("Political noteworthiness 5 of 5 · Truth 4 of 5"), with no bars in the card head',
+     [...d.querySelectorAll('#allFactsView .fact-card')].every(c => /^Political noteworthiness [1-5] of 5 · Truth [1-5] of 5(, use with caution)?$/.test((c.querySelector('.fc-head .fc-rate') || { textContent: '' }).textContent) && !c.querySelector('.fc-head .fc-bar')));
   ok('no dot-glyph meters remain on the cards',
      !d.querySelector('#allFactsView .dots') && !d.querySelector('#allFactsView .fc-meter'));
   ok('every fact card explains both ratings in a rail-and-sentence row',
@@ -5212,10 +4893,10 @@ const frontDoorTests = async () => {
        const ctx = c.querySelector('.details .fact-context-d'), m = c.querySelector('.details .fact-methods');
        return !!ctx && !!m && (ctx.compareDocumentPosition(m) & 4) === 4;   // 4 = m follows ctx
      }));
-  ok('every fact card offers "View Summary", linking to its source entry',
+  ok('every fact card\'s footer is Open source and Copy fact + citation, with no summary link (the source header or band has it)',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => {
-       const a = c.querySelector('.details .fc-actions a.act-btn');
-       return !!a && a.textContent.trim().startsWith('View Summary →') && /^#entry\/[^/]+$/.test(a.getAttribute('href'));
+       const f = c.querySelector('.details .fc-actions');
+       return !!f && !!f.querySelector('a.act-btn[target]') && !!f.querySelector('button[data-copy]') && !f.querySelector('a[href^="#entry"]');
      }));
   ok('the surrounding paragraph is a panel like Methods & sourcing, with its label on the summary row',
      [...d.querySelectorAll('#allFactsView .fact-card')].every(c => {
@@ -5273,7 +4954,7 @@ const frontDoorTests = async () => {
      })());
   /* A card's source is read from its own View Summary link, not from its id: record ids are opaque
      (ADR 0003), and two of them (kf-41-1 and kf-41-3) belong to paper 228. */
-  const pidOf = el => { const a = el.querySelector('.fc-actions a.act-btn'); return a ? a.getAttribute('href').replace('#entry/', '') : null; };
+  const pidOf = el => { const a = el.querySelector('.fc-source a.src-sumlink'); return a ? a.getAttribute('href').replace('#entry/', '') : null; };
   {
     /* paging and source groups. A page holds at most 50 cards. Under the default sort a source's facts sit
        under one header and are never split across two pages (a page fills with whole sources, so it can hold a
@@ -5281,12 +4962,12 @@ const frontDoorTests = async () => {
     const list = d.getElementById('allFactsView'), pager = d.getElementById('kfPager');
     const wraps = () => [...list.querySelectorAll('.cwrap')];
     const heads = () => [...list.querySelectorAll('.g-head')];
-    const headPid = h => h.querySelector('a.act-btn').getAttribute('href').replace('#entry/', '');
+    const headPid = h => h.dataset.paperId;
     const nextBtn = () => pager.querySelector('[aria-label="Next page"]');
     const current = () => (pager.querySelector('[aria-current="page"]') || {}).textContent || null;
     const line = () => d.getElementById('kfResultLine').textContent;
     const snap = () => ({ ids: wraps().map(el => el.dataset.fid), pids: wraps().map(pidOf), inGroup: wraps().filter(el => el.classList.contains('in-group')).length,
-                          heads: heads().map(h => [headPid(h), h.querySelector('.g-count').textContent]) });
+                          heads: heads().map(h => [headPid(h), String(wraps().filter(el => pidOf(el) === headPid(h)).length) + ' facts']) });
     const walk = () => { const pages = [snap()]; for (let i = 0; i < 30 && !nextBtn().disabled; i++) { nextBtn().click(); pages.push(snap()); } return pages; };
     const setSort = v => { const s = d.getElementById('kfSort'); s.value = v; s.dispatchEvent(new w.Event('change', { bubbles: true })); };
     const total = Number(line().match(/of (\d+) facts/)[1]);
@@ -5308,18 +4989,17 @@ const frontDoorTests = async () => {
        pages.every(p => p.inGroup === p.heads.reduce((n, [pid]) => n + p.pids.filter(x => x === pid).length, 0)));
     pager.querySelector('.pager-nums button[data-page="1"]').click();
     ok('fact cards and source headers carry no methodology / region / category line (that line is the Papers cards\')',
-       !list.querySelector('.src-chips') && !list.querySelector('.fc-about'));
+       !list.querySelector('.src-chips') && !list.querySelector('.src-kind') && !list.querySelector('.fc-about'));
     ok('each source with two or more facts is a section holding its header and exactly its own cards, so the header can be pinned over them; a lone fact is not in a section',
        [...list.querySelectorAll('.g-group')].every(g => g.firstElementChild.matches('.g-head') && [...g.children].slice(1).length >= 2 &&
          [...g.children].slice(1).every(el => el.matches('.cwrap') && pidOf(el) === headPid(g.firstElementChild))) &&
        [...list.children].every(el => el.matches('.g-group') ? true : el.matches('.cwrap') && !el.classList.contains('in-group')));
-    ok('the default sort puts a source\'s facts under one header: title, byline, count and View Summary',
+    ok('the default sort puts a source\'s facts under one header: title and byline (no count and no button; a "See full summary here" text link)',
        list.classList.contains('grouped') && (() => {
          const h = heads()[0];
          const next = h && h.nextElementSibling;
          return !!h && !!h.querySelector('h3.g-title').textContent.trim() && !!h.querySelector('.g-meta .fc-author') &&
-           /^\d+ facts$/.test(h.querySelector('.g-count').textContent) &&
-           h.querySelector('a.act-btn').firstChild.textContent === 'View Summary →' && /^#entry\/\d+$/.test(h.querySelector('a.act-btn').getAttribute('href')) &&
+           !h.querySelector('.g-count') && !h.querySelector('a.act-btn') && !!h.querySelector('a.src-sumlink') && !h.querySelector('.g-right') && /^\d+$/.test(h.dataset.paperId) && !!h.querySelector('.src-date') &&
            !!next && next.classList.contains('cwrap') && pidOf(next) === headPid(h);
        })());
     /* A pinned header's rounded top corners are cutouts, and the cards scrolling behind it showed their own square corners (and the green rule down their left
@@ -5379,10 +5059,9 @@ const frontDoorTests = async () => {
          const cards = [...lst.querySelectorAll('.cwrap')];
          const heads = [...lst.querySelectorAll('.g-head')];
          return heads.every(h => {
-           const id = h.querySelector('a.act-btn').getAttribute('href').replace('#entry/', '');
+           const id = h.dataset.paperId;
            const mine = cards.filter(x => pidOf(x) === id);
-           return mine.length >= 2 && mine.every(x => x.classList.contains('in-group')) &&
-             new RegExp('^' + mine.length + ' (facts|of \\d+ facts)$').test(h.querySelector('.g-count').textContent);
+           return mine.length >= 2 && mine.every(x => x.classList.contains('in-group'));
          }) && cards.filter(x => !x.classList.contains('in-group')).every(x => cards.filter(y => pidOf(y) === pidOf(x)).length === 1);
        })());
     const pol = d.getElementById('kfMinPol'), ev = d.getElementById('kfEvidence');
@@ -5392,10 +5071,9 @@ const frontDoorTests = async () => {
          const cards = [...lst.querySelectorAll('.cwrap')];
          const heads = [...lst.querySelectorAll('.g-head')];
          return heads.every(h => {
-           const id = h.querySelector('a.act-btn').getAttribute('href').replace('#entry/', '');
+           const id = h.dataset.paperId;
            const mine = cards.filter(x => pidOf(x) === id);
-           return mine.length >= 2 && mine.every(x => x.classList.contains('in-group')) &&
-             new RegExp('^' + mine.length + ' (facts|of \\d+ facts)$').test(h.querySelector('.g-count').textContent);
+           return mine.length >= 2 && mine.every(x => x.classList.contains('in-group'));
          }) && cards.filter(x => !x.classList.contains('in-group')).every(x => cards.filter(y => pidOf(y) === pidOf(x)).length === 1);
        })());
     pol.value = '4'; pol.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -5429,6 +5107,7 @@ const frontDoorTests = async () => {
   {
     const pg = load('index.html', '#papers');
     const pw = pg.w, pd = pg.d;
+    await settle(40);   // the Keyword menu is filled when the Fact Bank's data has arrived
     const fire = (el, type) => el.dispatchEvent(new pw.Event(type, { bubbles: true }));
     const pick = (id, value) => { const s = pd.getElementById(id); s.value = value; fire(s, 'change'); };
     // The list holds one page (50 rows at most), so the number of matches is read from the result line.
@@ -5445,18 +5124,21 @@ const frontDoorTests = async () => {
        !pd.getElementById('sidebarToggle') && !pd.getElementById('searchInput'));
     const kidsP = [...pd.getElementById('papersArea').children].map(e => e.id).join();
     const tbP = pd.getElementById('ppToolbar'), sbP = pd.getElementById('ppFilters');
-    ok('the bar is the same two blocks as the Government action tab\'s toolbar and search bar, in that order, always showing (no More filters): the toolbar holds Category, Methodology and Region with the Reset button at its right end, the search bar holds search, Sort and the result line',
-       kidsP.includes('ppToolbar,ppFilters') && tbP.classList.contains('bar-toolbar') && sbP.classList.contains('bar-search') && ['ppCategory', 'ppMethod', 'ppRegion'].every(id => !!tbP.querySelector('#' + id)) &&
+    ok('the bar is the same two blocks as the Government action tab\'s toolbar and search bar, in that order, always showing (no More filters): the toolbar holds Methodology and Region with the Reset button at its right end, the keyword chips sit between it and the search bar, the search bar holds search, Sort and the result line',
+       tbP.classList.contains('bar-toolbar') && sbP.classList.contains('bar-search') && ['ppMethod', 'ppRegion'].every(id => !!tbP.querySelector('#' + id)) && !!pd.querySelector('#ppChips .kw-pill') && kidsP.includes('ppToolbar,ppChips,ppFilters') &&
        tbP.querySelector('.bar-toolbar-row').lastElementChild === pd.getElementById('ppReset') && !!sbP.querySelector('.search-wrap') && !!sbP.querySelector('#ppSort') && !!sbP.querySelector('#ppResultLine') &&
        !pd.getElementById('ppMoreToggle') && !pd.getElementById('ppMorePanel') && !pd.getElementById('ppMoreCount') && !pd.getElementById('ppClear') && !pd.querySelector('#papersArea .more-toggle, #papersArea .more-panel'));
-    ok('Category, Methodology and Region are one row of the toolbar, in that order',
-       (() => { const r = pd.getElementById('ppCategory').closest('.bar-toolbar-main'), s = [...r.querySelectorAll('select')]; return !!r && ['ppCategory', 'ppMethod', 'ppRegion'].map(id => s.indexOf(pd.getElementById(id))).join() === '0,1,2'; })());
+    ok('Methodology and Region are one row of the toolbar, in that order',
+       (() => { const r = pd.getElementById('ppMethod').closest('.bar-toolbar-main'), s = [...r.querySelectorAll('select')]; return !!r && ['ppMethod', 'ppRegion'].map(id => s.indexOf(pd.getElementById(id))).join() === '0,1'; })());
     const barCssP = [...pd.querySelectorAll('style')].map(el => el.textContent).join('\n');
     ok('the toolbar and the search bar stick in order, the search bar under the toolbar, and nothing sticks on a phone or a short window',
        /#papersArea \.bar-toolbar[^{]*\{[^}]*position:\s*sticky;\s*top:\s*0/.test(barCssP) && /#papersArea \.bar-search[^{]*\{[^}]*position:\s*sticky;\s*top:\s*calc\(var\(--bar-toolbar-h,\s*0px\)\s*\+\s*var\(--bar-chips-h/.test(barCssP) &&
        /@media \(max-width: 640px\), \(max-height: 760px\)\s*\{[^}]*#papersArea \.bar-search[^}]*position:\s*static/.test(barCssP));
-    ok('every Methodology, Category and Region has an option, with a count in its label',
-       [['ppMethod', n => n === 6], ['ppCategory', n => n >= 10], ['ppRegion', n => n === 2]].every(([id, fits]) => {
+    const kwBtns = () => [...pd.querySelectorAll('#ppKwPills .kw-pill')];
+    ok('every keyword the Fact Bank has is a chip, all showing at once, after an All chip that starts pressed, each with its paper count',
+       kwBtns().length > 10 && kwBtns()[0].textContent === 'All' && kwBtns()[0].getAttribute('aria-pressed') === 'true' && kwBtns().slice(1).every(b => !!b.querySelector('.kw-count') && b.getAttribute('aria-pressed') === 'false') && !pd.getElementById('ppChips').hidden);
+    ok('every Methodology and Region has an option, with a count in its label',
+       [['ppMethod', n => n === 6], ['ppRegion', n => n === 2]].every(([id, fits]) => {
          const opts = [...pd.getElementById(id).options].filter(o => o.value !== 'all');
          return fits(opts.length) && opts.every(o => / \(\d+\)$/.test(o.textContent));
        }));
@@ -5475,18 +5157,21 @@ const frontDoorTests = async () => {
     pick('ppMethod', 'peer-reviewed');
     ok('choosing a Methodology narrows the list and counts in the Reset button: Reset all (1)',
        matches() > 0 && matches() < total && rows() === Math.min(matches(), 50) && reset().classList.contains('is-on') && resetText() === 'Reset all (1)');
-    const cat = [...pd.getElementById('ppCategory').options].find(o => o.value !== 'all' && !o.disabled);
-    pick('ppCategory', cat.value);
-    ok('a Category counts too, and narrows the list further',
+    const cat = { value: kwBtns()[1].dataset.kw };
+    kwBtns()[1].click();
+    ok('a Keyword counts too, and narrows the list further',
        resetText() === 'Reset all (2)' && matches() > 0 && matches() < total);
+    // the papers that carry the keyword are the ones with a fact that does, and among those the method picked (Peer-Reviewed) is what is counted
+    const kwTruth = JSON.parse(pw.eval(`(() => { const ids = new Set(FACT_BANK.filter(f => (f.keywords || []).includes(${JSON.stringify(cat.value)})).map(f => String(f.paperId))); return JSON.stringify(RESEARCH_DATA.filter(r => ids.has(String(r.id)) && getEvidenceType(r) === 'peer-reviewed').length); })()`));
+    ok('the Keyword filter keeps the papers that have a fact with that keyword (and the Methodology still chosen), and a paper with no fact has no keyword', matches() === kwTruth && kwBtns()[1].getAttribute('aria-pressed') === 'true' && kwBtns()[0].getAttribute('aria-pressed') === 'false', `${matches()} / ${kwTruth}`);
     const reg = [...pd.getElementById('ppRegion').options].find(o => o.value !== 'all' && !o.disabled);
     pick('ppRegion', reg.value);
     ok('and so does a Region', resetText() === 'Reset all (3)' && matches() > 0);
     ok('an option with nothing behind it is disabled unless it is the current choice',
        [...pd.getElementById('ppMethod').options].every(o => o.value === 'all' || o.disabled === (/\(0\)$/.test(o.textContent) && pd.getElementById('ppMethod').value !== o.value)));
     reset().click();
-    ok('Reset all puts Methodology, Category and Region back and restores the list',
-       ['ppMethod', 'ppCategory', 'ppRegion'].every(id => pd.getElementById(id).value === 'all') &&
+    ok('Reset all puts Methodology, Keyword and Region back and restores the list',
+       ['ppMethod', 'ppRegion'].every(id => pd.getElementById(id).value === 'all') && kwBtns()[0].getAttribute('aria-pressed') === 'true' &&
        matches() === total && rows() === 50 && !reset().classList.contains('is-on') && resetText() === 'Reset all' && line().startsWith(`${total} of ${total} papers.`));
 
     const box = pd.getElementById('ppSearch');
@@ -5589,17 +5274,19 @@ const frontDoorTests = async () => {
     // A summary whose paper is archived is never shown (nothing attaches it), so there is no row to read for it
     const pilotIds = Object.keys(sw.eval('PAPER_SUMMARIES')).filter(id => research.some(r => String(r.id) === id));
     const kids = row => [...row.querySelector('.src-body').children].map(c => c.className.split(' ')[0]).join();
-    const facts = row => ({ layout: kids(row), aboveButtons: !!row.querySelector('.src-body > .src-chips + .src-actions'), labels: [...row.querySelectorAll('.src-chips .src-chip')].map(c => c.dataset.kind).join(), facts: row.querySelectorAll('.src-chips .src-chip').length, published: [...row.querySelectorAll('.src-chips .src-chip')].some(c => c.dataset.kind === 'Published'), buttons: [...row.querySelectorAll('.src-actions .cite-act')].map(b => b.textContent.trim()).join(' | '), side: !!row.querySelector('.src-side'), detail: !!row.querySelector('.src-detail') });
+    const facts = row => ({ layout: kids(row), kind: (row.querySelector('.src-main .src-kind') || { textContent: '' }).textContent, chips: row.querySelectorAll('.src-chips, .src-chip').length, published: /Published/.test((row.querySelector('.src-main .src-kind') || { textContent: '' }).textContent), buttons: [...row.querySelectorAll('.src-actions .cite-act')].map(b => b.textContent.trim()).join(' | '), side: !!row.querySelector('.src-side'), detail: !!row.querySelector('.src-detail') });
     const read = async id => {
       box.value = research.find(r => String(r.id) === id).title; fire(box, 'input'); await wait(300);
       const row = open(sd.querySelector(`.src-row[data-entry-id="${id}"]`));
       const take = row.querySelector('.src-take'), lede = row.querySelector('.src-lede'), basis = row.querySelector('.src-basis');
-      return { id, marked: row.hasAttribute('data-summary'), lede: lede && lede.textContent.trim(), hasPara: !!row.querySelector('.src-para'), bullets: !!row.querySelector('.src-takeaways'),
+      return { id, reviewedRow: row.dataset.summary === 'reviewed', basisData: String(sw.eval('PAPER_SUMMARIES')[id].basis), marked: row.hasAttribute('data-summary'), lede: lede && lede.textContent.trim(), hasPara: !!row.querySelector('.src-para'), bullets: !!row.querySelector('.src-takeaways'),
                basis: basis && basis.textContent.trim(), hasTake: !!take, takeOk: !take || (take.querySelector('.src-take-label').textContent === 'Take note' && take.querySelectorAll('.src-para').length === 1), ...facts(row) };
     };
     const pilot = [];
     for (const id of pilotIds) pilot.push(await read(id));
     // The paper left without a summary, found by its title. (With none left, every row is plain and the first one on the page will do.)
+    box.value = ''; fire(box, 'input'); await wait(300);
+    ok('the note that summaries are drafts is above the list, once, and shown while the page has a draft', !!sd.getElementById('ppDraftNote') && !sd.getElementById('ppDraftNote').hidden && /drafts/.test(sd.getElementById('ppDraftNote').textContent));
     box.value = left ? left.title : ''; fire(box, 'input'); await wait(300);
     const plain = open(sd.querySelector('.src-row:not([data-summary])'));
     const plainId = plain.dataset.entryId, plainBullet = plain.querySelector('.src-takeaways li').textContent.trim().toLowerCase().slice(0, 40);
@@ -5607,13 +5294,13 @@ const frontDoorTests = async () => {
     ok('an open summary row shows a lede and a body paragraph, and no bullets',
        pilot.every(p => p.lede && p.lede.length > 20 && p.hasPara && !p.bullets));
     // the note in parentheses can hold parentheses of its own, so it is matched up to the last one
-    ok('every summary says where its text came from and whether it was reviewed',
-       pilot.every(p => /^Summary written from the (full text|abstract only)( \(.+\))?\. (Draft, not yet reviewed|Reviewed )/.test(p.basis)));
+    ok('a draft summary carries no line about where its text came from (the page says once, above the list, that summaries are drafts), and a reviewed one says where its text came from and when it was reviewed',
+       pilot.every(p => p.reviewedRow ? /^Summary written from the (full text|abstract only)( \(.+\))?\. Reviewed /.test(p.basis) : !p.basis));
     ok('a "Take note" paragraph, when there is one, is labelled and is a single paragraph', pilot.every(p => p.takeOk));
-    ok('a summary written from the abstract only has no note', pilot.filter(p => /abstract only/.test(p.basis)).every(p => !p.hasTake));
+    ok('a summary written from the abstract only has no note', pilot.filter(p => /abstract only/.test(p.basisData)).every(p => !p.hasTake));
     ok('a paper without a summary keeps its key finding and bullets', !!plain.querySelector('.src-finding') && !plain.querySelector('.src-lede') && !!plain.querySelector('.src-takeaways li'));
-    ok('every open row shows its text, with the details pills (Category, Methodology, Region) directly above the buttons, then Open source and Copy summary + citation',
-       [...pilot, facts(plain)].every(p => p.layout === 'src-text,src-chips,src-actions' && p.aboveButtons && /^Category,Methodology,Region$/.test(p.labels) && /^(Open source ↗ \| )?Copy summary \+ citation$/.test(p.buttons) && !p.side && !p.detail));
+    ok('every open row shows its text, then one line of actions: Open source, Copy summary + citation (a text link) and the facts link; no pills, and methodology and region are one plain line under the byline',
+       [...pilot, facts(plain)].every(p => p.layout === 'src-text,src-actions' && p.chips === 0 && /^[^·]+ · [^·]+$/.test(p.kind) && /^(Open source ↗ \| )?Copy summary \+ citation$/.test(p.buttons) && !p.side && !p.detail));
     // jsdom has no clipboard, so copyText takes its textarea path; capture what it selects
     let copied = null;
     sw.HTMLTextAreaElement.prototype.select = function () { copied = this.value; };
@@ -5622,7 +5309,7 @@ const frontDoorTests = async () => {
     const plainCopy = copyOf(plain);
     ok('Copy summary + citation on a paper without a summary copies its key finding, its takeaways and its citation',
        !!plainCopy && plainCopy.startsWith(plain.querySelector('.src-finding').textContent.trim()) && plainCopy.includes('\n- ') && /\n\nSource: .+ \(\d{4}\)\. .+ https?:\/\//s.test(plainCopy), plainCopy);
-    ok('an open row does not say the date twice: the facts line holds no Published, the byline above it has the date',
+    ok('an open row does not say the date twice: the kind line holds no Published, the byline above it has the date',
        [...pilot, facts(plain)].every(p => !p.published) && /\b(19|20)\d\d$/.test(plain.querySelector('.src-meta').textContent.trim()));
     const find = async q => { box.value = q; fire(box, 'input'); await wait(300); return [...sd.querySelectorAll('#cardsGrid .src-row')].map(r => r.dataset.entryId); };
     const hits = await find(pilot[0].lede.toLowerCase().slice(0, 40));

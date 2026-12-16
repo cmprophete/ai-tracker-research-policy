@@ -15,23 +15,21 @@
   #aboutArea {
     --fd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --fd-track: color-mix(in srgb, var(--navy) 9%, var(--surface));   /* the groove a bar runs in */
-    --fd-lift: 0 14px 32px -14px rgba(44, 50, 84, 0.28);              /* a tile under the pointer: the one new shadow */
     padding-bottom: 16px;   /* with the 40px of .cards-area: 56px between the credit and the footer */
   }
-  .fd-tile[data-group="research"] { --part: var(--green); }
-  .fd-tile[data-group="policy"] { --part: var(--pink); }
-  .fd-tile[data-group="government"] { --part: var(--gold); }
+  /* The tiles have no tint of their own colour any more (a green, a pink and a gold corner, one for each part, until 2026-12-15): the page has one accent. */
 
   /* ── the opening: the lede, then the one paragraph, at the lede's measure ── */
   .fd-hero { padding-top: var(--masthead-top); }
   .fd-hero .about-lede { margin: 0 0 12px; }
   .fd-hero .about-section-text { max-width: var(--lede-measure); margin: 0; }
 
-  /* ── the bands. The part's own rule and numbered heading come from .about-section[data-group] and .about-section-label (policy.css); the numbers are a CSS
-        counter, which .fd-bands starts, so the heading's own text stays "Research" and "Policy". ── */
-  .fd-bands { counter-reset: about-part; margin-top: 36px; }
-  .fd-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-bottom: 36px; }
-  .fd-band + .fd-band { margin-top: 4px; }
+  /* ── the bands. The part's own rule and icon heading come from .about-section[data-group] and .about-section-label (policy.css); the icon is CSS, so the heading's own text stays "Research" and "Policy". ── */
+  .fd-bands { margin-top: 36px; }
+  /* A band is a panel, one step darker than the page, whose own top rule is gone (the green, pink and gold rules went with the three colours). */
+  .fd-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 28px 28px 30px; background: var(--band); border-radius: 20px; }
+  .about-section.fd-band[data-group] { border-top: none; padding-top: 28px; }
+  .fd-band + .fd-band { margin-top: 20px; }
   .fd-bands + .about-closing { margin-top: 8px; }
   .fd-text .about-section-text { max-width: 680px; }
   .fd-note { margin: 0; }
@@ -88,11 +86,16 @@
   .fd-tile {
     position: relative; display: flex; flex-direction: column; gap: 6px; padding: 19px 21px 21px; border-radius: var(--r-card);
     border: 1px solid var(--field-border);   /* the site's field-border colour: 3:1 against the page and the tile's own surface (WCAG 1.4.11); the pixel it takes comes off the padding */
-    background: radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--part, var(--navy)) 13%, transparent) 0%, transparent 70%), var(--surface);
+    background: var(--surface);
     box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05);
-    transition: transform 0.22s var(--fd-ease), box-shadow 0.22s var(--fd-ease);
+    transition: border-color 0.15s;
   }
-  @media (hover: hover) { .fd-tile:hover { transform: translateY(-2px); box-shadow: var(--fd-lift); } }
+  /* A tile under the pointer says so without moving or glowing: its edge goes to navy and its title is underlined, as a link's is. The tiles used to arrive one after another, each fading up, and to lift
+     with a shadow on hover; both went on 2026-12-15 (the site review: the same motion on every card is the mark of a template), so a tile is simply there. */
+  @media (hover: hover) {
+    .fd-tile:hover { border-color: var(--navy); }
+    .fd-tile:hover .fd-tile-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  }
   .fd-tile-title { margin: 2px 0 0; padding-right: 30px; font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: var(--headline); }
   /* The whole tile is the link: the link's ::after covers the tile. The pills, the map and the paper entries sit above it (below) so each can be pressed. */
   .fd-tile-link { color: inherit; text-decoration: none; }
@@ -105,12 +108,6 @@
   .fd-go { position: absolute; top: 18px; right: 18px; color: var(--navy); opacity: 0.6; pointer-events: none; transition: transform 0.2s var(--fd-ease), opacity 0.2s; }
   .fd-tile:hover .fd-go, .fd-tile:focus-within .fd-go { opacity: 1; transform: translateX(3px); }
   .fd-tile .about-link, .fd-tile .fd-map-block, .fd-tile .fd-list li { position: relative; z-index: 1; }
-
-  /* the tiles arrive one after another (only while nobody has asked for less motion) */
-  @media (prefers-reduced-motion: no-preference) {
-    .fd-tile { animation: fd-rise 0.5s var(--fd-ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
-    @keyframes fd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  }
 
   /* ── what is inside a tile ── */
   .fd-ask { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--text); }
@@ -173,6 +170,7 @@
   /* The contact line under the credit at the foot of the page: the address is one inline link, set like the links in the team's own sentences (.about-section-text a), and the
      line is the credit's own type. */
   .fd-contact { margin-top: 6px; }
+  /* The closing: the credit and the contact line on the left, the full Economic Security Project logo (assets/esp-logo-beige.png, saved at 3x the size it is shown so a phone's screen stays sharp) at the right. */
   .fd-contact a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .fd-contact a:hover { text-decoration-thickness: 2px; }
 

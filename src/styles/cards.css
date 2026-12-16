@@ -61,11 +61,14 @@
   .cards-view #papersArea { display: block; max-width: var(--content-max); margin: 0; width: 100%; }
   .cards-view .cards-area { padding-top: 0; }
   #papersArea .cards-grid { margin-top: 16px; }
+  /* The Papers masthead is the same as every other tab's (shell.css: the lede, the standfirst, the hairline under it). It was a tinted band on 2026-12-15 (the owner's mockup); on 2026-12-16 she asked for it to match the other tabs. */
   /* The Fact Bank's card surface: light beige, a 1px divider border, the card radius. The left rule is an inset
      shadow rather than a border, so the border stays the same all round and the rule moves nothing. */
   .src-row {
     background: var(--light-beige); border: 1px solid var(--divider); border-radius: var(--r-card);
     transition: background 0.15s, box-shadow 0.15s;
+    /* The list is a one-column grid (.cards-grid, 1fr), and a 1fr column will not shrink below the widest row's minimum width. A row's date block, its 40px of right padding and its Facts button, which does not wrap, add up to about 390px, so at 360px and 320px the column and the page ran wider than the screen and the Facts button and the arrow were cut off (WCAG 1.4.10, found in Chrome 2026-12-15; jsdom has no layout, so tests/interactions.js pins the rule). With min-width: 0 the row can be as narrow as the screen. */
+    min-width: 0;
   }
   .src-row:hover { background: #fdfaef; box-shadow: inset 3px 0 0 var(--green); }
   .src-row.open { box-shadow: inset 3px 0 0 var(--green); }
@@ -89,7 +92,19 @@
   }
   .src-toggle .ui-chevron { margin-top: 5px; }
   .src-row.open .src-toggle .ui-chevron { transform: rotate(0deg); }
-  .src-main { display: block; min-width: 0; }
+  .src-main { display: block; min-width: 0; flex: 1; }
+  /* The date block at the left of a Papers row (the month over the year), and the chevron at the right end of the header: both are the owner's mockup of 2026-12-15. The date is a picture of the one said in the
+     byline (.src-when), which is visually hidden but still read. The header stays one flex row; the chevron is placed at the row's right edge so the Facts button sits beside it. */
+  .src-date { flex: none; width: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; margin: 0 4px 0 0; padding-right: 12px; border-right: 1px solid var(--divider); align-self: stretch; }
+  /* The month is 10.5px text, so it takes --green-ink: --green-deep was 3.99:1 on a row and 3.72:1 on the hover tint, under the 4.5:1 that small text needs (WCAG 1.4.3). */
+  .src-date-m { font-family: var(--grot); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green-ink); line-height: 1.2; }
+  .src-date-y { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--headline); line-height: 1.2; }
+  .src-when { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .src-head { position: relative; padding-right: 40px; }
+  .src-toggle .ui-chevron { position: absolute; right: 16px; top: calc(50% - 5px); margin: 0; }
+  .src-facts { margin-right: 8px; }
+  #papersArea .src-head { background: transparent; }
+  #papersArea .src-row:not(.open):hover .src-head { background: color-mix(in srgb, var(--navy) 4%, var(--light-beige)); }
   /* The type is the Fact Bank's, value for value, so the two tabs read as one. The title is its source band's title
      (Public Sans bold, 15.5px). It was semibold, a step lighter than the Fact Bank's, and before that Haas Grotesk at
      600, a face that ships in Roman only, so the 600 never rendered and the heading looked light. The byline is its
@@ -113,6 +128,9 @@
     transition: background 0.15s, color 0.15s;
   }
   .src-facts:hover { background: var(--navy); color: var(--beige); }
+  /* On the Papers list the facts button wears the one green accent (the owner, 2026-12-15): a soft green fill and a deep green word, navy when pressed. The Fact Bank's own View Summary button keeps its outline. */
+  #papersArea .src-facts { background: color-mix(in srgb, var(--green) 20%, var(--light-beige)); border-color: color-mix(in srgb, var(--green-deep) 55%, transparent); color: var(--green-ink-strong); }
+  #papersArea .src-facts:hover { background: var(--navy); border-color: var(--navy); color: var(--beige); }
   .src-facts[hidden], .src-body[hidden] { display: none; }
   /* The open row, top to bottom: the paper's facts in one line, then its text across the whole row, then the
      four citation buttons. The left padding lines the body up with the title, past the chevron. (The text was
@@ -128,7 +146,7 @@
   .src-para { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--text); text-wrap: pretty; }
   .src-take {
     margin-top: 12px; padding: 9px 14px;
-    background: var(--beige); border-left: 3px solid var(--green); border-radius: 0 var(--r-card) var(--r-card) 0;
+    background: var(--beige); border-radius: var(--r-card);   /* no green stripe (the owner, 2026-12-16) */
   }
   .src-take .src-para { margin: 0; font-size: 13px; line-height: 1.55; }
   .src-take-label {
@@ -149,20 +167,10 @@
     content: ""; position: absolute; left: 2px; top: 0.6em;
     width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.7;
   }
-  /* The source's details (category, methodology, region) are a row of pills between the text and the two buttons (a child of .src-body, so the body's gap spaces it). They are
-     the Fact Bank's pills value for value (#factBankArea .chip in policy.css: Haas Grotesk 11px/500, the micro-tag
-     radius, 2.5px 9px of padding), and like those they carry no visible label. The category is tinted green, as a
-     fact's topic pills are; the other two are plain, as its evidence-type pill is. Each pill says what it is in a
-     tooltip and to a screen reader (see sourceDetailsHTML). The row wraps by pill, so on a phone a pill is never
-     split. The date is not here: the byline above already says it. */
-  .src-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .src-chip {
-    display: inline-flex; align-items: center;
-    font-family: var(--grot); font-size: 11px; font-weight: 500; letter-spacing: 0.02em; line-height: 1.6;
-    border-radius: var(--r-tag); padding: 2.5px 9px;
-    background: var(--beige); border: 1px solid var(--divider); color: var(--text);
-  }
-  .src-chip-cat { background: rgba(112,173,143,0.16); border-color: rgba(112,173,143,0.55); color: var(--headline); }
+  /* The source's methodology and region are one plain line under the byline (the owner, 2026-12-16; they were three pills above the buttons). The category is not shown: the filter bar says it. */
+  .src-kind { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text); }
+  .src-draft-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--text); }
+  .src-draft-note[hidden] { display: none; }
   /* The row's two buttons, Open source and Copy summary + citation, run along the bottom of the open row in one
      line. They are the Fact Bank's buttons (.act-btn in policy.css), value for value: Haas Grotesk 12px semibold,
      4px 12px of padding, a navy fill on hover, green once copied. */
@@ -170,6 +178,15 @@
   .src-actions .cite-act { padding: 4px 12px; font-family: var(--grot); letter-spacing: 0.02em; }
   .src-actions .cite-act:hover { color: var(--beige); }
   .src-actions .cite-act.copied { background: var(--green); border-color: var(--green); color: var(--headline); }
+  /* On the Papers list "Open source" is the one button; copying is a text link and the facts link is a text link at the right end of the same line (the owner, 2026-12-16). */
+  #papersArea .src-actions { align-items: center; gap: 8px 16px; }
+  #papersArea .src-actions .cite-act--link { padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  #papersArea .src-actions .cite-act--link:hover { background: none; color: var(--navy); text-decoration-color: var(--navy); }
+  #papersArea .src-actions .cite-act--link.copied { background: none; border: 0; color: var(--green-ink-strong); }
+  #papersArea .src-actions .src-facts { margin: 0 0 0 auto; padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  #papersArea .src-actions .src-facts:hover { background: none; color: var(--navy); text-decoration-color: var(--navy); }
+  /* The summary's lede is regular weight in the headline colour at the body's size (the owner, 2026-12-16), not the 16px it was. */
+  #papersArea .src-lede { font-size: 14px; line-height: 1.6; }
   @media (max-width: 860px) {
     .src-body { padding-right: 16px; }
   }
@@ -346,9 +363,18 @@
   footer {
     background: var(--navy); color: var(--divider);
     border-top: none; padding: 20px 32px;
-    text-align: center; font-size: 12.5px;
+    font-size: 12.5px;
     flex-shrink: 0;
   }
+  /* The full ESP logo (the beige one, for the navy band) closes every page at the footer's right, the text at its left, in the page's own column (the owner, 2026-12-15). */
+  .footer-in { max-width: var(--layout-max); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+  .footer-text p { margin: 0; }
+  .footer-text p + p { margin-top: 6px; }
+  footer .about-credit { color: var(--divider); font-size: 12.5px; }
+  footer .fd-contact a { color: var(--beige); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  footer .fd-contact a:hover { text-decoration-thickness: 2px; }
+  .footer-logo { height: 56px; width: auto; display: block; }
+  @media (max-width: 560px) { .footer-in { justify-content: center; text-align: center; } .footer-logo { height: 48px; } }
 
   @media (max-width: 900px) {
     /* Matches .cards-area's 28px → 16px step below, so the masthead and
@@ -362,7 +388,10 @@
        full-height row of its own. */
     .header-inner { flex-wrap: wrap; justify-content: center; gap: 12px; }
     .header-text { flex-basis: 100%; text-align: center; }
-    .site-header { padding: 20px 20px 18px; }
+    .site-header { padding: 18px 20px 18px; }
+    .header-brand .header-logo { height: 40px; width: auto; }
+    /* On a phone the logo has a row of its own above the title, so neither is squeezed. */
+    .header-brand { flex-direction: column; gap: 10px; }
 
     /* Policy filterbar — horizontal scroll instead of wrapping */
 
@@ -376,3 +405,7 @@
     .pol-modal { padding: 20px 16px 16px; }
   }
 
+  /* "See full summary here": a plain text link at the right of a Papers row's header, on the title's line (the owner, 2026-12-16). It sits before the chevron's 40px of padding and opens the pop-out. */
+  .src-head .src-sumlink { flex: none; align-self: flex-start; margin: 11px 0 0 8px; font-size: 13px; line-height: 1.3; color: var(--text); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  .src-head .src-sumlink:hover { color: var(--navy); text-decoration-color: var(--navy); }
+  @media (max-width: 560px) { .src-head .src-sumlink { display: none; } }

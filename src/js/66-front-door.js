@@ -84,7 +84,7 @@
   const FD_LINES = {
     factBank:    { group: 'facts',  data: fdFacts,  text: f => `${fdCount(f.n, 'fact')} from ${fdCount(f.sources, 'paper')}` },
     papersCount: { group: 'static', data: fdPapers, text: p => fdCount(p.n, 'paper') },
-    brief:       { group: 'static', data: fdBrief,  text: b => `${b.author}\u2019s${b.when ? ' ' + b.when : ''} brief: ${fdCount(b.pathways.length, 'pathway')}, ${fdCount(b.ideas, 'idea')}` },
+    brief:       { group: 'static', data: fdBrief,  text: b => `Ideas for shared economic prosperity: ${fdCount(b.pathways.length, 'pathway')}, ${fdCount(b.ideas, 'idea')}` },
     landscape:   { group: 'static', data: fdAreas,  text: a => `${fdCount(a.policies, 'policy', 'policies')} in ${fdCount(a.areas, 'area')}` },
     legislation: { group: 'bills',  data: fdBills,  text: b => fdCount(b.n, 'bill') + fdSince(', read ', b.read) },
     orders:      { group: 'static', data: fdOrders, text: o => fdCount(o.n, 'executive order') + fdSince(', read through ', o.through) },
@@ -94,7 +94,6 @@
     topics:   { group: 'facts',  data: fdFacts,  draw: (host, f) => fdBars(host, f.topics.slice(0, +host.getAttribute('data-n') || 6)) },
     split:    { group: 'static', data: fdPapers, draw: (host, p) => fdSplit(host, p) },
     newest:   { group: 'static', data: fdPapers, draw: (host, p) => fdNewest(host, p.newest.slice(0, +host.getAttribute('data-n') || 2)) },
-    pathways: { group: 'static', data: fdBrief,  draw: (host, b) => fdPathways(host, b.pathways) },
     areas:    { group: 'static', data: fdAreas,  draw: (host, a) => fdBars(host, a.rows) },
     map:      { group: 'bills',  data: fdBills,  draw: (host, b) => fdMap(host, b.by) },
   };
@@ -150,19 +149,6 @@
       a.appendChild(fdEl('span', 'fd-hit-meta', r.source + (r.added && legDateLong(r.added) ? ', added ' + fdDate(r.added) : '')));
       li.appendChild(a);
       host.appendChild(li);
-    });
-    return true;
-  }
-  /* The Brief's pathways as pills, each a link to that pathway (#brief/<id>). */
-  function fdPathways(host, pathways) {
-    host.textContent = '';
-    if (!pathways.length) return false;
-    pathways.forEach(p => {
-      const a = fdEl('a', 'about-link', p.label + ' '), arrow = fdEl('span', 'fd-arrow', '\u2192');
-      a.href = '#brief/' + p.id;
-      arrow.setAttribute('aria-hidden', 'true');
-      a.appendChild(arrow);
-      host.appendChild(a);
     });
     return true;
   }
@@ -254,6 +240,16 @@
       if (go) host.addEventListener('click', () => go.click());
     });
   }
+  /* A tile's link, a section link and the map all open a tab from low down the About page. The page kept its scroll position, so the viewer landed part-way down the tab, under a different heading than the one the
+     link named (the owner, 2026-12-16: "some of the links direct the viewer to different areas and headers"). Each now opens its tab at the top. A paper in "Newest added" is left alone: it opens its own row. */
+  function fdTopOnOpen(area) {
+    area.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest('a.fd-tile-link, a.about-link[href^="#"]');
+      if (a) requestAnimationFrame(() => window.scrollTo(0, 0));
+    });
+    area.querySelectorAll('[data-fd="map"]').forEach(host => host.addEventListener('click', () => requestAnimationFrame(() => window.scrollTo(0, 0))));
+  }
   const fdIdle = fn => (typeof window.requestIdleCallback === 'function') ? window.requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200);
 
   function buildFrontDoor() {
@@ -263,6 +259,7 @@
     area.classList.add('fd-js');
     fdFold(area);
     fdWireMap(area);
+    fdTopOnOpen(area);
     fdDraw(area);
     // The Fact Bank's and the bills' files, once the view is drawn and the browser has a moment: what a file adds is drawn when it arrives, unless it was in the page already and drew at once.
     fdIdle(() => {

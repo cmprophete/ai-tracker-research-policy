@@ -41,8 +41,13 @@
 </main><!-- /app-layout -->
 
 <footer>
-  AI Tracker: Research and Policy ·
-  Economic Security Project
+  <div class="footer-in">
+    <div class="footer-text">
+      <p class="about-credit">Created and maintained by members of the Ideas Team: Becky Chao, Mike Konczal, and Christelle Prophete.</p>
+      <p class="about-credit fd-contact">Questions or corrections? Email <a href="mailto:ideasteam@economicsecurityproject.org">ideasteam@economicsecurityproject.org</a>.</p>
+    </div>
+    <img class="footer-logo" src="assets/esp-logo-beige.png" width="135" height="57" alt="Economic Security Project">
+  </div>
 </footer>
 
 
@@ -57,7 +62,7 @@
   @@include src/js/10-policy-map.js@@
   @@include src/js/20-cite-export.js@@
   @@include src/js/30-policy-compare.js@@
-  @@include src/js/30-policy-links.js@@
+  @@include src/js/31-policy-linkmap.js@@
   @@include src/js/32-policy-draft.js@@
   @@include src/js/35-agenda.js@@
   @@include src/js/40-router.js@@
@@ -66,6 +71,7 @@
   @@include src/js/65-policy-gov.js@@
   @@include src/js/66-front-door.js@@
   @@include src/js/70-render.js@@
+  @@include src/js/72-paper-modal.js@@
   @@include src/js/80-fact-bank.js@@
 })();
 </script>

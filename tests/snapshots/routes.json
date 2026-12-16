@@ -446,6 +446,36 @@
     "announce": "Policy landscape view",
     "hash": "#compare/reskilling-accounts/job-guarantee"
   },
+  "#map": {
+    "errors": [],
+    "bodyClasses": [
+      "policy-view"
+    ],
+    "nav": [
+      "viewPolicy"
+    ],
+    "navSelected": [
+      "viewPolicy"
+    ],
+    "panelLabelledBy": "viewPolicy",
+    "announce": "Policy landscape view",
+    "hash": "#map"
+  },
+  "#map/anything": {
+    "errors": [],
+    "bodyClasses": [
+      "policy-view"
+    ],
+    "nav": [
+      "viewPolicy"
+    ],
+    "navSelected": [
+      "viewPolicy"
+    ],
+    "panelLabelledBy": "viewPolicy",
+    "announce": "Policy landscape view",
+    "hash": "#map"
+  },
   "#enforcement/states": {
     "errors": [],
     "bodyClasses": [
@@ -489,7 +519,7 @@
     ],
     "panelLabelledBy": "viewPolicy",
     "announce": "Policy landscape view",
-    "hash": "#links/job-guarantee"
+    "hash": "#policy"
   },
   "#links/ui-reform": {
     "errors": [],
@@ -504,7 +534,7 @@
     ],
     "panelLabelledBy": "viewPolicy",
     "announce": "Policy landscape view",
-    "hash": "#links/ui-reform"
+    "hash": "#policy"
   },
   "#links/nowhere": {
     "errors": [],
@@ -519,7 +549,7 @@
     ],
     "panelLabelledBy": "viewPolicy",
     "announce": "Policy landscape view",
-    "hash": "#links/job-guarantee"
+    "hash": "#policy"
   },
   "#all/topic/bias": {
     "errors": [],

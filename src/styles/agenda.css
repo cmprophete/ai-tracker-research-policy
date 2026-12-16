@@ -2,71 +2,80 @@
      Drawn by src/js/35-agenda.js. The tab shows/hides itself in policy.css (#agendaArea); everything here is scoped to it.
      Type is the site's, not its own: the section heading is About's (20px bold Public Sans, the largest bold the app sets in it),
      the body is About's 15px, the closed idea's title is the body size in bold and its opening line and the sources are the 13px of
-     a note, labels are the 11px uppercase grotesk of a row count. The serif belongs to the masthead's lede alone. Each pathway
-     wears the colour of the Landscape area it is (--cat-color, set inline from CAT_COLOR_VARS), as a rule, a dot and a left stripe,
-     never as text: the lighter hues fail contrast as small text on Beige. */
+     a note, labels are the 11px uppercase grotesk of a row count. The serif belongs to the masthead's lede alone.
+     Since 2026-12-15 (the owner's mockup) the page is the About page's own pattern: a pathway is a shaded band (.fd-band's values) and an idea is a tile in it (.fd-tile's), stacked.
+     The values are copied, not shared, because .fd-band also lays itself out in two columns from 1100px, which a pathway must not. --cat-color is still set inline from CAT_COLOR_VARS and is read by
+     .ag-flash alone; nothing here is coloured by it. */
   #agendaRoot { max-width: var(--content-max); }
   .ag-kicker {
     font-family: var(--grot); font-weight: 600; font-size: 11px; line-height: 1.3;
     letter-spacing: 0.06em; text-transform: uppercase; color: var(--headline);
   }
   .ag-dot { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--cat-color, var(--muted)); }
-  .ag-num {
-    flex: none; width: 24px; height: 24px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--navy); color: var(--light-beige);
-    font-family: var(--grot); font-size: 12px; font-weight: 600; letter-spacing: 0;
-  }
 
-  #agendaArea .ag-body { padding: 24px 0 60px; }
-  .ag-body > .ag-section:first-child { margin-top: 0; }   /* the first pathway sits right under the masthead, whose hairline closes it */
+  #agendaArea .ag-body { padding: 0 0 60px; }
 
-  /* Sections: the pathways carry their colour as a rule above (About's part rule); the others a plain hairline. */
-  .ag-section { max-width: 760px; margin-top: 40px; padding: 18px 0 0; border-top: 1px solid var(--border); scroll-margin-top: 14px; }
-  .ag-pathway { border-top: 3px solid var(--cat-color, var(--navy)); }
-  .ag-h {
-    display: flex; align-items: center; gap: 11px; margin: 0 0 14px;
-    font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline);
-  }
-  .ag-p { font-family: var(--sans); font-size: 15px; line-height: 1.7; color: var(--text); text-wrap: pretty; }
+  /* The sticky pathway switcher (35-agenda.js agSwitchHTML): a row of pills under the top bar that stays while the page scrolls; the pathway being read is filled navy (aria-current, set by agSpy). Pills are the
+     site's control shape (see .ag-explore); the row scrolls sideways on a phone instead of wrapping into a tall bar. */
+  /* The pathway switcher is the same capsule as Government action's section switch (.pol-subview-toggle in policy.css; the owner, 2026-12-16): outlined, the pathway showing in solid navy. The box-shadow paints the beige around it so the page does not show through the gap while it sticks. */
+  .ag-switch { position: sticky; top: var(--ag-switch-top, 0px); z-index: 90; display: flex; gap: 2px; width: fit-content; max-width: 100%; margin: 8px 0 20px; padding: 3px; background: var(--light-beige); border: 1px solid var(--navy); border-radius: var(--r-ctl-outer); box-shadow: 0 0 0 8px var(--bg, var(--beige)); overflow-x: auto; scrollbar-width: none; }
+  .ag-switch::-webkit-scrollbar { display: none; }
+  .ag-switch-pill { flex: 1 1 0; min-width: 190px; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 5px 13px 5px 10px; border: none; border-radius: var(--r-ctl); background: transparent; color: var(--navy); font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1.25; letter-spacing: 0.015em; text-decoration: none; white-space: normal; text-wrap: balance; cursor: pointer; transition: all 0.15s; }
+  .ag-switch-ico { display: block; width: 18px; height: 18px; flex: none; }
+  .ag-switch-pill:hover:not([aria-current="true"]) { background: color-mix(in srgb, var(--navy) 7%, transparent); }
+  .ag-switch-pill[aria-current="true"] { background: var(--navy); color: #fff; }
+  .ag-switch-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ag-section { scroll-margin-top: 80px; }
+  /* A pathway is a band, as on the About page: the same shade, radius and padding (.fd-band in frontdoor.css). Its mark and its title sit on one row; the ideas follow as tiles. */
+  .ag-section { max-width: none; margin-top: 20px; padding: 28px 28px 30px; background: var(--band); border-radius: 20px; scroll-margin-top: 14px; }
+  .ag-body > .ag-section:first-child { margin-top: 0; }
+  .ag-pw-head { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 11px; align-items: center; margin-bottom: 22px; }
+  .ag-glyph { display: block; flex: none; width: 26px; height: 26px; color: var(--navy); }
+  .ag-pathway { --cat-color: var(--navy) !important; }   /* one accent (the owner, 2026-12-15): the inline colour of the Landscape area is overridden, because it is a style attribute */
+  .ag-gf { fill: color-mix(in srgb, var(--navy) 16%, var(--surface)); }
+  .ag-h { display: flex; align-items: center; gap: 11px; margin: 0; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); text-wrap: balance; }
+  .ag-section:not(.ag-pathway) > .ag-h { margin-bottom: 16px; }
+  .ag-p { font-family: var(--sans); font-size: 15px; line-height: 1.8; color: var(--text); text-wrap: pretty; }
   .ag-p + .ag-p { margin-top: 12px; }
-  .ag-p strong, .ag-li-text strong { font-weight: 700; color: var(--headline); }
+  .ag-p strong { font-weight: 700; color: var(--headline); }
+  .ag-leadin { display: block; margin-bottom: 10px; font-weight: 700; line-height: 1.55; color: var(--headline); }   /* the idea's own first sentence, set heavier and on its own line so the argument reads first; the same 15px. It is a block, so the brief's missing space after it ("families.The") is not visible, and no character is added */
 
-  /* An idea: the Landscape tile's look as an accordion row. Closed it shows the title and the brief's own first sentence. */
-  .ag-ideas { display: flex; flex-direction: column; gap: 10px; }
-  .ag-idea {
-    background: var(--surface); border: 1px solid var(--border);
-    border-left: 3px solid color-mix(in srgb, var(--cat-color, var(--border)) 45%, var(--border));
-    border-radius: var(--r-card); scroll-margin-top: 14px;
-    transition: border-color 0.15s, box-shadow 0.15s;
+  /* An idea is a tile, as on the About page (.fd-tile): the surface colour, the field-border outline, the card radius, a hairline shadow; hover turns the edge navy and nothing moves. The tiles are stacked. */
+  .ag-ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ag-tile { display: flex; flex-direction: column; padding: 19px 21px 21px; background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05); scroll-margin-top: 14px; transition: border-color 0.15s; }
+  @media (hover: hover) { .ag-tile:hover { border-color: var(--navy); } }
+  .ag-tile-title { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); }
+  .ag-tile .ag-p { max-width: none; }   /* the text runs the full width of the shaded tile (the owner, 2026-12-16) */
+  /* The pill to the Landscape: a link in the shape of a button, navy outline, filled navy under the pointer. */
+  .ag-explore {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 20px; padding: 9px 20px;
+    background: var(--surface); color: var(--headline); border: 1.5px solid var(--navy); border-radius: 999px;
+    font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.3; text-decoration: none; transition: background 0.15s, color 0.15s;
   }
-  .ag-idea:hover { box-shadow: 0 2px 10px rgba(44,50,84,0.07); }
-  .ag-idea.is-open { border-left-color: var(--cat-color, var(--accent)); }
+  .ag-explore:hover { background: var(--navy); color: var(--surface); }
+
+  /* The Sources row, the one accordion left: a tile in its own band. Closed it shows its title and a line; open, the list. */
+  .ag-idea { background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05); scroll-margin-top: 14px; }
+  .ag-idea:hover .ag-idea-title { text-decoration: underline; text-decoration-color: var(--green-deep); text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .ag-sources-card { --cat-color: var(--navy); }
   .ag-idea-h { margin: 0; font: inherit; }
   .ag-idea-btn {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
-    padding: 12px 14px 12px 13px; background: none; border: 0; border-radius: var(--r-card);
+    padding: 16px 16px 18px 21px; background: none; border: 0; border-radius: var(--r-card);
     color: inherit; font: inherit; text-align: left; cursor: pointer;
   }
-  .ag-idea-btn:hover { background: color-mix(in srgb, var(--cat-color, transparent) 7%, transparent); }
   .ag-idea-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .ag-idea-title { font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--headline); }
   .ag-idea-lede { font-family: var(--sans); font-size: 13px; line-height: 1.55; color: var(--muted); }
-  .ag-idea.is-open .ag-idea-lede { display: none; }          /* open, the same sentence opens the text below */
+  .ag-idea.is-open .ag-idea-lede { display: none; }
   .ag-chev { margin-top: 5px; color: var(--muted); }
   .ag-idea.is-open .ag-chev { transform: rotate(180deg); }
-  .ag-idea-body { padding: 14px 16px 16px; border-top: 1px solid var(--border); }
-
-  /* The four emerging ideas under the first idea: items of a list, each a stripe of the pathway's colour. */
-  .ag-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 14px 0 4px; padding: 0; }
-  .ag-li { padding: 11px 14px 12px; background: color-mix(in srgb, var(--cat-color, transparent) 5%, var(--surface)); border-left: 3px solid var(--cat-color, var(--border)); border-radius: var(--r-ctl); }
-  .ag-li-text { font-family: var(--sans); font-size: 15px; line-height: 1.7; color: var(--text); }
+  .ag-idea-body { padding: 2px 21px 20px; }
 
   /* A footnote number: small, raised, and a real button. It is as large as a number in running text can be; the drawer below does the reading. */
   .ag-ref {
     font-family: var(--grot); font-size: 0.72em; font-weight: 600; line-height: 1.25; vertical-align: super;
-    color: var(--accent); background: none; border: 0; border-radius: 3px; padding: 0 3px; margin: 0 0 0 1px; cursor: pointer;
+    color: var(--accent); background: none; border: 0; border-radius: 3px; padding: 2px 5px; margin: 0 1px; cursor: pointer;
   }
   .ag-ref:hover { background: color-mix(in srgb, var(--navy) 12%, transparent); }
   .ag-ref[aria-expanded="true"] { background: var(--navy); color: var(--light-beige); }
@@ -81,18 +90,6 @@
   .ag-source-text { overflow-wrap: anywhere; }
   .ag-source-all { display: inline-block; margin-top: 8px; font-family: var(--grot); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
   #agendaArea button.about-link { cursor: pointer; }          /* the About page's small button, on a <button> */
-
-  /* On the Landscape: ours, not the brief's. The Landscape tile's colour dot and the About page's small button. */
-  .ag-related { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-  .ag-li .ag-related { margin-top: 10px; padding-top: 10px; }
-  .ag-pols { display: flex; flex-wrap: wrap; gap: 6px; }
-  .ag-pol {
-    display: inline-flex; align-items: center; gap: 6px; text-align: left;
-    background: var(--light-beige); border: 1px solid var(--navy); border-radius: var(--r-ctl); color: var(--navy);
-    padding: 3px 10px; font-family: var(--grot); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-  .ag-pol:hover { background: var(--navy); color: var(--beige); }
 
   /* The sources list, inside its accordion row. */
   .ag-notes { list-style: none; margin: 0; padding: 0; }
@@ -111,11 +108,15 @@
 
   /* A passage the reader was sent to is marked for a moment (the script removes the class). */
   .ag-flash { background: color-mix(in srgb, var(--cat-color, var(--gold)) 20%, transparent); border-radius: 4px; }
-  @media (prefers-reduced-motion: no-preference) { .ag-p, .ag-li-text { transition: background 0.6s ease; } }
-  @media (prefers-reduced-motion: reduce) { .ag-idea, .ag-pol { transition: none; } }
+  @media (prefers-reduced-motion: no-preference) { .ag-p, .ag-tile { transition: background 0.6s ease, border-color 0.15s; } }
+  @media (prefers-reduced-motion: reduce) { .ag-tile, .ag-explore { transition: none; } }
 
-  /* Phone: an open idea and its list items take tighter padding. */
+  /* Phone: the band and the tiles take tighter padding. */
   @media (max-width: 700px) {
-    .ag-idea-body { padding: 12px 13px 14px; }
-    .ag-li { padding: 10px 12px 11px; }
+    .ag-section { padding: 20px 14px 22px; border-radius: 16px; }
+    .ag-pw-head { grid-template-columns: 26px minmax(0, 1fr); }
+    .ag-glyph { width: 26px; height: 26px; }
+    .ag-tile { padding: 18px 16px; }
+    .ag-idea-btn { padding-left: 16px; }
+    .ag-idea-body { padding: 12px 16px 14px; }
   }
