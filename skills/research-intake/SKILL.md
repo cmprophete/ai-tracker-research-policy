@@ -29,7 +29,7 @@ keyFinding  One to three sentences, plain and defensible.
 takeaways   the bullet points, one per line inside the cell
 ```
 
-Rules (from `RECOMMENDATIONS.md`, intake conventions):
+Intake rules:
 
 - **`added` is mandatory** and is today's date (the intake date). It drives "Recent" status, the What's-changed count, and the changelog. `date` is the source's publication date and is separate.
 - **`category` must be one of the ids in `CATEGORIES`** (top of `tracker-data.js`). An unknown category ships a silent bug the R7 guard will flag.
