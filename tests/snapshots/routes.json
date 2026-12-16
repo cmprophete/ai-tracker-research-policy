@@ -446,6 +446,36 @@
     "announce": "Policy landscape view",
     "hash": "#compare/reskilling-accounts/job-guarantee"
   },
+  "#map": {
+    "errors": [],
+    "bodyClasses": [
+      "policy-view"
+    ],
+    "nav": [
+      "viewPolicy"
+    ],
+    "navSelected": [
+      "viewPolicy"
+    ],
+    "panelLabelledBy": "viewPolicy",
+    "announce": "Policy landscape view",
+    "hash": "#map"
+  },
+  "#map/anything": {
+    "errors": [],
+    "bodyClasses": [
+      "policy-view"
+    ],
+    "nav": [
+      "viewPolicy"
+    ],
+    "navSelected": [
+      "viewPolicy"
+    ],
+    "panelLabelledBy": "viewPolicy",
+    "announce": "Policy landscape view",
+    "hash": "#map"
+  },
   "#enforcement/states": {
     "errors": [],
     "bodyClasses": [
