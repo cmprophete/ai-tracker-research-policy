@@ -71,25 +71,8 @@
   }
 
   /* ── SHARED TAB OPENER ───────────────────────────────────────────
-     The one type spec for the question or statement at the top of a
-     tab. Reach for .tab-lede / .tab-standfirst on anything new; the
-     per-tab classes below this are aliases that exist only because
-     their markup predates this block. */
-  .tab-lede {
-    font-family: var(--serif);
-    font-size: var(--lede-size);
-    line-height: var(--lede-lh);
-    font-weight: var(--lede-weight);
-    letter-spacing: var(--lede-track);
-    color: var(--headline);
-    max-width: var(--lede-measure);
-  }
-  .tab-standfirst {
-    font-family: var(--sans);
-    font-size: 15px; line-height: 1.7; color: var(--text);
-    max-width: var(--lede-measure);
-    margin-top: 10px;
-  }
+     The type spec for the question or statement at the top of a tab lives in
+     the --lede-* tokens (tokens.css); each tab's own lede class reads them. */
 
   /* Papers and Policy. No background and no bottom
      border: this is an invisible container, and the masthead is closed
