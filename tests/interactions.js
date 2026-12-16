@@ -1318,8 +1318,8 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const pg = load('index.html', '#policy');
   const labels = [...pg.d.querySelectorAll('#policyArea .pol-subview-btn')].map(b => b.textContent.trim());
-  ok('the Landscape\'s switch is Compare and All, and nothing of a Links view is in the page: no button, no room for its menu and pills beside the switch, no area, no tile, no column',
-     sameList(labels, ['Compare', 'All']) && !pg.d.getElementById('polSubviewLinks') && !pg.d.getElementById('polLinksSlot') && !pg.d.getElementById('polLinksArea') && !pg.d.querySelector('[id^="polLinks"], [class*="pol-links"]') && pg.errors.length === 0,
+  ok('the Landscape\'s switch is Map, Compare and All, and nothing of a Links view is in the page: no button, no room for its menu and pills beside the switch, no area, no tile, no column',
+     sameList(labels, ['Map', 'Compare', 'All']) && !pg.d.getElementById('polSubviewLinks') && !pg.d.getElementById('polLinksSlot') && !pg.d.getElementById('polLinksArea') && !pg.d.querySelector('[id^="polLinks"], [class*="pol-links"]') && pg.errors.length === 0,
      `${labels} | ${pg.errors.join(' | ')}`);
   const sources = ['src/index.template.html', 'index.html'].concat(['src/js', 'src/styles', 'src/views'].flatMap(dir => fs.readdirSync(path.join(root, dir)).map(f => dir + '/' + f)));
   const stray = sources.filter(f => /polLinks|pol-links|renderPolicyLinks|POL_LINKS|30-policy-links/.test(read(f)));
@@ -1345,6 +1345,85 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
     ok('while the policy cards are hidden (policyCardsHidden) an old Links address opens the tab on its notice, with no error, and the address is the tab\'s own',
        /temporarily unavailable/.test(hid.d.getElementById('policyArea').textContent) && hid.w.location.hash === '#policy' && bodyView(hid.d) === 'policy' && hid.errors.length === 0, `${hid.w.location.hash} ${hid.errors[0] || ''}`);
   };
+}
+
+/* ── Landscape: the Map view ──────────────────────────────────────────────────────────────────────────────────
+   2026-12-16, the owner: "set up another view called map that shows how all policies are linked together". Built one policy at a time, the layout she picked after sketches of a grid, a circle, a network and
+   four boxes joined by lines: a row of the areas, the chosen area's policies as a list, and the chosen policy's links as two plain lists, a linked policy's name moving the view to it and a Compare button
+   beside it opening the pair. 31-policy-linkmap.js reads the links through polCmpIndex, as Compare does; #map is its address; the switch is Map, Compare, All and opens on All. */
+{
+  const pg = load('index.html', '#map');
+  const hid = (p, id) => (p.d.getElementById(id) || { style: { display: 'none' } }).style.display === 'none';
+  const q = (p, sel) => [...p.d.querySelectorAll('#polMapArea ' + sel)];
+  ok('#map opens the Landscape on its Map view: the Map button is pressed, the map is showing, Compare and All are not, the address stays #map and nothing threw',
+     pg.d.body.className.includes('policy-view') && pg.d.getElementById('polSubviewMap').getAttribute('aria-pressed') === 'true' && !hid(pg, 'polMapArea') && hid(pg, 'polCompareArea') && hid(pg, 'polCatRows') && pg.w.location.hash === '#map' && pg.errors.length === 0,
+     `${pg.w.location.hash} | ${pg.errors.join(' | ')}`);
+  const truth = JSON.parse(pg.w.eval(`(() => {
+    const ids = new Set(POLICY_DATA.map(p => p.id)), area = {}; POLICY_DATA.forEach(p => { area[p.id] = CATEGORY_MERGE_MAP[p.category]; });
+    const links = {}; POLICY_DATA.forEach(p => { links[p.id] = { p: new Set(), r: new Set() }; });
+    POLICY_DATA.forEach(p => [['pairsWith', 'p'], ['competesWith', 'r']].forEach(([f, k]) => (p[f] || []).forEach(l => { if (!ids.has(l.id) || l.id === p.id) return; links[p.id][k].add(l.id); links[l.id][k].add(p.id); })));
+    const out = {}; Object.keys(links).forEach(id => { out[id] = { p: [...links[id].p], r: [...links[id].r], area: area[id] }; });
+    return JSON.stringify(out);
+  })()`));
+  const title = id => JSON.parse(pg.w.eval(`JSON.stringify(POLICY_DATA.find(p => p.id === ${JSON.stringify(id)}).title)`));
+  const areaBtns = [...pg.d.querySelectorAll('#polMapSlot .pol-map-areabtn')];
+  ok('the row of areas is on the switch\'s row, in line with Map, Compare and All: it is in the slot inside the same bar, shown on Map, and not in the map\'s own area',
+     !!pg.d.getElementById('polMapSlot') && pg.d.getElementById('polMapSlot').parentElement === pg.d.getElementById('polSubviewMap').closest('.pol-subview-bar') && !pg.d.getElementById('polMapSlot').hidden && !q(pg, '.pol-map-areabtn').length, '');
+  ok('the map opens with the first area and its first policy chosen, so it is never empty: four area buttons, one pressed, that area\'s policies listed, one of them pressed',
+     areaBtns.length === 4 && areaBtns.filter(b => b.getAttribute('aria-pressed') === 'true').length === 1 && areaBtns[0].getAttribute('aria-pressed') === 'true' && q(pg, '.pol-map-pol').length > 0 && q(pg, '.pol-map-pol[aria-pressed="true"]').length === 1,
+     `${areaBtns.length} areas, ${q(pg, '.pol-map-pol').length} policies`);
+  const policiesIn = id => Object.keys(truth).filter(k => truth[k].area === id).length;
+  ok('the list holds each policy of the chosen area once', q(pg, '.pol-map-pol').length === policiesIn(areaBtns[0].dataset.area), `${q(pg, '.pol-map-pol').length} / ${policiesIn(areaBtns[0].dataset.area)}`);
+  const shown = () => { const id = q(pg, '.pol-map-pol[aria-pressed="true"]')[0].dataset.id, subs = q(pg, '.pol-map-sub'); const lists = q(pg, '.pol-map-panel ul.pol-map-links, .pol-map-panel .pol-map-none');
+    return { id, title: q(pg, '.pol-map-title')[0].textContent, w: q(pg, '.pol-map-panel .pol-map-sub')[0].nextElementSibling.querySelectorAll('.pol-map-go').length, r: q(pg, '.pol-map-panel .pol-map-sub')[1].nextElementSibling.querySelectorAll('.pol-map-go').length, subs: subs.map(s => s.textContent) }; };
+  let s0 = shown();
+  ok('the panel shows the chosen policy and its links as the cards record them: its title, then "Works well with" and "Competes with", each as many names as the data has',
+     s0.title === title(s0.id) && s0.subs.join() === 'Works well with,Competes with' && s0.w === truth[s0.id].p.length && s0.r === truth[s0.id].r.length, JSON.stringify([s0, truth[s0.id].p.length, truth[s0.id].r.length]));
+  const all = q(pg, '.pol-map-pol').map(b => b.dataset.id);
+  const bigger = q(pg, '.pol-map-pol').find(b => truth[b.dataset.id].p.length + truth[b.dataset.id].r.length > 0 && b.dataset.id !== s0.id) || q(pg, '.pol-map-pol')[1];
+  bigger.click();
+  const s1 = shown();
+  ok('choosing another policy in the list shows its links, and the list is not redrawn (the button stays the one clicked, so the keyboard focus stays)', s1.id === bigger.dataset.id && s1.w === truth[s1.id].p.length && s1.r === truth[s1.id].r.length && q(pg, '.pol-map-pol').includes(bigger), JSON.stringify(s1));
+  areaBtns[1].click();
+  ok('choosing another area lists its policies and shows the first of them, and presses that area\'s button',
+     q(pg, '.pol-map-pol').length === policiesIn(areaBtns[1].dataset.area) && areaBtns[1].getAttribute('aria-pressed') === 'true' && areaBtns[0].getAttribute('aria-pressed') === 'false' && shown().id === q(pg, '.pol-map-pol')[0].dataset.id,
+     `${q(pg, '.pol-map-pol').length} / ${policiesIn(areaBtns[1].dataset.area)}`);
+  // follow a link into another area, if the data has one
+  const from = Object.keys(truth).find(id => [...truth[id].p, ...truth[id].r].some(o => truth[o].area !== truth[id].area));
+  const target = [...truth[from].p, ...truth[from].r].find(o => truth[o].area !== truth[from].area);
+  areaBtns.find(b => b.dataset.area === truth[from].area).click();
+  q(pg, '.pol-map-pol').find(b => b.dataset.id === from).click();
+  const goBtn = q(pg, '.pol-map-go').find(b => b.dataset.id === target);
+  ok('a link to a policy in another area names that area beside it', !!goBtn && goBtn.parentElement.querySelector('.pol-map-in') && goBtn.parentElement.querySelector('.pol-map-in').textContent.length > 0, target);
+  goBtn.click();
+  ok('choosing a linked policy moves the map to it, into its own area if it is in another: the title is its, its area is the one pressed, and the heading has the focus',
+     shown().id === target && pg.d.querySelector('#polMapSlot .pol-map-areabtn[aria-pressed="true"]').dataset.area === truth[target].area && pg.d.activeElement === q(pg, '.pol-map-title')[0], `${shown().id} / ${target}`);
+  ok('a policy\'s card opens from the panel', (q(pg, '.pol-map-open')[0].click(), pg.d.getElementById('polModal').classList.contains('open')) && pg.errors.length === 0, pg.errors.join(' | '));
+  pg.w.eval(`document.getElementById('polModal').classList.remove('open'); document.body.classList.remove('pol-modal-open'); document.body.style.overflow = ''`);
+  const whyCase = JSON.parse(pg.w.eval(`(() => { const ids = new Set(POLICY_DATA.map(p => p.id)); for (const p of POLICY_DATA) for (const l of (p.pairsWith || [])) if (ids.has(l.id) && l.id !== p.id && l.why) return JSON.stringify({ id: p.id, area: CATEGORY_MERGE_MAP[p.category], why: l.why, kind: 'pair' }); return 'null'; })()`));
+  if (whyCase) {
+    pg.d.querySelectorAll('#polMapSlot .pol-map-areabtn').forEach(b => { if (b.dataset.area === whyCase.area) b.click(); });
+    q(pg, '.pol-map-pol').find(b => b.dataset.id === whyCase.id).click();
+    ok('under a link the authors\' reason for the pair is shown, exactly as the card wrote it and as plain text (the same blurb Compare shows under the two policies)',
+       q(pg, '.pol-map-why').some(e => e.textContent === whyCase.why) && !q(pg, '.pol-map-why').some(e => e.children.length), q(pg, '.pol-map-why').length + ' reasons');
+  }
+  const vc = q(pg, '.pol-map-card')[0], vcId = vc.dataset.id;
+  vc.click();
+  ok('the View card button beside a link opens that linked policy\'s card (not Compare): the dialog is open on its title, the Map is still the view behind it, and nothing threw',
+     pg.d.getElementById('polModal').classList.contains('open') && pg.d.getElementById('polModalTitle').textContent === title(vcId) && !hid(pg, 'polMapArea') && hid(pg, 'polCompareArea') && !q(pg, '.pol-map-cmp').length && pg.errors.length === 0,
+     `${pg.d.getElementById('polModalTitle').textContent} | ${pg.errors.join(' | ')}`);
+  pg.w.eval(`document.getElementById('polModal').classList.remove('open'); document.body.classList.remove('pol-modal-open'); document.body.style.overflow = ''`);
+  pg.w.eval(`history.replaceState(null, '', '#map')`);
+  const keptId = shown().id;
+  pg.d.getElementById('polSubviewCompare').click();
+  pg.d.getElementById('polSubviewMap').click();
+  ok('the Map button brings the map back from Compare at #map, with the masthead\'s own blurb, on the policy that was chosen',
+     !hid(pg, 'polMapArea') && pg.w.location.hash === '#map' && /how the policies are linked/i.test(pg.d.getElementById('headerTabDescText').textContent) && shown().id === keptId,
+     `${pg.w.location.hash} | ${pg.d.getElementById('headerTabDescText').textContent.slice(0, 40)}`);
+  const extra = load('index.html', '#map/anything');
+  ok('anything after #map/ is ignored: the Map opens and the address is #map', extra.d.getElementById('polSubviewMap').getAttribute('aria-pressed') === 'true' && extra.w.location.hash === '#map' && extra.errors.length === 0, extra.w.location.hash);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'js', '31-policy-linkmap.js'), 'utf8');
+  ok('the map script has no em-dash and reaches for no outside address', !/—/.test(src) && !/https?:\/\//.test(src));
 }
 
 /* ── Landscape: the type matches across the two views (Compare, All) ─────────────────────────────────────────────────
@@ -1445,8 +1524,8 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
   const picks = [inArea(areas[0])[0], inArea(areas[0])[1], inArea(areas[2])[0]];   // two in the first area and one in the third
   if (!picks.every(Boolean)) throw new Error('the Featured label test needs two policies in the first area and one in the third');
 
-  ok('the Landscape has two views, Compare and All in that order (the owner, 2026-11-24: "order the views like Links Compare All", before she had Links removed), and opens on All, the last of them, with every policy; there is no Links view and no Featured view',
-     sameList(labels(none), ['Compare', 'All']) && sameList(pressed(none), ['true', 'false']) && tiles(none).length === all.length && !none.d.getElementById('polSubviewFeatured') && !none.d.getElementById('polSubviewLinks') && none.errors.length === 0,
+  ok('the Landscape has three views, Map, Compare and All in that order (the owner, 2026-11-24: "order the views like Links Compare All", before she had Links removed; the Map was added 2026-12-16), and opens on All, the last of them, with every policy; there is no Links view and no Featured view',
+     sameList(labels(none), ['Map', 'Compare', 'All']) && sameList(pressed(none), ['true', 'false']) && none.d.getElementById('polSubviewMap').getAttribute('aria-pressed') === 'false' && tiles(none).length === all.length && !none.d.getElementById('polSubviewFeatured') && !none.d.getElementById('polSubviewLinks') && none.errors.length === 0,
      `${labels(none)} | pressed ${pressed(none)} | ${tiles(none).length} of ${all.length} policies`);
   ok('with no policy featured, no tile carries a label and the page says nothing about it', flagged(none).length === 0 && !/Featured/i.test(none.d.getElementById('policyArea').textContent), flagged(none).join());
 
@@ -1676,8 +1755,8 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
 
   const idle = (() => { for (let i = 0; i < facts.order.length; i++) for (let j = i + 1; j < facts.order.length; j++) { const a = facts.order[i], b = facts.order[j]; if (!linkedIn(facts.riv, a, b) && !linkedIn(facts.pair, a, b)) return [a, b]; } return null; })();
   pick(pg, idle[0], 'A'); pick(pg, idle[1], 'B');
-  ok('two policies the cards record nothing between are not staged as a fight or a team: the picture is a grey burst and the view says so',
-     ring(pg) === 'pol-cmp-idle' && /No recorded link between these two/.test(reason(pg)) && pg.d.querySelectorAll('#polCmpRing .pol-cmp-burst').length === 1 && pg.d.querySelectorAll('#polCmpRing .pol-cmp-gl, #polCmpRing .pol-cmp-gr').length === 0, `${ring(pg)} | ${reason(pg)}`);
+  ok('two policies the cards record nothing between are not staged as a fight or a team: the mark is a plain pill saying No link, and the view says so',
+     ring(pg) === 'pol-cmp-idle' && /No recorded link between these two/.test(reason(pg)) && pg.d.querySelectorAll('#polCmpRing .pol-cmp-pill').length === 1 && pg.d.querySelectorAll('#polCmpRing .pol-cmp-gl, #polCmpRing .pol-cmp-gr').length === 0, `${ring(pg)} | ${reason(pg)}`);
   pick(pg, idle[0], 'B');
   ok('the same policy twice asks for two different ones', ring(pg) === 'pol-cmp-same' && /Pick two different policies\./.test(reason(pg)), ring(pg));
 
@@ -1771,10 +1850,8 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
 
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'policy.css'), 'utf8');
   const sect = css.slice(css.indexOf('Landscape: the Compare view'));
-  const motion = /@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n  \}/.exec(sect);
-  const outside = motion ? sect.replace(motion[0], '') : sect;
-  ok('the fight graphic moves only for a reader who has not asked their device for less motion: every animation in the Compare styles sits inside a no-preference media query',
-     !!motion && /animation:/.test(motion[1]) && !/animation\s*:|animation-[a-z]+\s*:/.test(outside), motion ? 'an animation sits outside the media query' : 'no no-preference media query');
+  ok('nothing in the Compare styles animates (the fight graphic once moved only for a reader who had not asked for less motion; since 2026-12-16 it does not move at all)',
+     !/animation\s*:|animation-[a-z]+\s*:|@keyframes/.test(sect), '');
 
   /* ── "address this" (2026-11-23): one check for each problem the reading of the view found ────────────────────────────────────── */
   const cmpCss = sect.slice(0, sect.indexOf('.pol-subview-toggle')), bare = cmpCss.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -1799,12 +1876,8 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
 
   // 2 and 3. the picture: it plays and rests, and says in words what it shows
   const nocomments = bare;
-  const anim = [...nocomments.matchAll(/animation:\s*[\w-]+\s+([\d.]+)s\s+[\w-]+\s+(\d+)/g)].map(m => [+m[1], +m[2]]);
-  const longest = Math.max(...anim.map(([dur, n]) => dur * n));
-  ok('the picture plays and then rests: no animation loops for ever and none runs longer than five seconds (three pops of the burst, for a competing pair and for a pair that works well together), where it looped for as long as the page was open and could not be stopped',
-     anim.length >= 2 && !/infinite/.test(nocomments) && longest > 0 && longest <= 5 && /\.pol-cmp-team \.pol-cmp-burst \{ animation: pol-cmp-pop 1s ease-in-out 3;/.test(nocomments) && !/pol-cmp-shake|pol-cmp-bump/.test(nocomments), JSON.stringify([anim, longest]));
-  ok('and it ends where it rests: the pop starts and ends at full size, so the burst does not jump when it stops',
-     /@keyframes pol-cmp-pop \{ 0%, 100% \{ transform: scale\(1\); \}/.test(nocomments), '');
+  ok('the picture is still: the VS, + and ? marks have no animation and no keyframes (they popped three times whenever a pair was drawn; the owner asked for the movement to be removed, 2026-12-16)',
+     !/animation\s*:|@keyframes/.test(nocomments) && !/pol-cmp-pop|pol-cmp-shake|pol-cmp-bump/.test(nocomments), '');
   const caps = [], announces = [], caption = () => (pg.d.getElementById('polCmpRing').getAttribute('aria-label') || '').split(': ').pop(), announce = () => [...pg.d.querySelectorAll('.pol-cmp-announce')].map(e => e.textContent).join('/');
   const uiWords = () => [...pg.d.querySelectorAll('.pol-cmp-announce, .pol-cmp-lead, .pol-cmp-vs, .pol-cmp-rowlabel, .pol-cmp-who, #polCmpRandom, #polCmpBack, #polCmpCopy, .pol-cmp-none, .pol-cmp-note')].map(e => e.textContent).join(' | ');
   pick(pg, rivals[0][0], 'A'); pick(pg, rivals[0][1], 'B'); caps.push(caption()); announces.push(announce());
@@ -1824,10 +1897,10 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
   const picture = () => {
     const q = sel => [...pg.d.querySelectorAll('#polCmpRing ' + sel)], svg = pg.d.querySelector('#polCmpRing svg'), shake = pg.d.querySelector('#polCmpRing .pol-cmp-shake');
     return {
-      gloves: q('.pol-cmp-gl, .pol-cmp-gr').length, burst: q('.pol-cmp-burst').length, burstText: (q('.pol-cmp-burst-text')[0] || { textContent: '' }).textContent,
+      gloves: q('.pol-cmp-gl, .pol-cmp-gr').length, burst: q('.pol-cmp-pill').length, burstText: (q('.pol-cmp-pill')[0] || { textContent: '' }).textContent,
       shake: q('.pol-cmp-shake').length, cuffsInShake: shake ? shake.querySelectorAll('.pol-cmp-cuff').length : 0, palmA: q('.pol-cmp-palm.pol-cmp-glove-a').length, palmB: q('.pol-cmp-palm.pol-cmp-glove-b').length,
       fingers: q('.pol-cmp-finger.pol-cmp-glove-b').length, thumb: q('.pol-cmp-thumb.pol-cmp-glove-a').length, marks: q('.pol-cmp-marks').length, marksOutside: q('.pol-cmp-marks').every(m => !m.closest('.pol-cmp-shake')),
-      hidden: !!svg && svg.getAttribute('aria-hidden') === 'true' && svg.getAttribute('viewBox') === '0 0 200 110',
+      hidden: !!pg.d.querySelector('#polCmpRing .pol-cmp-pill') && pg.d.querySelector('#polCmpRing .pol-cmp-pill').getAttribute('aria-hidden') === 'true',
     };
   };
   const pics = {};
@@ -1835,10 +1908,10 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
   pick(pg, teams[0][0], 'A'); pick(pg, teams[0][1], 'B'); pics.team = picture();
   pick(pg, idle[0], 'A'); pick(pg, idle[1], 'B'); pics.idle = picture();
   pick(pg, idle[0], 'B'); pics.same = picture();
-  ok('a pair that works well together is drawn as a + burst, and a competing pair as a VS burst, with no gloves (the owner, 2026-11-25: VS for policies that compete, + for policies that work well together), the picture hidden from a screen reader and the size it always was',
-     pics.team.gloves === 0 && pics.team.burst === 1 && pics.team.burstText === '+' && pics.fight.gloves === 0 && pics.fight.burst === 1 && pics.fight.burstText === 'VS' && pics.team.hidden && pics.fight.hidden, JSON.stringify([pics.team, pics.fight]));
-  ok('no state draws gloves or hands any more (the owner, 2026-11-25: marks only): and a pair with no recorded link gets a grey ? (the owner, 2026-11-25), as does the same policy twice',
-     ['fight', 'team', 'idle', 'same'].every(k => pics[k].shake === 0 && pics[k].fingers === 0 && pics[k].thumb === 0 && pics[k].marks === 0) && pics.idle.burstText === '?' && pics.same.burstText === '?', JSON.stringify(['fight', 'team', 'idle', 'same'].map(k => [k, pics[k].gloves, pics[k].burst, pics[k].burstText])));
+  ok('a pair that works well together is marked by a plain pill saying Works with, and a competing pair by one saying Competes with, with no gloves (the owner, 2026-11-25: VS for policies that compete, + for policies that work well together), the mark hidden from a screen reader',
+     pics.team.gloves === 0 && pics.team.burst === 1 && pics.team.burstText === 'Works with' && pics.fight.gloves === 0 && pics.fight.burst === 1 && pics.fight.burstText === 'Competes with' && pics.team.hidden && pics.fight.hidden, JSON.stringify([pics.team, pics.fight]));
+  ok('no state draws gloves or hands any more (the owner, 2026-11-25: marks only): and a pair with no recorded link gets a pill saying No link, as does the same policy twice',
+     ['fight', 'team', 'idle', 'same'].every(k => pics[k].shake === 0 && pics[k].fingers === 0 && pics[k].thumb === 0 && pics[k].marks === 0) && pics.idle.burstText === 'No link' && pics.same.burstText === 'No link', JSON.stringify(['fight', 'team', 'idle', 'same'].map(k => [k, pics[k].gloves, pics[k].burst, pics[k].burstText])));
   pick(pg, teams[0][0], 'A'); pick(pg, teams[0][1], 'B');
   ok('the blurb on why the pair competes or works well together is inside the ring, under Policy A and Policy B and after them in the markup, and is still the only element with that id', !!pg.d.querySelector('#polCmpRing #polCmpReason') && pg.d.querySelectorAll('#polCmpReason').length === 1 && pg.d.querySelector('#polCmpRing').lastElementChild.id === 'polCmpReason' && /^Why they work well together:/.test(pg.d.getElementById('polCmpReason').textContent), pg.d.getElementById('polCmpReason') && pg.d.getElementById('polCmpReason').textContent.slice(0, 60));
 
@@ -1886,8 +1959,8 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
   const tokens = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles', 'tokens.css'), 'utf8');
   const tok = name => { const all = [...tokens.matchAll(new RegExp('--' + name + ':\\s*(#[0-9a-fA-F]{6})', 'g'))]; return all.length ? all[all.length - 1][1] : null; };   // the last declaration wins, as in the page
   const vs = ratio(tok('headline'), tok('gold-deep')), qm = ratio('#ffffff', tok('muted'));
-  ok('the VS on the gold burst is readable: dark (the headline colour) on the gold, not white (2.6:1), at 4.5:1 or better, and the white on the grey burst is too (a pair that works well together has no burst, so no white on navy any more)',
-     /\.pol-cmp-fight \.pol-cmp-burst-text \{ fill: var\(--headline\); \}/.test(bare) && /\.pol-cmp-burst-text \{[^}]*fill: #fff/.test(bare) && /\.pol-cmp-team \.pol-cmp-burst-shape \{ fill: var\(--navy\); \}/.test(bare) && vs >= 4.5 && qm >= 4.5, `${vs.toFixed(2)} / ${qm.toFixed(2)}`);
+  const pillC = ratio(tok('headline'), tok('band') || tok('light-beige'));
+  ok('the pill between the two policies is readable: the headline colour on its shaded fill, 4.5:1 or better', /\.pol-cmp-pill \{[^}]*color: var\(--headline\)/.test(bare) && pillC >= 4.5, pillC.toFixed(2));
   const onBeige = ratio(tok('text'), tok('beige')), mutedOnBeige = ratio(tok('muted'), tok('beige')), mutedOnCard = ratio(tok('muted'), tok('light-beige'));
   ok('the small text on the beige name boxes is the body colour (8.7:1), which replaced a grey that was 4.3:1 there; the grey was darkened on 2026-12-09 and now clears 4.5:1 on the beige and on the card both, so wherever it is left it passes',
      /\.pol-cmp-announce \{[^}]*color: var\(--text\)/.test(bare) && /\.pol-cmp-areaname \{[^}]*color: var\(--text\)/.test(bare) && onBeige >= 4.5 && mutedOnBeige >= 4.5 && mutedOnCard >= 4.5, `${onBeige.toFixed(2)} / ${mutedOnBeige.toFixed(2)} / ${mutedOnCard.toFixed(2)}`);
@@ -1905,7 +1978,7 @@ const EO_READ_MIXED = Object.assign({}, EO_READ, { states: [
      /\.pol-subview-bar\.is-pinned \{ position: sticky; top: 0; z-index: 100; margin-top: 10px; padding: 10px 0; background: var\(--beige\); \}/.test(policyBare) &&
      !!narrow && /\.pol-subview-bar\.is-pinned \{ position: static; \}/.test(narrow[1]) && /\.pol-cmp-ring \{ scroll-margin-top: 12px; \}/.test(narrow[1]) && /\.pol-cmp-ring \{[^}]*scroll-margin-top: calc\(var\(--pol-bar-h, 76px\) \+ 10px\)/.test(bare), narrow ? '' : 'no 780px block');
   ok('on a phone the two cells of a row stack, the ring is only the picture and its words (the names are in the cells below), the row with the switch and the menus scrolls away instead of covering a third of the window, each menu has a line of its own, and the buttons, pills and menus are 44px tall; above that width a row is two columns',
-     !!phone && /\.pol-cmp-row \{ grid-template-columns: 1fr; \}/.test(phone[1]) && /\.pol-cmp-corner \{ display: none; \}/.test(phone[1]) && /\.pol-cmp-clash \{ width: 150px; height: 83px; \}/.test(phone[1]) && /\.pol-subview-bar\.is-pinned \{ margin-top: 16px; padding: 0 0 10px; \}/.test(phone[1]) &&
+     !!phone && /\.pol-cmp-row \{ grid-template-columns: 1fr; \}/.test(phone[1]) && /\.pol-cmp-corner \{ display: none; \}/.test(phone[1]) && /\.pol-subview-bar\.is-pinned \{ margin-top: 16px; padding: 0 0 10px; \}/.test(phone[1]) &&
      /\.pol-cmp \.pol-action-btn \{ min-height: 44px; \}/.test(phone[1]) && /\.pol-subview-slot select, \.pol-subview-slot \.kw-pill \{ min-height: 44px; \}/.test(phone[1]) && /\.pol-subview-pick \.ctl-pair \{ flex-basis: 100%; max-width: none; \}/.test(phone[1]) &&
      /\.pol-cmp-row \{ display: grid; grid-template-columns: 1fr 1fr;/.test(bare), phone ? '' : 'no phone block');
   ok('the rows of recorded pairs left no styles behind: nothing in the Compare styles is for the competing-pair pills, the strip they sat in, the count of pairs or a row to swipe along', !/pol-cmp-scroll|pol-cmp-starts|pol-cmp-count/.test(bare), '');
