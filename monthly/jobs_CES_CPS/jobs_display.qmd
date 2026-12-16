@@ -1,5 +1,0 @@
----
-title: "Jobs Graphics"
-format: html
----
-
