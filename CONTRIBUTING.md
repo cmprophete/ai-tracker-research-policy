@@ -108,7 +108,7 @@ src/views/20-shell           <main>, tab description, #viewPanel
 src/views/30-fact-bank       ... 50-about, 60-legislation, 80-papers, 90-modals
 src/js/00-state              data wiring, helpers, state
 src/js/05-lazy               lazy payload loader (Fact Bank)
-src/js/10-policy-map         ... 20-cite-export, 30-policy-compare, 30-policy-links, 32-policy-draft, 35-agenda, 40-router, 55-enforcement,
+src/js/10-policy-map         ... 20-cite-export, 30-policy-compare, 32-policy-draft, 35-agenda, 40-router, 55-enforcement,
                                  60-legislation, 65-policy-gov, 66-front-door, 70-render, 80-fact-bank
 ```
 
