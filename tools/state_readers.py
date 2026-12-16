@@ -969,6 +969,7 @@ class Maryland(Reader):
     LEAD = re.compile(r'^(?:EO#?|EXECUTIVE\s+ORDER\s*#?)\s*(' + NUM + r')(?![\d.])[\s\-\u2013\u2014_:]*', re.I)   # "EXECUTIVE ORDER 01.01.2026.25 Title" too: the Governor's list spelled it out once (2026-12-16), which stopped every daily read
     TRAIL = re.compile(r'[\s\-\u2013\u2014]*\(\s*EO#?\s*(' + NUM + r')\s*\)\s*$')
     COPY = re.compile(r'\s*\(\s*Clean Copy\s*\)\s*$', re.I)
+    AIISH = re.compile(r'\bA\.?I\b|artificial|intelligen|algorithm|machine|data\s*cent|automat|generative|chatbot|digital|technolog|cyber', re.I)   # deliberately wider than the rule: a title this matches and the list gives no date for stops the read
 
     def items(self, src):
         """The rows of one page: (the order's number or None, its title, its date, its PDF's link, that link's media id)."""
@@ -979,14 +980,16 @@ class Maryland(Reader):
             t = re.search(r'class="maryland-link__document-title">(.*?)</span>', blk, re.S)
             d = re.search(r'class="maryland-listing-item__date">\s*(.*?)\s*</div>', blk, re.S)
             e = re.search(r'class="maryland-listing-item__eyebrow">(.*?)</div>', blk, re.S)
-            if not (href and t and d):
-                raise Problem('Maryland: a row of the Governor\'s list has no link to a /media file, title or date where this looks for them')
+            if not (href and t):
+                raise Problem('Maryland: a row of the Governor\'s list has no link to a /media file or title where this looks for them')
             raw = clean(t.group(1))
             if not re.search(r'executive order', clean(e.group(1)) if e else '', re.I):
                 raise Problem(f'Maryland: "{raw[:60]}" is not marked as an executive order on the Governor\'s list')
-            dm = re.match(r'([A-Z][a-z]+)\s+(\d{1,2}),\s+(\d{4})$', clean(d.group(1)))
+            # A row can have no date element at all (EO 01.01.2026.23, 2026-12-16: the list gave a title and a PDF and nothing else, and the whole daily read stopped on it). That is not a date this reads wrongly, it is no
+            # date, so the row is kept undated and list() decides what to do with it. A date that is there and is not a date is still refused.
+            dm = re.match(r'([A-Z][a-z]+)\s+(\d{1,2}),\s+(\d{4})$', clean(d.group(1))) if d else None
             date = iso_date(dm.group(1), dm.group(2), dm.group(3)) if dm else None
-            if not date:
+            if d and clean(d.group(1)) and not date:
                 raise Problem(f'Maryland: "{raw[:60]}" has the date "{clean(d.group(1))[:30]}", which is not a date this reads')
             lead, trail = self.LEAD.match(raw), self.TRAIL.search(raw)
             if lead and trail and lead.group(1) != trail.group(1):
@@ -1022,6 +1025,11 @@ class Maryland(Reader):
                 raise Problem(f'Maryland: more than {self.MAX_PAGES} pages of orders, more than this expects')
         by, copies = {}, {}
         for r in rows:
+            if not r['date']:
+                # No date means it cannot be listed (a listed order has a date; none is guessed). It is left out only when its title plainly names nothing about AI; one that might is a reason to stop and look.
+                if self.AIISH.search(r['title']):
+                    raise Problem(f'Maryland: "{r["title"][:60]}" is on the Governor\'s list with no date and a title that may be about AI, so it cannot be listed or left out unseen: not reading Maryland until that is looked at')
+                continue
             if r['date'] < FROM:
                 continue
             if r['number']:
