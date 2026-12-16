@@ -161,3 +161,19 @@
     body.pol-modal-open .pol-gov-title { display: block; overflow: visible; }   /* paper shows every line of a title */
     body.pol-modal-open .pol-modal-text a[data-gov-topic]::after { content: none; }   /* an address inside this page means nothing on paper */
   }
+
+  /* Paper pop-out (72-paper-modal.js): the summary is the open Papers card's body; the facts are a plain list. Type is the page's: body 14px, the quote in the headline colour, small lines at 13px. */
+  #paperModal .pm-summary .src-actions { margin-top: 14px; }
+  #paperModal .cite-act--link, #paperModal .src-facts { padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; cursor: pointer; }
+  #paperModal .cite-act--link:hover, #paperModal .src-facts:hover { color: var(--navy); text-decoration-color: var(--navy); background: none; }
+  #paperModal .src-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  #paperModal .src-lede { font-size: 14px; line-height: 1.6; }
+  .pm-facts { list-style: none; margin: 0; padding: 0; }
+  .pm-fact { padding: 16px 0; border-top: 1px solid var(--divider); }
+  .pm-fact:first-child { border-top: 0; padding-top: 0; }
+  .pm-quote { margin: 0 0 8px; font-size: 15px; line-height: 1.55; color: var(--headline); }
+  .pm-kind { margin: 0 0 2px; font-size: 13px; line-height: 1.45; color: var(--text); }
+  .pm-take { margin-top: 10px; padding: 10px 14px; border-radius: var(--r-card); font-size: 13px; line-height: 1.55; background: rgba(112,173,143,0.16); }
+  .pm-take.warn { background: rgba(235,170,100,0.28); }
+  .pm-take-label { display: block; margin-bottom: 2px; font-family: var(--grot); font-size: 10px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--purple); }
+  .pm-back { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--divider); }
