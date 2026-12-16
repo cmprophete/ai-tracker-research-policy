@@ -294,6 +294,8 @@
   #factBankArea .g-main, #factBankArea .fc-source-text { display: flex; align-items: center; gap: 12px; min-width: 0; }
   #factBankArea .g-text, #factBankArea .fc-source-main { min-width: 0; }
   #factBankArea .g-main .src-date, #factBankArea .fc-source-text .src-date { margin: 0 4px 0 0; }
+  #factBankArea .src-sumlink { align-self: start; justify-self: end; margin: 1px 0 0; white-space: nowrap;   /* the grid's right column, on the title's line */ font-size: 13px; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  #factBankArea .src-sumlink:hover { color: var(--navy); text-decoration-color: var(--navy); }
   #factBankArea .g-meta { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text); }
   #factBankArea .cwrap.in-group .fc-source { display: none; }
   /* A source's facts are one block under its header: no gap between them, and a hairline between one fact and the
@@ -345,6 +347,8 @@
   #factBankArea .fc-source-title { font-family: var(--sans); font-size: 15.5px; font-weight: 700; line-height: 1.3; color: var(--headline); }
   #factBankArea .fc-source-by { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text); }
   /* The two ratings are words on the card's head (the owner, 2026-12-16: no bars up front); the open card still draws each as a meter beside its reason. */
+  /* "Use with caution" is orange words in the ratings line, not a pill (the owner, 2026-12-16). */
+  #factBankArea .fc-caution { color: #8a4b0f; font-weight: 600; }   /* a dark orange: --gold-deep is 3.65:1 on the card, under the 4.5:1 text needs (WCAG 1.4.3); this is about 6:1 */
   #factBankArea .fc-rate { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text); }
   #factBankArea .fc-bar-note { display: none; }
   /* Rating bar: five segments from one element. --n is the rating; the gradient fills the
@@ -376,6 +380,9 @@
   #factBankArea .fc-actions { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
   /* "View Summary" in a card's actions is a text link beside the one button (the owner, 2026-12-16); on a source band or header it stays a button. */
   #factBankArea .fc-actions .act-link { padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  /* The footer is the Papers card's: Open source as the one button, Copy fact + citation a text link, and View Summary a text link at the right end (the owner, 2026-12-16). */
+  #factBankArea .fc-actions a.act-link { margin-left: auto; }
+  #factBankArea .fc-actions .act-link.copied { background: none; border: 0; color: var(--green-ink-strong); }
   #factBankArea .fc-actions .act-link:hover { background: none; color: var(--navy); text-decoration-color: var(--navy); }
   /* The closed card's one plain line under the bars: type, foundational mark and keywords as words. */
   #factBankArea .fc-kind { margin-top: 9px; font-size: 13px; line-height: 1.45; color: var(--text); }
@@ -421,7 +428,7 @@
     #factBankArea .rd-rail { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
     #factBankArea .g-head { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 11px 15px 10px; }
     #factBankArea .fc-source { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
-    #factBankArea .fc-source .act-btn { justify-self: end; }
+    #factBankArea .fc-source .src-sumlink, #factBankArea .g-head .src-sumlink { justify-self: end; }
     }
   @media (prefers-reduced-motion: reduce) {
     #factBankArea .details,
