@@ -17,11 +17,13 @@
 
   /* The sticky pathway switcher (35-agenda.js agSwitchHTML): a row of pills under the top bar that stays while the page scrolls; the pathway being read is filled navy (aria-current, set by agSpy). Pills are the
      site's control shape (see .ag-explore); the row scrolls sideways on a phone instead of wrapping into a tall bar. */
-  .ag-switch { position: sticky; top: var(--ag-switch-top, 0px); z-index: 90; display: flex; gap: 8px; margin: 0 0 12px; padding: 8px 0; background: var(--bg, var(--beige)); overflow-x: auto; scrollbar-width: none; }
+  /* The pathway switcher is the same capsule as Government action's section switch (.pol-subview-toggle in policy.css; the owner, 2026-12-16): outlined, the pathway showing in solid navy. The box-shadow paints the beige around it so the page does not show through the gap while it sticks. */
+  .ag-switch { position: sticky; top: var(--ag-switch-top, 0px); z-index: 90; display: flex; gap: 2px; width: fit-content; max-width: 100%; margin: 8px 0 20px; padding: 3px; background: var(--light-beige); border: 1px solid var(--navy); border-radius: var(--r-ctl-outer); box-shadow: 0 0 0 8px var(--bg, var(--beige)); overflow-x: auto; scrollbar-width: none; }
   .ag-switch::-webkit-scrollbar { display: none; }
-  .ag-switch-pill { flex: 1 1 0; min-width: 190px; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 5px 13px 5px 10px; border: 1px solid var(--navy); border-radius: 8px; background: transparent; color: var(--navy); font-family: var(--sans); font-size: 13px; font-weight: 600; line-height: 1.25; text-decoration: none; white-space: normal; text-wrap: balance; cursor: pointer; }
+  .ag-switch-pill { flex: 1 1 0; min-width: 190px; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 5px 13px 5px 10px; border: none; border-radius: var(--r-ctl); background: transparent; color: var(--navy); font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1.25; letter-spacing: 0.015em; text-decoration: none; white-space: normal; text-wrap: balance; cursor: pointer; transition: all 0.15s; }
   .ag-switch-ico { display: block; width: 18px; height: 18px; flex: none; }
-  .ag-switch-pill:hover, .ag-switch-pill[aria-current="true"] { background: color-mix(in srgb, var(--navy) 12%, var(--surface)); }   /* the active pill is a light tint, not solid navy, so it does not outweigh the page */
+  .ag-switch-pill:hover:not([aria-current="true"]) { background: color-mix(in srgb, var(--navy) 7%, transparent); }
+  .ag-switch-pill[aria-current="true"] { background: var(--navy); color: #fff; }
   .ag-switch-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ag-section { scroll-margin-top: 80px; }
   /* A pathway is a band, as on the About page: the same shade, radius and padding (.fd-band in frontdoor.css). Its mark and its title sit on one row; the ideas follow as tiles. */
@@ -33,20 +35,20 @@
   .ag-gf { fill: color-mix(in srgb, var(--navy) 16%, var(--surface)); }
   .ag-h { display: flex; align-items: center; gap: 11px; margin: 0; max-width: 680px; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); text-wrap: balance; }
   .ag-section:not(.ag-pathway) > .ag-h { margin-bottom: 16px; }
-  .ag-p { font-family: var(--sans); font-size: 15px; line-height: 1.7; color: var(--text); text-wrap: pretty; }
+  .ag-p { font-family: var(--sans); font-size: 15px; line-height: 1.8; color: var(--text); text-wrap: pretty; }
   .ag-p + .ag-p { margin-top: 12px; }
   .ag-p strong { font-weight: 700; color: var(--headline); }
-  .ag-leadin { font-weight: 700; color: var(--headline); }   /* the idea's own first sentence, set heavier; the same 15px */
+  .ag-leadin { display: block; margin-bottom: 10px; font-weight: 700; line-height: 1.55; color: var(--headline); }   /* the idea's own first sentence, set heavier and on its own line so the argument reads first; the same 15px. It is a block, so the brief's missing space after it ("families.The") is not visible, and no character is added */
 
   /* An idea is a tile, as on the About page (.fd-tile): the surface colour, the field-border outline, the card radius, a hairline shadow; hover turns the edge navy and nothing moves. The tiles are stacked. */
   .ag-ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .ag-tile { display: flex; flex-direction: column; padding: 19px 21px 21px; background: var(--surface); border: 1px solid var(--field-border); border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(44, 50, 84, 0.05); scroll-margin-top: 14px; transition: border-color 0.15s; }
   @media (hover: hover) { .ag-tile:hover { border-color: var(--navy); } }
-  .ag-tile-title { margin: 0 0 12px; max-width: 70ch; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); }
-  .ag-tile .ag-p { max-width: 70ch; }
+  .ag-tile-title { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); max-width: 62ch; font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--headline); }
+  .ag-tile .ag-p { max-width: 62ch; }
   /* The pill to the Landscape: a link in the shape of a button, navy outline, filled navy under the pointer. */
   .ag-explore {
-    align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 16px; padding: 9px 20px;
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 20px; padding: 9px 20px;
     background: var(--surface); color: var(--headline); border: 1.5px solid var(--navy); border-radius: 999px;
     font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.3; text-decoration: none; transition: background 0.15s, color 0.15s;
   }
@@ -73,7 +75,7 @@
   /* A footnote number: small, raised, and a real button. It is as large as a number in running text can be; the drawer below does the reading. */
   .ag-ref {
     font-family: var(--grot); font-size: 0.72em; font-weight: 600; line-height: 1.25; vertical-align: super;
-    color: var(--accent); background: none; border: 0; border-radius: 3px; padding: 0 3px; margin: 0 0 0 1px; cursor: pointer;
+    color: var(--accent); background: none; border: 0; border-radius: 3px; padding: 2px 5px; margin: 0 1px; cursor: pointer;
   }
   .ag-ref:hover { background: color-mix(in srgb, var(--navy) 12%, transparent); }
   .ag-ref[aria-expanded="true"] { background: var(--navy); color: var(--light-beige); }
