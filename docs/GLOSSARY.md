@@ -166,7 +166,7 @@ The Landscape's third view until 2026-12-15, when the owner asked for it to be r
 _Avoid_: Graph view, network view
 
 **Map view**:
-The Landscape's first view, before Compare and All (2026-12-16; `#polMapArea`, `src/js/31-policy-linkmap.js`, address `#map`, [ADR 0013](adr/0013-landscape-map-view-areas-first.md)): the four areas as boxes with the number of policy links between each pair on a line, and a chosen area's policies listed under them with what each works well with and competes with. Not the Links view, which was removed on 2026-12-15.
+The Landscape's first view, before Compare and All (2026-12-16; `#polMapArea`, `src/js/31-policy-linkmap.js`, address `#map`, [ADR 0013](adr/0013-landscape-map-view-areas-first.md)): how the policies are linked, one policy at a time. A row of the areas sits on the switch's row, the chosen area's policies are a list, and the chosen policy shows what it works well with and what it competes with, with the authors' reasons; a linked policy's name moves the view to it and View card opens its card. Not the Links view, which was removed on 2026-12-15.
 _Avoid_: Network, Graph
 
 **Compare view**:
