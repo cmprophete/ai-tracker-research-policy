@@ -105,21 +105,9 @@
     }).join('');
   }
 
-  // The picture in the ring: a burst with a mark in it (VS, + or ?). The state decides the mark; the colours and the motion are CSS (policy.css).
-  function polCmpStar(cx, cy, outer, inner, points) {
-    const pts = [];
-    for (let i = 0; i < points * 2; i++) {
-      const r = i % 2 ? inner : outer, a = Math.PI * i / points - Math.PI / 2;
-      pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
-    }
-    return pts.join(' ');
-  }
-  function polCmpClash(state) {
-    // The mark in the burst (the owner, 2026-11-25: "marks only", no gloves): VS for a pair that competes, + for a pair that works well together; a pair with no recorded link gets a grey ? (the owner, 2026-11-25), as does the same policy twice.
-    const label = state === 'same' || state === 'idle' ? '?' : state === 'team' ? '+' : 'VS';
-    return '<svg class="pol-cmp-clash" viewBox="0 0 200 110" aria-hidden="true" focusable="false">'
-      + `<g class="pol-cmp-burst"><polygon class="pol-cmp-burst-shape" points="${polCmpStar(100, 55, 46, 30, 10)}"/><text class="pol-cmp-burst-text" x="100" y="55" text-anchor="middle">${label}</text></g></svg>`;
-  }
+  // The mark between the two policies is a plain pill with words in it (the owner, 2026-12-16; it was a gold, navy or grey star burst with VS, + or ? in it, then a still one): "Competes with" for a pair that competes (it said VS until 2026-12-16), "Works with" for a pair that works well together, "No link" for a pair the cards record nothing between and for the same policy twice. Decoration only: the ring's accessible name says what it shows.
+  const POL_CMP_PILL = { fight: 'Competes with', team: 'Works with', idle: 'No link', same: 'No link' };
+  function polCmpClash(state) { return `<span class="pol-cmp-pill" aria-hidden="true">${POL_CMP_PILL[state]}</span>`; }
   // What the picture means, in words, for the ring's accessible name only (nothing is printed under the mark any more): the burst's VS and ? are decoration and mean nothing alone, and a picture of two hands is only a picture.
   const POL_CMP_CAPTION = { fight: 'They compete', team: 'They work well together', idle: 'No recorded link', same: 'The same policy' };
   const POL_CMP_NOTE = 'Competing means they are alternatives. This view does not rank them.';
@@ -166,7 +154,7 @@
   function polCmpRows(a, b) {
     const head = (p, side) => {
       const area = policyAreaOf(p);
-      return `<div class="pol-cmp-cell" data-side="${side}" style="--cat-color:${polCmpAreaColor(p)}"><h3 class="pol-cmp-name">${escapeHTML(p.title)}</h3><div class="pol-cmp-area">${area ? escapeHTML(area.label) : ''}</div></div>`;
+      return `<div class="pol-cmp-cell" data-side="${side}" style="--cat-color:${polCmpAreaColor(p)}"><h3 class="pol-cmp-name">${escapeHTML(p.title)}</h3><div class="pol-cmp-area"${area ? ` data-cat="${escapeHTML(area.id)}"` : ''}>${area ? escapeHTML(area.label) : ''}</div></div>`;
     };
     const cell = (p, side, html) => `<div class="pol-cmp-cell" data-side="${side}" style="--cat-color:${polCmpAreaColor(p)}"><div class="pol-cmp-who">${escapeHTML(p.title)}</div>${html}</div>`;
     const x = polCmpContent(a, 'a'), y = polCmpContent(b, 'b');
@@ -195,7 +183,7 @@
     const state = a.id === b.id ? 'same' : rival ? 'fight' : partner ? 'team' : 'idle';
     document.getElementById('polCmpA').value = a.id;
     document.getElementById('polCmpB').value = b.id;
-    const corner = (p, role, cls) => `<div class="pol-cmp-corner${cls}" style="--cat-color:${polCmpAreaColor(p)}"><div class="pol-cmp-announce">${role}</div><div class="pol-cmp-name-sm">${escapeHTML(p.title)}</div><div class="pol-cmp-areaname">${escapeHTML((policyAreaOf(p) || {}).label || '')}</div></div>`;
+    const corner = (p, role, cls) => `<div class="pol-cmp-corner${cls}" style="--cat-color:${polCmpAreaColor(p)}"><div class="pol-cmp-announce">${role}</div><div class="pol-cmp-name-sm">${escapeHTML(p.title)}</div><div class="pol-cmp-areaname"${policyAreaOf(p) ? ` data-cat="${escapeHTML(policyAreaOf(p).id)}"` : ''}>${escapeHTML((policyAreaOf(p) || {}).label || '')}</div></div>`;
     const ring = document.getElementById('polCmpRing');
     ring.className = 'pol-cmp-ring pol-cmp-' + state;
     ring.setAttribute('role', 'group');
