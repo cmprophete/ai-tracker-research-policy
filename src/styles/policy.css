@@ -176,12 +176,16 @@
   #factBankArea .fact-quote::before { content: "\201C"; color: var(--green); }
   #factBankArea .fact-quote::after  { content: "\201D"; color: var(--green); }
   #factBankArea .fact-caveat {
-    margin-top: 12px; padding: 9px 14px;
-    background: var(--beige); border-left: 3px solid var(--green); border-radius: 0 var(--r-card) var(--r-card) 0;
+    margin-top: 12px; padding: 10px 14px;
+    background: var(--beige); border-radius: var(--r-card);   /* no side stripe (the owner, 2026-12-16) */
     font-size: 13px; line-height: 1.55;
   }
+  #factBankArea .fact-caveat p { margin: 0; }
+  #factBankArea .fact-caveat p + p { margin-top: 8px; }
   #factBankArea .fact-caveat .lbl-grot { display: block; margin-bottom: 2px; }
-  #factBankArea .fact-caveat.warn { border-left-color: var(--gold); background: rgba(235,195,130,0.16); }
+  /* The box is green, or orange when the fact is one to use with caution (Truth 2 or lower) (the owner, 2026-12-16). */
+  #factBankArea .fact-caveat { background: rgba(112,173,143,0.16); }
+  #factBankArea .fact-caveat.warn { background: rgba(235,170,100,0.28); }
   #factBankArea .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   #factBankArea .chip {
     display: inline-flex; align-items: center; gap: 5px;
@@ -275,7 +279,7 @@
      page margin, which is the same colour (the header sits 28px under the group above it, more than the 12px the shadow rises). */
   @media (min-width: 641px) {
     #factBankArea .g-head {
-      position: sticky; top: calc(var(--kf-bar-h, 0px) - 1px); z-index: 30;
+      position: sticky; top: calc(var(--kf-bar-h, 0px) + 10px); z-index: 30;   /* 10px clear of the filter bar card (the owner, 2026-12-16: it was tucked 1px under it) */
       box-shadow: 0 -6px 0 6px var(--beige);
     }
   }
@@ -286,12 +290,11 @@
     margin: 0; font-family: var(--sans); font-size: 15.5px; font-weight: 700;
     line-height: 1.3; color: var(--headline);
   }
+  /* The date block leads the header and the band, as it leads a Papers row (.src-date, cards.css): the month over the year, a hairline after it. */
+  #factBankArea .g-main, #factBankArea .fc-source-text { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  #factBankArea .g-text, #factBankArea .fc-source-main { min-width: 0; }
+  #factBankArea .g-main .src-date, #factBankArea .fc-source-text .src-date { margin: 0 4px 0 0; }
   #factBankArea .g-meta { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text); }
-  #factBankArea .g-right { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
-  #factBankArea .g-count {
-    font-family: var(--grot); font-size: 11.5px; font-weight: 500; letter-spacing: 0.05em;
-    text-transform: uppercase; color: var(--purple);
-  }
   #factBankArea .cwrap.in-group .fc-source { display: none; }
   /* A source's facts are one block under its header: no gap between them, and a hairline between one fact and the
      next. The hairline is an inset shadow, not a border, so the green rule down the left side stays unbroken; the
@@ -341,16 +344,9 @@
   #factBankArea .fc-source-text { min-width: 0; }
   #factBankArea .fc-source-title { font-family: var(--sans); font-size: 15.5px; font-weight: 700; line-height: 1.3; color: var(--headline); }
   #factBankArea .fc-source-by { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--text); }
-  #factBankArea .fc-rate {
-    display: grid; grid-template-columns: auto auto; column-gap: 12px; row-gap: 9px; align-items: center;
-  }
-  /* Labels are right-aligned so the short one ("Truth") sits against its bar instead of
-     floating a long way from it beside "Political noteworthiness". */
-  #factBankArea .fc-rate-lbl {
-    font-family: var(--grot); font-size: 10px; font-weight: 500; line-height: 1;
-    letter-spacing: 0.07em; text-transform: uppercase; color: var(--purple);
-    justify-self: end; text-align: right;
-  }
+  /* The two ratings are words on the card's head (the owner, 2026-12-16: no bars up front); the open card still draws each as a meter beside its reason. */
+  #factBankArea .fc-rate { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text); }
+  #factBankArea .fc-bar-note { display: none; }
   /* Rating bar: five segments from one element. --n is the rating; the gradient fills the
      first n segments and a repeating mask cuts the gaps between them. Filled navy is 14:1
      on the card (the old green dots were 2.55:1). A low Truth rating fills amber. */
@@ -377,10 +373,17 @@
   #factBankArea .fact-methods { padding: 11px 14px; }
   #factBankArea .fact-methods > .lbl-grot { display: block; margin-bottom: 6px; color: var(--purple); }
   #factBankArea .fact-methods .fact-meta { font-size: 12px; }
-  #factBankArea .fc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  #factBankArea .fc-actions { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
+  /* "View Summary" in a card's actions is a text link beside the one button (the owner, 2026-12-16); on a source band or header it stays a button. */
+  #factBankArea .fc-actions .act-link { padding: 4px 0; background: none; border: 0; border-radius: 0; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--field-border); text-underline-offset: 3px; }
+  #factBankArea .fc-actions .act-link:hover { background: none; color: var(--navy); text-decoration-color: var(--navy); }
+  /* The closed card's one plain line under the bars: type, foundational mark and keywords as words. */
+  #factBankArea .fc-kind { margin-top: 9px; font-size: 13px; line-height: 1.45; color: var(--text); }
+  #factBankArea .fc-kind .fc-found { cursor: help; }
+  #factBankArea .fc-kind .fc-chips { display: inline-flex; margin: 0 0 0 4px; vertical-align: middle; }
   /* Usage guidance (take note + suggested use) shown up front under the lead quote;
      ratings, methods and sourcing wait for the expand. */
-  #factBankArea .fc-open { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  #factBankArea .fc-open { display: flex; flex-direction: column; gap: 12px; }
   #factBankArea .fc-open > * { margin: 0; }
   #factBankArea .fc-usage { font-size: 13px; line-height: 1.55; color: var(--text); }
   #factBankArea .fc-usage .lbl-grot { display: block; margin-bottom: 3px; }
@@ -419,8 +422,7 @@
     #factBankArea .g-head { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 11px 15px 10px; }
     #factBankArea .fc-source { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
     #factBankArea .fc-source .act-btn { justify-self: end; }
-    #factBankArea .g-right { justify-content: space-between; }
-  }
+    }
   @media (prefers-reduced-motion: reduce) {
     #factBankArea .details,
     #factBankArea .details > .dinner,
