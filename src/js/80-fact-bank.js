@@ -147,17 +147,6 @@
         ${ratingRowHTML('Truth', f.truth, f.truth <= 2, f.truthWhy)}
       </div>`;
     }
-    function kwChipsHTML(f) {
-      return (f.keywords || []).map(k => `<span class="chip chip-kw">${esc(KW_LABELS[k] || k)}</span>`).join('');
-    }
-    function statusChipsHTML(f) {
-      const caution = f.truth <= 2 ? `<span class="chip chip-caution">Use with caution</span>` : '';
-      const access = f.sourceAccess && f.sourceAccess !== 'full'
-        ? `<span class="chip chip-access">Quote from ${esc(f.sourceAccess)}</span>` : '';
-      const foundational = f.foundational
-        ? `<span class="chip chip-foundational" title="${esc(f.foundationalWhy || 'This source contains many more citable facts than the ones extracted.')}">Foundational source</span>` : '';
-      return caution + access + foundational;
-    }
     function metaHTML(f, opts) {
       opts = opts || {};
       const rows = [];
