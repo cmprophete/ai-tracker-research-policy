@@ -49,7 +49,6 @@
     --beige:       #f4f2e4;  /* Beige — anchor */
     --light-beige: #fffdf2;  /* Light Beige — card surface */
     --source-band: color-mix(in srgb, var(--navy) 8%, var(--light-beige));  /* a source's header band: the Fact Bank's and the Papers rows' */
-    --band-deep:   color-mix(in srgb, var(--navy) 7%, var(--beige));  /* the Papers masthead band: a step darker than --band, as the mockup's #ece9d8 */
     --band:        color-mix(in srgb, var(--navy) 4%, var(--beige));  /* a front-door band: one step darker than the page, so the cards on it read as cards */
     --navy-deep:   color-mix(in srgb, var(--navy) 88%, #000);  /* Warm Navy pressed: the hover fill of a featured Landscape tile, which is already navy */
     --white:       #ffffff;  /* pure white, only for a link pressed on a Warm Navy panel */
