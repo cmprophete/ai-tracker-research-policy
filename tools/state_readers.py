@@ -965,8 +965,8 @@ class Maryland(Reader):
     SUMMARY = re.compile(r'Displaying\s+(\d+)\s*-\s*(\d+)\s+of\s+(\d+)\s+results')
     ITEM = re.compile(r'<li class="maryland-listing-item">(.*?)</li>', re.S)
     NUM = r'\d{2}\.\d{2}\.\d{4}\.\d{1,3}'
-    # the order's own number: at the start ("EO 01.01.2026.22 - Title", "EO 01.01.2026.14 <en dash> Title", "EO 01.01.2026.16_Title") or at the end in parentheses ("(EO# 01.01.2023.05)", and "(EO 01.01.2026.10)" once)
-    LEAD = re.compile(r'^EO#?\s*(' + NUM + r')(?![\d.])[\s\-\u2013\u2014_:]*')
+    # the order's own number: at the start ("EO 01.01.2026.22 - Title", "EXECUTIVE ORDER 01.01.2026.25 Title", "EO 01.01.2026.14 <en dash> Title", "EO 01.01.2026.16_Title") or at the end in parentheses ("(EO# 01.01.2023.05)", and "(EO 01.01.2026.10)" once)
+    LEAD = re.compile(r'^(?:EO#?|EXECUTIVE\s+ORDER\s*#?)\s*(' + NUM + r')(?![\d.])[\s\-\u2013\u2014_:]*', re.I)   # "EXECUTIVE ORDER 01.01.2026.25 Title" too: the Governor's list spelled it out once (2026-12-16), which stopped every daily read
     TRAIL = re.compile(r'[\s\-\u2013\u2014]*\(\s*EO#?\s*(' + NUM + r')\s*\)\s*$')
     COPY = re.compile(r'\s*\(\s*Clean Copy\s*\)\s*$', re.I)
 
