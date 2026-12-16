@@ -7,16 +7,17 @@
      means the same thing on the front door and in the tab. */
   #legislationArea, #aboutArea {
     --leg-none: color-mix(in srgb, var(--navy) 7%, var(--light-beige));
-    --leg-b1: color-mix(in srgb, var(--green) 32%, var(--light-beige));
-    --leg-b2: color-mix(in srgb, var(--green) 62%, var(--light-beige));
-    --leg-b3: color-mix(in srgb, var(--green-deep) 65%, var(--navy));
+    /* Navy and its tints, not green (the owner, 2026-12-15: one accent, and the map in navy). The stats bar's five stages run from this ramp to the navy of Enacted. */
+    --leg-b1: color-mix(in srgb, var(--navy) 22%, var(--light-beige));
+    --leg-b2: color-mix(in srgb, var(--navy) 55%, var(--light-beige));
+    --leg-b3: color-mix(in srgb, var(--navy) 82%, var(--light-beige));
     /* The map's own two middle shades and its outline, chosen by the owner from a sketch on 2026-12-09 (WCAG 1.4.11). The map used to share --leg-b1 and --leg-b2 with the stats bar: the three palest shades were only
        1.16:1 and 1.32:1 apart, and the outline round a state with no bills was 1.39:1 (the shade of such a state is 1.03:1 against the page, so it all but vanished). The steps are now 1.66:1, 1.60:1 and 1.96:1 apart, and
        the outline is the slate of the search boxes, 3.08:1 on the no-bills shade. The stats bar keeps --leg-b1 and --leg-b2 on purpose: its five stages (introduced, committee, one chamber, both chambers, enacted) have to
        keep getting darker one after the other, and the map's b1 is darker than the committee green, which would put "introduced" below "committee". #9bc5ad is 70% green on the light beige and #62a083 is the green with
        38% of the deep green mixed in, so both stay in the palette; they are written out as hex so the tests read the colour the page draws. The darkest shade, --leg-b3, is the same for both. */
-    --leg-map-b1: #9bc5ad;
-    --leg-map-b2: #62a083;
+    --leg-map-b1: #b3b8d0;   /* 22% navy-ish, 1.57:1 from the next shade; written as hex because the tests read the colour the page draws */
+    --leg-map-b2: #8a91b8;   /* 4.5:1 for the headline letters on it and 2.9:1 for the light beige outline: the one shade that cannot move (see above) */
     --leg-edge: var(--field-border);
   }
   #legislationArea { padding-bottom: 72px; }
@@ -57,6 +58,11 @@
   #legislationArea #legTopicsBar .pill-row { margin: 0 0 8px; }
   #legislationArea #legFilters { position: sticky; top: calc(var(--leg-toolbar-h, 0px) + var(--leg-topics-h, 0px)); z-index: 100; padding: 8px 0 10px; border-bottom: 1px solid var(--divider); }
   @media (max-width: 640px), (max-height: 760px) { #legislationArea #legSticky, #legislationArea #legTopicsBar, #legislationArea #legFilters { position: static; } }
+  /* The three bars are one card (the owner's mockup, 2026-12-15): a cream surface with one outline, the toolbar's top corners and the search bar's bottom corners rounded, and the Topics chips in a single row that scrolls
+     sideways instead of wrapping to four. They are still three sticky blocks, so they stack as before (--leg-toolbar-h, --leg-topics-h). */
+  #legislationArea #legSticky { background: var(--light-beige); border: 1px solid var(--divider); border-bottom: 0; border-radius: var(--r-card) var(--r-card) 0 0; padding: 14px 16px 6px; }
+  #legislationArea #legTopicsBar { background: var(--light-beige); border: solid var(--divider); border-width: 0 1px; padding: 2px 16px 0; }
+  #legislationArea #legFilters { background: var(--light-beige); border: 1px solid var(--divider); border-top: 0; border-radius: 0 0 var(--r-card) var(--r-card); padding: 4px 16px 12px; }
 
   .leg-stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; margin-top: 18px; }
   .leg-map-wrap { min-width: 0; }
@@ -119,6 +125,9 @@
   .leg-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 2px 0; font-size: 13px; line-height: 1.4; color: var(--text); }
   .leg-legend-item { display: inline-flex; align-items: center; gap: 7px; }
   .leg-muted-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* The label of this checkbox is the longest in any bar ("Include bills that only lightly mention AI", with its count), and the bars' checkboxes do not wrap (.ctl-check in filterbar.css), so at 320px (400% zoom)
+     it ran 11px past the screen and the page scrolled sideways (WCAG 1.4.10, found in the site review of 2026-12-15). It may wrap, and its count stays beside it. The id beats .controls .ctl-check, so the short labels elsewhere keep theirs. */
+  #legPassingWrap { white-space: normal; max-width: 100%; }
   .leg-swatch { width: 14px; height: 14px; flex: none; border-radius: var(--r-tag); border: 1px solid color-mix(in srgb, var(--navy) 25%, transparent); background: var(--leg-none); }
   .leg-swatch.fill-b1, .leg-tile.fill-b1 { background: var(--leg-map-b1); }
   .leg-swatch.fill-b2, .leg-tile.fill-b2 { background: var(--leg-map-b2); }
@@ -144,6 +153,22 @@
   .leg-panel p { font-size: 14px; line-height: 1.6; color: var(--text); margin: 0; }
   .leg-panel p + p { margin-top: 8px; }
   .leg-panel .leg-muted { color: var(--muted); }
+  /* The card is a navy panel with light type (the owner, 2026-12-15), so the total reads first. Everything in it that took a dark colour on the pale card takes a light one here, and the stats bar's
+     stages run from a pale tint of the beige up to the beige itself (Enacted), so they still get lighter one after the other against the navy. */
+  .leg-panel { background: var(--navy); border-color: var(--navy); color: var(--beige); }
+  .leg-panel-title, .leg-card-total { color: var(--light-beige); }
+  .leg-panel .leg-label { color: var(--muted-on-navy); }
+  .leg-panel p, .leg-panel .leg-stats-key { color: var(--beige); }
+  .leg-panel .leg-muted { color: var(--muted-on-navy); }
+  .leg-panel .leg-block + .leg-block { border-top-color: rgba(244, 242, 228, 0.22); }
+  .leg-panel .leg-more-link, .leg-panel a { color: var(--light-beige); }
+  .leg-panel .leg-more-link:hover { color: var(--white); }
+  .leg-panel .leg-stats [data-stage] { background: color-mix(in srgb, var(--beige) 60%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="introduced"] { background: color-mix(in srgb, var(--beige) 32%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="committee"] { background: color-mix(in srgb, var(--beige) 46%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="one-chamber"] { background: color-mix(in srgb, var(--beige) 62%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="both-chambers"] { background: color-mix(in srgb, var(--beige) 80%, var(--navy)); }
+  .leg-panel .leg-stats [data-stage="enacted"] { background: var(--beige); }
 
   .leg-section { margin-top: 38px; }
   /* A table's block ends with a divider under its page numbers: the table, the note under it, the page numbers, then the line (the owner, 2026-11-18: each blurb below its table and above the divider, and the page numbers above it
@@ -202,7 +227,7 @@
   .leg-stats-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
   .leg-stats [data-stage] { background: var(--leg-b2); }
   .leg-stats [data-stage="introduced"] { background: var(--leg-b1); }
-  .leg-stats [data-stage="committee"] { background: color-mix(in srgb, var(--green) 47%, var(--light-beige)); }
+  .leg-stats [data-stage="committee"] { background: color-mix(in srgb, var(--navy) 38%, var(--light-beige)); }
   .leg-stats [data-stage="one-chamber"] { background: var(--leg-b2); }
   .leg-stats [data-stage="both-chambers"] { background: var(--leg-b3); }
   .leg-stats [data-stage="enacted"] { background: var(--navy); }
@@ -216,7 +241,8 @@
   .leg-more-link { font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
   .leg-more-link:hover { color: var(--headline); text-decoration-thickness: 2px; }
   /* The blocks of key cases and enforcement actions in the card (enfCardBlock, src/js/55-enforcement.js) are a count and a link, with no titles (the owner, 2026-11-18); the link is a .leg-more-link, which the card's click handler reads for the list it is for (data-kind). */
-  .leg-table-wrap { overflow-x: auto; background: var(--light-beige); border: 1px solid var(--border); border-radius: var(--r-card); }
+  /* position: relative makes this box the containing block of the table's visually hidden words (the Source link's " for <title>", which is .sr-only, and that is position: absolute). Without it those words are placed against the page, outside this scrolling box, so the box cannot clip or scroll them, and they pushed the page to 1192px wide on a 345px screen: the Government tab scrolled sideways at 360px and 768px (WCAG 1.4.10, found in Chrome 2026-12-15; jsdom has no layout, so tests/interactions.js pins the rule). The same cause and the same fix as .dinner in the Fact Bank. */
+  .leg-table-wrap { position: relative; overflow-x: auto; background: var(--light-beige); border: 1px solid var(--border); border-radius: var(--r-card); }
   /* After a page change the table takes focus (so a keyboard reader starts at its first row); it is not a tab stop. */
   #legBillsTable:focus { outline: none; }
   /* A title scrolled to (the pager, the card's link) would land under the sticky bar, so its margin is the bar's live height (--leg-bar-h, set by legSyncBarHeight) and a little more. */
