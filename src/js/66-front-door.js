@@ -84,7 +84,7 @@
   const FD_LINES = {
     factBank:    { group: 'facts',  data: fdFacts,  text: f => `${fdCount(f.n, 'fact')} from ${fdCount(f.sources, 'paper')}` },
     papersCount: { group: 'static', data: fdPapers, text: p => fdCount(p.n, 'paper') },
-    brief:       { group: 'static', data: fdBrief,  text: b => `${b.author}\u2019s${b.when ? ' ' + b.when : ''} brief: ${fdCount(b.pathways.length, 'pathway')}, ${fdCount(b.ideas, 'idea')}` },
+    brief:       { group: 'static', data: fdBrief,  text: b => `Ideas for shared economic prosperity: ${fdCount(b.pathways.length, 'pathway')}, ${fdCount(b.ideas, 'idea')}` },
     landscape:   { group: 'static', data: fdAreas,  text: a => `${fdCount(a.policies, 'policy', 'policies')} in ${fdCount(a.areas, 'area')}` },
     legislation: { group: 'bills',  data: fdBills,  text: b => fdCount(b.n, 'bill') + fdSince(', read ', b.read) },
     orders:      { group: 'static', data: fdOrders, text: o => fdCount(o.n, 'executive order') + fdSince(', read through ', o.through) },
