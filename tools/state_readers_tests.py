@@ -2338,7 +2338,18 @@ def test_wisconsin(t):
     t.expect(t.read('WI', _Site({Wisconsin.LIST: whole.replace('</div></body></html>', '')}))[0]['orders'] == 4, 'Wisconsin: what follows the table is not checked (only the table has to be whole)')
 
 
-TESTS = [test_alabama, test_alaska, test_arizona, test_arkansas, test_louisiana, test_maine, test_maryland, test_michigan, test_new_jersey, test_north_carolina, test_utah, test_vermont, test_virginia, test_washington, test_wisconsin]          # one test function for each reader, in the order of the states' names
+def test_maryland_spelled_out(t):
+    """2026-12-16: the Governor's list gave one order as "EXECUTIVE ORDER 01.01.2026.25 Statewide Facilities Master Plan", which the reader refused, so every daily orders step ended red from run 133 on."""
+    page = _md_page([_md_item('EXECUTIVE ORDER 01.01.2026.25 Statewide Facilities Master Plan', 1200, 'December 10, 2026')], 1, 1, 1)
+    rows = Maryland().items(page)
+    t.expect(len(rows) == 1 and rows[0]['number'] == '01.01.2026.25' and rows[0]['title'] == 'Statewide Facilities Master Plan',
+             'Maryland: an order whose title spells out "EXECUTIVE ORDER" before its number is read, the number and title kept apart')
+    rows = Maryland().items(_md_page([_md_item('Executive Order 01.01.2026.26: Something Else', 1201, 'December 11, 2026')], 1, 1, 1))
+    t.expect(rows[0]['number'] == '01.01.2026.26' and rows[0]['title'] == 'Something Else', 'Maryland: the words in lower case, and a colon after the number, read the same way')
+    t.raises(lambda: Maryland().items(_md_page([_md_item('Statewide Master Plan, see EO 01.01.2026.25', 1202, 'December 12, 2026')], 1, 1, 1)), 'order number in a place', 'Maryland: a number in the middle of a title is still refused, not guessed at')
+
+
+TESTS = [test_alabama, test_alaska, test_arizona, test_arkansas, test_louisiana, test_maine, test_maryland, test_maryland_spelled_out, test_michigan, test_new_jersey, test_north_carolina, test_utah, test_vermont, test_virginia, test_washington, test_wisconsin]          # one test function for each reader, in the order of the states' names
 
 
 def selftest(rule):
