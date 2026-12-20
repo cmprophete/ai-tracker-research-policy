@@ -4021,7 +4021,7 @@
         <div class="pol-modal-text">${injectPolicyLinks(p.landscape, paperMap)}</div>
       </div>` : '';
     // The date line is the day the card's Google Doc was last modified (docUpdated, written by the sync from the Doc's Drive
-    // modifiedTime; docs/policy-doc-sync.md). A card with no Doc shows no date: the hand-kept lastReviewed is no longer read.
+    // modifiedTime; docs/policy-doc-sync.md). A card with no Doc shows no date (the old hand-kept lastReviewed field was deleted from every card on 2026-12-17).
     // The variable and the class name are historical.
     const lastReviewedHTML = p.docUpdated ? `<div class="pol-modal-lastreviewed">Last updated: ${fmtDate(p.docUpdated)}</div>` : '';
     document.getElementById('polModalBody').innerHTML = `
