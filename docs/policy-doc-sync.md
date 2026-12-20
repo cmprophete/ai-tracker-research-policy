@@ -54,7 +54,7 @@ styling and is ignored (so is any other styling on it).
 **What a Doc never touches.** The sync writes the seven fields above and two date fields
 (see "The date line") and nothing else: every other field of a card stays as it is in
 `data/tracker-data.js` (today `id`, `category`, `feasibility`, `pairsWith`, `competesWith`
-and, until it is retired, `lastReviewed`, and whatever the card carries later; the tool names
+and whatever the card carries later; the tool names
 none of them, so a field the owner retires or restructures cannot make it wrong). `check`
 lists, for each card, what is left alone. A new card needs its other fields in `POLICY_DATA`
 first; this sync updates existing cards.
@@ -183,7 +183,7 @@ the wrong place.
      landscape   CHANGED    83% the same text. ...
      references  NEW        3 items; the site has none
      docUpdated  NEW        the card would say "Last updated 2026-11-17" (it says "Last reviewed 2026-08-14" now)
-   stays as it is on the site, not in the Doc: category, feasibility, pairsWith (2), lastReviewed
+   stays as it is on the site, not in the Doc: category, feasibility, pairsWith (2)
    citation markers on the site's card that the Doc's own links replace: 13 ({{cite}} 5, {{citep}} 8)
    links: 13 distinct; 12 already in the site's papers, 1 not
      NOT IN THE LIST: https://www.finance.senate.gov/...  (add it to the research Sheet if it should be a paper)
@@ -356,7 +356,7 @@ Checked separately, by comparing every card's dialog and the Landscape map befor
 the same DOM: all 32 dialogs are identical except that the "Last reviewed" line (shown on all
 32 today) is gone, and the map is identical.
 
-An optional second step deletes the now unread `lastReviewed` field from the 32 cards and its
+**Done 2026-12-17 (the owner's "Do Tier 3", the clean-up):** the now unread `lastReviewed` field was deleted from all 33 cards and its
 row from the field table in `docs/policy-card-rules.md`. It proves with the repo's own parser
 that every other field of every card is unchanged. It is a separate step because it is not
 reversible except through git, and because the dates it deletes (24 cards 2026-06-23, 8 cards
@@ -405,8 +405,7 @@ read through the Sheets connector); the daily Action would need a tab that holds
   `CONTRIBUTING.md` (the owner's OK, 2026-11-18). The page change is applied (above).
 * **The date line.** *Decided (owner, 2026-11-17):* a card with no Doc shows no date, which
   removes the line from 31 of 32 cards the day this goes live; nothing falls back to "Last
-  reviewed". *Still open:* deleting the now unread `lastReviewed` field for good (the optional
-  second step above), and the time zone of the day: America/New_York, so a Doc saved at 9 pm
+  reviewed". *Since done:* the unread `lastReviewed` field was deleted (2026-12-17). *Still open:* the time zone of the day: America/New_York, so a Doc saved at 9 pm
   on the 17th shows the 17th (UTC would show the 18th); it is one constant (`DISPLAY_TZ`).
 * **The Sheet tab** has its columns now (`card id`, `doc link`, and the tab's own `general status`); the tool only
   reads it. Five site cards have no row in the tab and five rows have no card: a card with no row stays as it is.
