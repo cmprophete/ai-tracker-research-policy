@@ -79,7 +79,6 @@ becomes one `<br><br>` like any other; the owner decided this on 2026-11-18.)
 | `pairsWith` / `competesWith` | array of `{id, why}` | the `why` is prose, so verbatim |
 | `id` | kebab-case string | structure; agree with the author |
 | `category` | category id | structure |
-| `lastReviewed` | `YYYY-MM-DD` | structure |
 
 Prose fields are inserted verbatim. Structured fields are not prose: Claude asks
 the author for them rather than guessing, and never invents a number.
